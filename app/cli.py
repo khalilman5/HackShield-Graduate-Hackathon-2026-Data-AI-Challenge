@@ -34,6 +34,19 @@ def main(argv: list[str] | None = None) -> int:
         default=None,
         help="write the EvidenceStore to this file instead of stdout",
     )
+    parser.add_argument(
+        "--policy",
+        type=Path,
+        default=None,
+        help="policy markdown with clause sections (defaults to the repository one)",
+    )
+    parser.add_argument(
+        "--cite",
+        action="append",
+        default=None,
+        metavar="CLAUSE_ID",
+        help="cite this clause id instead of the retrieved ones (repeatable)",
+    )
     args = parser.parse_args(argv)
 
     try:
@@ -41,6 +54,8 @@ def main(argv: list[str] | None = None) -> int:
             claim_path=args.claim,
             policies_path=args.policies,
             claim_id=args.claim_id,
+            policy_document=args.policy,
+            citations=args.cite,
         )
     except ClaimInputError as exc:
         _print_error("invalid_input", exc.errors)
@@ -60,6 +75,11 @@ def main(argv: list[str] | None = None) -> int:
 
     for message in [*result.validation.warnings, *result.issues]:
         print(f"warning: {message}", file=sys.stderr)
+
+    if not result.citations.valid:
+        print(f"warning: {result.citations.explain()}", file=sys.stderr)
+        _print_error("citation_invalid", [f"{item}" for item in result.citations.log()])
+        return 3
 
     return 0
 

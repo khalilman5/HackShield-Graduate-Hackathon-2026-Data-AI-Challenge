@@ -20,6 +20,13 @@ def main() -> int:
             f"consistency={store.consistency.status.value}, "
             f"issues={len(store.consistency.issues)}"
         )
+        clauses = [
+            item.attributes["clause_id"]
+            for item in store.evidences
+            if item.source_type.value == "contract"
+        ]
+        print(f"  clauses: {', '.join(clauses) or 'none'}")
+        print(f"  citations: {result.citations.explain()}")
         for issue in store.consistency.issues:
             print(f"  consistency: {issue}")
         for issue in result.issues:

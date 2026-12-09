@@ -61,3 +61,34 @@ the submission.
   sentence, re-plan the last day, and treat a small fine-tune as mandatory. Until
   then, a pretrained model on a 10 to 20 image sample is the safer bonus.
 - Owner: team-01
+
+## D-004: Clause retrieval is TF-IDF over the policy text, one clause per topic
+
+- Date: 2026-12-09
+- Decision: parse the policy markdown into a clause registry, turn observed claim
+  facts into named topics, and keep the best-matching clause per topic. No
+  embeddings, no model call.
+- Why:
+  - the reason a clause was retrieved is a topic sentence, so it can be printed in
+    the dossier and defended out loud;
+  - a single fixed threshold would drift once the policy text changes, so each
+    topic is scored against all clauses and only its own winner is kept;
+  - deterministic ranking makes the eval harness reproducible in CI;
+  - it removes a network dependency and an API key from the critical path.
+- Revisit: benchmark a small multilingual embedding model against this ranking on
+  the eval set once the decision layer passes the four cases.
+- Owner: team-01
+
+## D-005: Citations accept clause ids and evidence ids, and rejections are logged
+
+- Date: 2026-12-09
+- Decision: a citation may name a policy clause (`C-01`) or an evidence id
+  (`ev-form-incident-date`), matching the example in `RESULTS_EXPECTATIONS.md`.
+  A clause citation is only accepted when the store holds clause evidence for it.
+  Every rejected citation is written to the report with a reason and forces the
+  error state `citation_invalid`, and the CLI exits with code 3.
+- Why:
+  - `EVALUATOR_GUIDE.md`: "une citation inexistante ... doit faire perdre les points
+    de tracabilite, meme si la decision finale est correcte";
+  - a silent drop would hide exactly the failure the judges test for.
+- Owner: team-01
