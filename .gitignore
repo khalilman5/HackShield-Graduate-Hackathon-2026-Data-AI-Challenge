@@ -3,6 +3,8 @@
 !.env.example
 __pycache__/
 .pytest_cache/
+.venv/
+*.egg-info/
 .next/
 node_modules/
 data/raw/
