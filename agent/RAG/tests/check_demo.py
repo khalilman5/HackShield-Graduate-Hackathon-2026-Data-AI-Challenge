@@ -11,13 +11,15 @@ def main():
     rag = ContractRAG()
     evidence = ROOT.parent.parent / "EvidenceStore" / "EvidenceStore.json"
     before = evidence.read_bytes()
-    output = rag.retrieve(evidence, top_k=10)
+    demo_index = ROOT / "indexes" / "demo_contracts.json"
+    rag.index([ROOT / "demo" / "fictional_motor_contract.pdf"], demo_index)
+    output = rag.retrieve(evidence, index=demo_index, top_k=10)
     save_json(ROOT / "retrieved_clauses.json", output)
     rc_sections = [clause.get("section", "") for clause in output["results"]["RC"]["clauses"]]
     fa_sections = [clause.get("section", "") for clause in output["results"]["FA"]["clauses"]]
     french = {"claim_id": "clm_french_test", "evidence": [{"evidence_id": "ev_fr", "data": {
         "description": "Un caillou a fissure le pare-brise de ma voiture. Demande de prise en charge du bris de glace."}}]}
-    french_result = rag.retrieve(french, purpose="RC", top_k=5)
+    french_result = rag.retrieve(french, index=demo_index, purpose="RC", top_k=5)
     checks = {
         "glass_coverage_retrieved_for_RC": any("ARTICLE 3 " in section for section in rc_sections),
         "collision_coverage_retrieved_for_RC": any("ARTICLE 4 " in section for section in rc_sections),

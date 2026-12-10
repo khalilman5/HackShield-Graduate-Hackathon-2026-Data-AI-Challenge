@@ -1,217 +1,127 @@
-# VeriClaim Hackathon
+# HackShield claim processing pipeline
 
-VeriClaim est un prototype de tri et d'arbitrage de sinistres d'assurance. Le systeme recoit un dossier de sinistre automobile et produit une decision traceable, un score de risque de fraude et un projet de lettre.
-
-Ce depot est le kit de depart des equipes. Il contient le sujet, le perimetre recommande, les contrats d'echange, un dossier de demonstration et la grille d'evaluation.
-
----
-
-# Notre livraison : equipe STAR
-
-Branche de rendu : **`BRANCH_STAR`**, sur le fork `khalilman5/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge`.
+The Python orchestrator runs the image and PDF agents, builds the EvidenceStore,
+retrieves policy clauses, and runs the contract reasoner, fraud aggregator,
+coherence auditor and blind arbiter. Their results are merged into the
+EvidenceStore. The final stage generates a PDF report in the claimant's language.
 
 ## Installation
 
-```powershell
-git clone https://github.com/khalilman5/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge.git
-cd HackShield-Graduate-Hackathon-2026-Data-AI-Challenge
-git checkout BRANCH_STAR
-python -m venv .venv
-.venv/Scripts/python.exe -m pip install -r requirements.txt
-$env:PYTHONPATH="."
-```
-
-Aucune cle API, aucun compte et aucun acces reseau ne sont necessaires. La chaine
-est entierement locale et deterministe.
-
-## Executer
+Use **64-bit Python 3.11 or 3.12**. From the repository root in PowerShell:
 
 ```powershell
-# les quatre cas notes
-.venv/Scripts/python.exe scripts/run_cases.py
-
-# un dossier, avec sortie EvidenceStore et decision
-.venv/Scripts/python.exe -m app.cli data/synthetic-dataset/claims.json --claim-id CLM-SYN-001 `
-    --out results/example-evidence-store.json --decision results/example-decision.json
-
-# metriques sur les cas notes et sur les cas de validation
-.venv/Scripts/python.exe scripts/evaluate.py
-
-# portail de revue local, sur http://127.0.0.1:8000
-.venv/Scripts/python.exe -m uvicorn app.web:app --port 8000
-
-# tests
-.venv/Scripts/python.exe -m pytest
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --upgrade pip
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+Copy-Item .env.example .env
 ```
 
-## Resultats
+Edit `.env` and set your own `GROQ_API_KEY`. The Groq model must support the
+structured JSON responses used by the reasoning stages. Live runs require
+internet access and available API quota; evidence and clauses are sent to Groq.
+Do not commit real keys or private claims.
 
-| Jeu | Cas | Decision | Routage | Risque fraude | Montant | Citations valides |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Cas notes | 4 | 100% | 100% | 100% | n/a | 100% |
-| Validation | 10 | 100% | 100% | 100% | 100% | 100% |
+On Linux/macOS, use `python3.12 -m venv .venv` and `.venv/bin/python` instead.
+Node.js is not required. The root `requirements.txt` is the installation source
+for the whole app. Existing folder requirements files forward to it to prevent
+conflicting versions. The image agent retains its `pyproject.toml` for optional
+standalone package installation.
 
-![Portail de revue](results/screenshot-claim-001.png)
+## Models and system dependencies
 
-Le portail affiche le verdict, la route, le montant eligible, chaque clause citee
-avec la raison de sa recuperation, chaque signal de fraude avec son poids, et
-toutes les lignes de l'EvidenceStore avec leur identifiant. Il est en lecture
-seule : aucun envoi de lettre, aucune ecriture de decision.
+Download the RAG embedding model once (internet required):
 
-| Cas note | Decision | Routage | Risque | Montant eligible |
-| --- | --- | --- | --- | ---: |
-| `CLM-SYN-001` | `covered` | `automatic` | bas | 1550 EUR |
-| `CLM-SYN-002` | `undetermined` | `human_review` | inconnu | aucun |
-| `CLM-SYN-003` | `undetermined` | `fraud_review` | eleve | aucun |
-| `CLM-SYN-004` | `not_covered` | `automatic` | bas | aucun |
-
-Latence moyenne : **2 a 3 ms** par dossier. Cout : **0 EUR**, aucun appel a un
-modele d'inference.
-
-Les details, y compris ce que le jeu de validation a corrige, sont dans
-[HOLDOUT_NOTES.md](HOLDOUT_NOTES.md) et [DECISIONS.md](DECISIONS.md).
-
-## Architecture
-
-```mermaid
-flowchart TD
-    A[Dossier entrant] --> B[Validation et classification]
-    B --> C[Orchestrateur deterministe]
-    C --> D1[Agent formulaire]
-    C --> D2[Agent texte]
-    C --> D3[Agent audio]
-    C --> D4[Agent PDF]
-    C --> D5[Agent image]
-    D1 --> E[EvidenceStore]
-    D2 --> E
-    D3 --> E
-    D4 --> E
-    D5 --> E
-    E --> F[Auditeur de coherence]
-    E --> G[Raisonneur contrat]
-    E --> H[Agregateur fraude]
-    F --> I[Arbitre aveugle]
-    G --> I
-    H --> I
-    I --> J[Decision et routage]
+```powershell
+.\.venv\Scripts\python.exe agent/RAG/rag.py download-model
 ```
 
-Trois regles tenues par construction, pas par discipline :
+Normal retrieval automatically indexes the root `auto-policy-synthetic.md` and
+refreshes its index when that policy changes. The old fictional PDF is a demo
+fixture. Preserve the image checkpoint at
+`agent/Image agent/image_agent/weights/claimlens_best.pt` and OCR language files
+`eng.traineddata` and `fra.traineddata` in `agent/PDF agent/models/tessdata/`.
+The RAG model cache may be absent from a fresh checkout; download it as above.
 
-- **L'arbitre est aveugle.** `arbiter.decide` recoit un `EvidenceStore`, l'audit, le
-  score de fraude et les clauses. Il ne recoit aucun chemin et n'ouvre aucun
-  fichier. Un test le fait decider avec des pieces brutes inexistantes.
-- **Une citation invente e est rejetee.** Elle est enregistree avec sa raison,
-  l'etat passe a `citation_invalid`, la sortie n'est pas publiee et la ligne de
-  commande sort en code 3.
-- **Une preuve manquante n'est pas une fraude.** Elle donne `undetermined` avec
-  un niveau de risque `unknown`, jamais un score.
+CPU execution is supported. GPU execution optionally requires a compatible
+PyTorch CUDA installation. On Windows, tesserocr provides wheels; systems that
+build it from source need Tesseract and Leptonica development libraries and a
+compiler installed first. A developer's temporary `.ocr_runtime` folder is not
+part of installation.
 
-## Agents
+PDF generation uses installed fonts (Windows Arial or Linux DejaVu where
+available). If needed, set `PDF_FONT_REGULAR` and `PDF_FONT_BOLD` to suitable
+TrueType fonts supporting the claim language. Arabic layout libraries and
+Windows timezone data are included in the requirements.
 
-| Agent | Fichier | Responsable |
-| --- | --- | --- |
-| Formulaire | `app/agents/form.py` | equipe STAR |
-| Texte | `app/agents/text.py` | equipe STAR |
-| Audio | `app/agents/audio.py` | equipe STAR |
-| PDF | `app/agents/document.py` | collaborateur |
-| Image | `app/agents/image.py` | collaborateur |
-| Contrat | `app/agents/contract.py` | equipe STAR |
-| Fraude | `app/agents/fraud.py` | equipe STAR |
-| Coherence | `app/agents/consistency.py` | equipe STAR |
-| Arbitre | `app/agents/arbiter.py` | equipe STAR |
+## Run
 
-L'agent PDF importe les parseurs de `text.py`, ce qui garde une seule source pour
-les expressions regulieres du devis. Les deux lecteurs produisent les memes
-`evidence_id`, donc l'auditeur et l'arbitre ne savent pas lequel a ecrit la preuve.
+To run an official synthetic case, including its matching policy and labeled
+SVG/text evidence (no photographic vision inference in this mode):
 
-## Limites assumees
-
-- **Images** : l'agent image lit le texte des SVG synthetiques. Il ne lit pas de
-  photos raster. Un modele de vision est un bonus mesure, pas une dependance.
-- **PDF** : seuls les devis texte sont lus. Aucun OCR, donc aucun scan.
-- **Audio** : aucun modele de transcription n'est inclus. L'agent accepte un
-  transcript fourni et refuse d'inventer. Voir `audio.transcribe`.
-- **Fraude** : les seuils sont explicites et discutes, pas appris. Aucun cas de
-  fraude confirme n'est disponible, donc precision et rappel ne sont pas calcules.
-- **Validation** : les dix cas de validation ont ete ecrits par la meme equipe que
-  les regles. C'est un jeu de regression, pas un banc d'essai independant.
-
-## Documentation
-
-- [DECISIONS.md](DECISIONS.md) : journal des choix techniques et de leurs raisons.
-- [HOLDOUT_NOTES.md](HOLDOUT_NOTES.md) : ce que le jeu de validation a corrige.
-- [results/eval-report.md](results/eval-report.md) : metriques detaillees par cas.
-- [results/example-decision.json](results/example-decision.json) : sortie minimale demandee.
-
----
-
-## Demarrage rapide
-
-1. Lire [BRIEF.md](BRIEF.md), puis choisir un niveau d'ambition.
-2. Prendre connaissance du contrat [contracts/evidence-store.schema.json](contracts/evidence-store.schema.json).
-3. Executer la chaine sur [data/sample-claim](data/sample-claim/).
-4. Mesurer le resultat avec [EVALUATION.md](EVALUATION.md).
-5. Pour noter les equipes, suivre [EVALUATOR_GUIDE.md](EVALUATOR_GUIDE.md).
-6. Completer [SUBMISSION.md](SUBMISSION.md) avant la soutenance.
-7. Pour le workflow des branches et les acces directs, suivre [COLLABORATION.md](COLLABORATION.md).
-8. Pour les resultats et metriques a fournir, suivre [RESULTS_EXPECTATIONS.md](RESULTS_EXPECTATIONS.md).
-
-## Travail demande aux equipes
-
-Construire un prototype qui transforme un dossier de sinistre automobile en decision exploitable et verifiable.
-
-Le prototype doit au minimum :
-
-- recevoir et valider un dossier de sinistre ;
-- analyser au moins deux modalites, par exemple formulaire + image ou formulaire + document ;
-- produire des conclusions structurees dans l'EvidenceStore ;
-- rechercher les clauses pertinentes du contrat et citer les preuves utilisees ;
-- calculer un score de risque de fraude avec des signaux explicables ;
-- prendre une decision ou orienter le dossier vers une revue humaine ;
-- gerer au moins un fichier manquant, une information contradictoire ou une sortie invalide ;
-- fournir une demonstration, des tests et des mesures ;
-- documenter les choix techniques, les limites, la latence et le cout estime.
-
-Les equipes peuvent choisir le niveau de base, intermediaire ou avance decrit dans [BRIEF.md](BRIEF.md). Elles doivent privilegier une chaine complete et mesuree plutot qu'une couverture superficielle de toutes les modalites.
-
-## Dataset principal recommande
-
-Le projet recommande **VehiDE** pour l'analyse des dommages automobiles. Il contient environ 13 945 photos haute resolution et plus de 32 000 instances annotees. La page du dataset indique une licence Apache 2.0. Les instructions de telechargement reproductibles sont dans [data/vehide/README.md](data/vehide/README.md).
-
-Les images ne sont pas incluses dans GitHub en raison de leur taille ; chaque equipe les telecharge localement.
-
-Le pack de cas synthetiques inclut aussi des declarations, polices, clauses de contrat et resultats attendus pour tester le flux complet : [data/synthetic-dataset/README.md](data/synthetic-dataset/README.md).
-
-
-
-## Principes non negociables
-
-- Les donnees de demonstration sont synthetiques : ne jamais deposer de donnees personnelles reelles.
-- L'arbitre ne lit que l'EvidenceStore, jamais les pieces brutes.
-- Toute affirmation de decision doit citer un `evidence_id` existant.
-- Une sortie invalide doit etre rejetee explicitement et rester observable.
-- Les secrets restent dans un fichier `.env` local et ne sont jamais commites.
-
-## Structure
-
-```text
-BRIEF.md                 Sujet et objectifs
-ARCHITECTURE.md          Architecture cible et flux de demo
-DATASETS.md              Donnees autorisees et regles de confidentialite
-EVALUATION.md            Mesures et grille de notation
-SUBMISSION.md            Checklist de rendu des equipes
-EVALUATOR_GUIDE.md       Procedure de notation commune
-contracts/               Contrats JSON de l'interface entre agents
-data/sample-claim/       Dossier synthetique de demonstration
-data/synthetic-dataset/  Cas, polices et contrat synthetiques
-data/vehide/             Instructions pour le dataset image principal
+```powershell
+.\.venv\Scripts\python.exe app/orchestrator.py --synthetic --claim-id CLM-SYN-001
 ```
 
-## Services optionnels
+For all four official cases plus a removed-attachment perturbation:
 
-Une implementation locale est acceptable. Les services suivants sont facultatifs : un fournisseur LLM, Supabase pour la persistance et Langfuse pour la tracabilite. Les equipes doivent documenter leurs choix et les limites de leur prototype.
+```powershell
+.\.venv\Scripts\python.exe app/evaluate.py --letter --request-interval 40 --input-usd-per-million 0.33 --output-usd-per-million 0.71
+```
 
-## Licence des donnees
+See [evaluation methodology](docs/EVALUATION.md), [architecture](docs/ARCHITECTURE.md),
+[model/data provenance](docs/DATA_AND_MODELS.md), [submission checklist](SUBMISSION.md)
+and [presentation script](docs/PRESENTATION.md). Actual results and failures are
+saved under `results/`; expected labels are never supplied to the reasoning agents.
 
-Chaque equipe doit verifier la licence des jeux de donnees externes utilises et l'indiquer dans sa presentation. Le dossier `data/sample-claim` est synthetique et fourni uniquement pour la demonstration.
+From the repository root, use actual image and PDF paths:
+
+```powershell
+.\.venv\Scripts\python.exe app/orchestrator.py --image "agent/Image agent/3c139c978ec876962fd9.jpg" --pdf "agent/PDF agent/accident_report_english_scanned.pdf"
+```
+
+Outputs: `EvidenceStore/EvidenceStore.json` and
+`output/pdf/lettre_de_sortie.pdf`. The JSON is checked against
+`EvidenceStore/evidence-store.schema.json` before saving.
+
+Use `--claim-id CLM-SYN-001` to select a record from the default `claims.json`,
+or also provide `--claim-file path/to/claims.json`. Example attachment references
+do not replace the explicit `--image` and `--pdf` inputs; those files must exist.
+`expected-results.json` describes example results, not guaranteed model accuracy.
+
+To generate only the report from an already completed EvidenceStore:
+
+```powershell
+.\.venv\Scripts\python.exe app/orchestrator.py --evidence-store EvidenceStore/EvidenceStore.json
+```
+
+For the intake and validation interface:
+
+```powershell
+.\.venv\Scripts\python.exe app/validation.py --serve --port 8080
+```
+
+Visit `http://localhost:8080`. This interface handles intake and validation;
+use the orchestrator CLI above for the complete analysis pipeline.
+
+## Optional checks
+
+Run every local regression suite and save a summary with:
+
+```powershell
+.\.venv\Scripts\python.exe app/checks.py
+```
+
+After a live evaluation, `python app/report_evaluation.py` builds
+`docs/RESULTS.md` and `results/summary.json` from the recorded reports.
+
+Tests use Python's built-in unittest, with no separate test dependency.
+Installation does not run tests or make Groq calls.
+
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover -s app -p "test_*.py"
+.\.venv\Scripts\python.exe -m unittest discover -s agent/RAG/tests -p "test_*.py"
+```
+
+Reasoning and letter modules also expose `--self-test` for local checks.
+Fixture checks verify implementation behavior, not insurance decision accuracy.
+A live run additionally requires valid inputs, model assets and API quota.
