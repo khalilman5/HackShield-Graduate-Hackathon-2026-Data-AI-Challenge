@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VeriClaim | Claim intake</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: system-ui, sans-serif;
+      color: #172632;
+      background: #f3f6f8;
+    }
+
+    body {
+      margin: 0;
+    }
+
+    main {
+      box-sizing: border-box;
+      max-width: 48rem;
+      margin: 0 auto;
+      padding: clamp(1rem, 4vw, 2.5rem);
+    }
+
+    h1 {
+      margin: 0.25rem 0 1.5rem;
+      font-size: clamp(1.65rem, 4vw, 2.25rem);
+    }
+
+    .brand {
+      margin: 0;
+      color: #216253;
+      font-weight: 700;
+    }
+
+    form {
+      display: grid;
+      gap: 1rem;
+    }
+
+    fieldset {
+      min-width: 0;
+      margin: 0;
+      padding: 1rem;
+      border: 1px solid #bccbd4;
+      border-radius: 0.75rem;
+      background: #fff;
+    }
+
+    legend {
+      padding: 0 0.35rem;
+      font-weight: 700;
+    }
+
+    .fields {
+      display: grid;
+      gap: 1rem;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 0.3rem;
+      font-weight: 600;
+    }
+
+    input, select, textarea {
+      box-sizing: border-box;
+      width: 100%;
+      min-width: 0;
+      padding: 0.55rem 0.65rem;
+      border: 1px solid #879ca7;
+      border-radius: 0.35rem;
+      background: #fff;
+      color: inherit;
+      font: inherit;
+    }
+
+    input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 2px solid #216253;
+      outline-offset: 2px;
+    }
+
+    textarea {
+      resize: vertical;
+    }
+
+    #other-incident-field {
+      margin-top: 1rem;
+    }
+
+    .form-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    button {
+      padding: 0.6rem 0.9rem;
+      border: 1px solid #216253;
+      border-radius: 0.35rem;
+      background: #216253;
+      color: #fff;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    @media (min-width: 36rem) {
+      .claim-fields {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .description {
+        grid-column: 1 / -1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="brand">VeriClaim</p>
+    <h1>Motor insurance claim</h1>
+    <form id="claim-form">
+      <fieldset>
+        <legend>Claim details</legend>
+        <div class="fields claim-fields">
+          <div>
+            <label for="policy-id">Policy number</label>
+            <input id="policy-id" name="policy_id" type="text" required>
+          </div>
+          <div>
+            <label for="incident-date">Incident date</label>
+            <input id="incident-date" name="incident_date" type="date" required>
+          </div>
+          <div>
+            <label for="incident-type">Incident type</label>
+            <select id="incident-type" name="incident_type" required>
+              <option value="">Select an incident type</option>
+              <option value="collision">Collision</option>
+              <option value="mechanical_failure">Mechanical failure</option>
+              <option value="other">Other</option>
+            </select>
+            <div id="other-incident-field" hidden>
+              <label for="other-incident-type">Specify the incident type</label>
+              <input id="other-incident-type" name="other_incident_type" type="text" required disabled>
+            </div>
+          </div>
+          <div>
+            <label for="estimated-amount">Estimated repair cost (EUR)</label>
+            <input id="estimated-amount" name="estimated_amount_eur" type="number" min="0" step="0.01" required>
+          </div>
+          <div class="description">
+            <label for="description">Describe what happened</label>
+            <textarea id="description" name="description" rows="4" required></textarea>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Attachments (optional)</legend>
+        <div class="fields">
+          <div>
+            <label for="images">Damage photos</label>
+            <input id="images" name="images" type="file" accept="image/*" multiple>
+          </div>
+          <div>
+            <label for="audio">Audio statement</label>
+            <input id="audio" name="audio" type="file" accept="audio/*">
+          </div>
+          <div>
+            <label for="documents">PDF documents</label>
+            <input id="documents" name="documents" type="file" accept=".pdf,application/pdf" multiple>
+          </div>
+        </div>
+      </fieldset>
+      <div class="form-actions">
+        <button id="validate-claim" type="button">Validate claim</button>
+        <span id="validation-status" role="status"></span>
+      </div>
+    </form>
+  </main>
+  <script src="validation.js"></script>
+</body>
+</html>
