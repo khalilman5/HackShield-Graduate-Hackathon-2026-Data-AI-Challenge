@@ -134,8 +134,7 @@ async function runRealClaim({ image, pdf }) {
     if (!(await fs.stat(input)).isFile()) throw new Error(`Expected an input file: ${input}`);
   }
 
-  // Keep every intermediate result in one Python process. Only the fully merged
-  // EvidenceStore is saved after extraction, shared RAG, CR, FA and audit succeed.
+  // Keep intermediate results in memory, save the completed ES, then generate its PDF.
   const pipelineCode = `
 import contextlib, json, runpy, sys
 from pathlib import Path
@@ -151,6 +150,8 @@ with contextlib.redirect_stdout(sys.stderr):
     cr = runpy.run_path(str(root / 'Raisonneur contrat' / 'contract_reasoner.py'))
     fa = runpy.run_path(str(root / 'Fraud aggrigator' / 'fraud_agent.py'))
     auditor = runpy.run_path(str(root / 'Auditeur de coherence' / 'coherence_auditor.py'))
+    arbiter = runpy.run_path(str(root / 'Arbitre aveugle' / 'blind_arbiter.py'))
+    letter = runpy.run_path(str(root / 'Letter de sortie' / 'letter_generator.py'))
     print('Running image agent...', file=sys.stderr, flush=True)
     image_result = DamageDetector().predict_image(image_path)
     print('Running PDF agent...', file=sys.stderr, flush=True)
@@ -171,7 +172,11 @@ with contextlib.redirect_stdout(sys.stderr):
     store['fraud_analysis'] = fa['assess_fraud'](store, retrieval)
     print('Running coherence auditor...', file=sys.stderr, flush=True)
     store['coherence_audit'] = auditor['audit_coherence'](store)
+    print('Running blind arbiter...', file=sys.stderr, flush=True)
+    store['final_decision'] = arbiter['arbitrate'](store)
     builder['save_evidence_store'](store, root / 'EvidenceStore' / 'EvidenceStore.json')
+    print('Generating output PDF in the claim language...', file=sys.stderr, flush=True)
+    letter['generate_output_pdf'](store)
 print(json.dumps(store, ensure_ascii=True, allow_nan=False))
 `;
   const result = await execute(python.command, [
@@ -185,29 +190,63 @@ print(json.dumps(store, ensure_ascii=True, allow_nan=False))
   return JSON.parse(result.stdout);
 }
 
+// Generate the letter from an already completed ES without rerunning the agents.
+async function runLetterFromStore(evidenceStore) {
+  const { path, fs, execute, root, python } = await createRuntime();
+  const input = path.resolve(evidenceStore);
+  if (!(await fs.stat(input)).isFile()) throw new Error(`Expected an EvidenceStore file: ${input}`);
+  const code = `
+import json, runpy, sys
+from pathlib import Path
+sys.dont_write_bytecode = True
+root, input_file = map(Path, sys.argv[1:3])
+letter = runpy.run_path(str(root / 'Letter de sortie' / 'letter_generator.py'))
+store = letter['load_json'](input_file)
+letter['generate_output_pdf'](store)
+print(json.dumps(store, ensure_ascii=True, allow_nan=False))
+`;
+  const result = await execute(python.command, [...python.args, "-c", code, root, input], {
+    cwd: root, maxBuffer: 16 * 1024 * 1024,
+    env: { ...process.env, PYTHONDONTWRITEBYTECODE: "1" },
+  });
+  if (result.stderr) process.stderr.write(result.stderr);
+  return JSON.parse(result.stdout);
+}
+
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { orchestrateClaim, runSimulatedClaim, runRealClaim };
+  module.exports = { orchestrateClaim, runSimulatedClaim, runRealClaim, runLetterFromStore };
   if (require.main === module) {
     const args = process.argv.slice(2);
     let task;
+    let letterOnly = false;
     if (args.length === 0) {
       task = runSimulatedClaim();
     } else {
       const inputs = {};
       for (let index = 0; index < args.length; index += 2) {
         const flag = args[index];
-        if (!["--image", "--pdf"].includes(flag) || !args[index + 1] || args[index + 1].startsWith("--") || inputs[flag.slice(2)]) {
-          console.error("Usage: node app/orchestrator.js --image <path> --pdf <path>");
+        if (!["--image", "--pdf", "--evidence-store"].includes(flag) || !args[index + 1] || args[index + 1].startsWith("--") || inputs[flag.slice(2)]) {
+          console.error("Usage: node app/orchestrator.js --image <path> --pdf <path>, or --evidence-store <completed ES>");
           process.exit(1);
         }
         inputs[flag.slice(2)] = args[index + 1];
       }
-      task = runRealClaim(inputs);
+      if (inputs["evidence-store"]) {
+        if (Object.keys(inputs).length !== 1) {
+          console.error("Use --evidence-store alone to generate the letter from an existing ES.");
+          process.exit(1);
+        }
+        letterOnly = true;
+        task = runLetterFromStore(inputs["evidence-store"]);
+      } else {
+        task = runRealClaim(inputs);
+      }
     }
     task
       .then((store) => {
         console.log(JSON.stringify(store, null, 2));
-        console.error("Saved EvidenceStore/EvidenceStore.json");
+        if (!letterOnly) console.error("Saved EvidenceStore/EvidenceStore.json");
+        if (args.length > 0) console.error("Saved output/pdf/lettre_de_sortie.pdf");
       })
       .catch((error) => {
         console.error(`Orchestration failed: ${error.message}`);

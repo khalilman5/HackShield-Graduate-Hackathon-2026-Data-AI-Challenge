@@ -212,5 +212,43 @@
         "recommended_action": "Record the missing location as a reporting deficiency and request the precise location; do not categorize it as fraud."
       }
     ]
+  },
+  "final_decision": {
+    "decision": "human_review",
+    "summary": "Coverage for the broken‑glass damage cannot be confirmed because the claim does not link the glass breakage to the reported rear‑end collision, and the accident report lacks the required location information. Clarification and additional supporting documents are needed before a payout decision can be made.",
+    "reasons": [
+      {
+        "clause_ids": [
+          "cl_8eb53969f7ea33ed4d30",
+          "cl_658aae5ba1fa51e4d81a"
+        ],
+        "evidence_ids": [
+          "ev_29f97508ff744df789b7060bbf42cba1",
+          "ev_847659302ddf4ac6b8fb0ad50b4a03de"
+        ],
+        "reason": "Article 3 (cl_8eb53969f7ea33ed4d30) covers accidental breakage of windscreen or side windows only when the claimant connects the glass damage to the reported incident. The provided image of broken glass (ev_29f97508ff744df789b7060bbf42cba1) is not linked to the rear‑end collision described in ev_847659302ddf4ac6b8fb0ad50b4a03de, so coverage remains undetermined and requires review.",
+        "sources": [
+          "contract_reasoning"
+        ]
+      },
+      {
+        "clause_ids": [
+          "cl_e8bcc14588c71cd183d5"
+        ],
+        "evidence_ids": [
+          "ev_29f97508ff744df789b7060bbf42cba1",
+          "ev_847659302ddf4ac6b8fb0ad50b4a03de"
+        ],
+        "reason": "Article 7 (cl_e8bcc14588c71cd183d5) obliges the claimant to report the accident location and to ensure that photos and the written report describe the same damage. The claim lacks a verified location and shows a mismatch between the broken‑glass photo and the collision description, which the coherence audit flags as a reporting discrepancy requiring clarification, not fraud.",
+        "sources": [
+          "coherence_audit"
+        ]
+      }
+    ],
+    "required_actions": [
+      "Provide evidence linking the broken glass damage to the rear‑end collision (e.g., police report, repair estimate specifying glass damage).",
+      "Supply the precise accident location as required by Article 7.",
+      "Submit supporting documents such as a repair estimate or invoice for the glass damage."
+    ]
   }
 }
