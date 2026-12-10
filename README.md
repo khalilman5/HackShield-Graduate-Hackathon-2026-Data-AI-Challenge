@@ -4,6 +4,148 @@ VeriClaim est un prototype de tri et d'arbitrage de sinistres d'assurance. Le sy
 
 Ce depot est le kit de depart des equipes. Il contient le sujet, le perimetre recommande, les contrats d'echange, un dossier de demonstration et la grille d'evaluation.
 
+---
+
+# Notre livraison : equipe STAR
+
+Branche de rendu : **`BRANCH_STAR`**, sur le fork `khalilman5/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge`.
+
+## Installation
+
+```powershell
+git clone https://github.com/khalilman5/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge.git
+cd HackShield-Graduate-Hackathon-2026-Data-AI-Challenge
+git checkout BRANCH_STAR
+python -m venv .venv
+.venv/Scripts/python.exe -m pip install -r requirements.txt
+$env:PYTHONPATH="."
+```
+
+Aucune cle API, aucun compte et aucun acces reseau ne sont necessaires. La chaine
+est entierement locale et deterministe.
+
+## Executer
+
+```powershell
+# les quatre cas notes
+.venv/Scripts/python.exe scripts/run_cases.py
+
+# un dossier, avec sortie EvidenceStore et decision
+.venv/Scripts/python.exe -m app.cli data/synthetic-dataset/claims.json --claim-id CLM-SYN-001 `
+    --out results/example-evidence-store.json --decision results/example-decision.json
+
+# metriques sur les cas notes et sur les cas de validation
+.venv/Scripts/python.exe scripts/evaluate.py
+
+# portail de revue local, sur http://127.0.0.1:8000
+.venv/Scripts/python.exe -m uvicorn app.web:app --port 8000
+
+# tests
+.venv/Scripts/python.exe -m pytest
+```
+
+## Resultats
+
+| Jeu | Cas | Decision | Routage | Risque fraude | Montant | Citations valides |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Cas notes | 4 | 100% | 100% | 100% | n/a | 100% |
+| Validation | 10 | 100% | 100% | 100% | 100% | 100% |
+
+![Portail de revue](results/screenshot-claim-001.png)
+
+Le portail affiche le verdict, la route, le montant eligible, chaque clause citee
+avec la raison de sa recuperation, chaque signal de fraude avec son poids, et
+toutes les lignes de l'EvidenceStore avec leur identifiant. Il est en lecture
+seule : aucun envoi de lettre, aucune ecriture de decision.
+
+| Cas note | Decision | Routage | Risque | Montant eligible |
+| --- | --- | --- | --- | ---: |
+| `CLM-SYN-001` | `covered` | `automatic` | bas | 1550 EUR |
+| `CLM-SYN-002` | `undetermined` | `human_review` | inconnu | aucun |
+| `CLM-SYN-003` | `undetermined` | `fraud_review` | eleve | aucun |
+| `CLM-SYN-004` | `not_covered` | `automatic` | bas | aucun |
+
+Latence moyenne : **2 a 3 ms** par dossier. Cout : **0 EUR**, aucun appel a un
+modele d'inference.
+
+Les details, y compris ce que le jeu de validation a corrige, sont dans
+[HOLDOUT_NOTES.md](HOLDOUT_NOTES.md) et [DECISIONS.md](DECISIONS.md).
+
+## Architecture
+
+```mermaid
+flowchart TD
+    A[Dossier entrant] --> B[Validation et classification]
+    B --> C[Orchestrateur deterministe]
+    C --> D1[Agent formulaire]
+    C --> D2[Agent texte]
+    C --> D3[Agent audio]
+    C --> D4[Agent PDF]
+    C --> D5[Agent image]
+    D1 --> E[EvidenceStore]
+    D2 --> E
+    D3 --> E
+    D4 --> E
+    D5 --> E
+    E --> F[Auditeur de coherence]
+    E --> G[Raisonneur contrat]
+    E --> H[Agregateur fraude]
+    F --> I[Arbitre aveugle]
+    G --> I
+    H --> I
+    I --> J[Decision et routage]
+```
+
+Trois regles tenues par construction, pas par discipline :
+
+- **L'arbitre est aveugle.** `arbiter.decide` recoit un `EvidenceStore`, l'audit, le
+  score de fraude et les clauses. Il ne recoit aucun chemin et n'ouvre aucun
+  fichier. Un test le fait decider avec des pieces brutes inexistantes.
+- **Une citation invente e est rejetee.** Elle est enregistree avec sa raison,
+  l'etat passe a `citation_invalid`, la sortie n'est pas publiee et la ligne de
+  commande sort en code 3.
+- **Une preuve manquante n'est pas une fraude.** Elle donne `undetermined` avec
+  un niveau de risque `unknown`, jamais un score.
+
+## Agents
+
+| Agent | Fichier | Responsable |
+| --- | --- | --- |
+| Formulaire | `app/agents/form.py` | equipe STAR |
+| Texte | `app/agents/text.py` | equipe STAR |
+| Audio | `app/agents/audio.py` | equipe STAR |
+| PDF | `app/agents/document.py` | collaborateur |
+| Image | `app/agents/image.py` | collaborateur |
+| Contrat | `app/agents/contract.py` | equipe STAR |
+| Fraude | `app/agents/fraud.py` | equipe STAR |
+| Coherence | `app/agents/consistency.py` | equipe STAR |
+| Arbitre | `app/agents/arbiter.py` | equipe STAR |
+
+L'agent PDF importe les parseurs de `text.py`, ce qui garde une seule source pour
+les expressions regulieres du devis. Les deux lecteurs produisent les memes
+`evidence_id`, donc l'auditeur et l'arbitre ne savent pas lequel a ecrit la preuve.
+
+## Limites assumees
+
+- **Images** : l'agent image lit le texte des SVG synthetiques. Il ne lit pas de
+  photos raster. Un modele de vision est un bonus mesure, pas une dependance.
+- **PDF** : seuls les devis texte sont lus. Aucun OCR, donc aucun scan.
+- **Audio** : aucun modele de transcription n'est inclus. L'agent accepte un
+  transcript fourni et refuse d'inventer. Voir `audio.transcribe`.
+- **Fraude** : les seuils sont explicites et discutes, pas appris. Aucun cas de
+  fraude confirme n'est disponible, donc precision et rappel ne sont pas calcules.
+- **Validation** : les dix cas de validation ont ete ecrits par la meme equipe que
+  les regles. C'est un jeu de regression, pas un banc d'essai independant.
+
+## Documentation
+
+- [DECISIONS.md](DECISIONS.md) : journal des choix techniques et de leurs raisons.
+- [HOLDOUT_NOTES.md](HOLDOUT_NOTES.md) : ce que le jeu de validation a corrige.
+- [results/eval-report.md](results/eval-report.md) : metriques detaillees par cas.
+- [results/example-decision.json](results/example-decision.json) : sortie minimale demandee.
+
+---
+
 ## Demarrage rapide
 
 1. Lire [BRIEF.md](BRIEF.md), puis choisir un niveau d'ambition.

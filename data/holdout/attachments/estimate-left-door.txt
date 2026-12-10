@@ -1,0 +1,6 @@
+DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
+Reference: DEV-HOL-009
+Vehicule: modele fictif VC-09
+Zone: portiere avant gauche
+Montant total TTC: 640 EUR
+Date du devis: 2026-11-02
