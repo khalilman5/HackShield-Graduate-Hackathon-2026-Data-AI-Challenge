@@ -161,3 +161,23 @@ the submission.
 - Owner: team-01
 - Branch: the submission branch is `BRANCH_STAR`, per the organisers' email.
   `team-01` was deleted.
+
+## D-011: A local read only review portal, not an app
+
+- Date: 2026-12-10
+- Decision: ship a small server rendered page (`app/web.py`, run with uvicorn)
+  instead of a separate frontend application. Three routes: `/` queue,
+  `/claim/{id}` dossier, `/api/decision/{id}` JSON, plus `/health`.
+- Why:
+  - `SUBMISSION.md` asks to "montrer les sorties des specialistes" and to "afficher
+    la decision, les citations et le score de fraude", so the demo needs a screen,
+    not a mobile app or a login system;
+  - a page with no build step and no JavaScript bundle is one less thing to break
+    on the venue machine;
+  - read only routes make the "never sends email" promise visible in the code
+    rather than stated in a slide.
+- Not doing: accounts, upload, editing a decision, sending a letter. All out of
+  scope for a two day build.
+- Revisit: add an upload form and an approve/edit control only when there is a real
+  user, and then store the approvals.
+- Owner: team-01
