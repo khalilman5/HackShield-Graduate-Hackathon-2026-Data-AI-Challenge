@@ -1,0 +1,20 @@
+{
+  "claim_id": "CLM-SYN-001",
+  "decision": "covered",
+  "route": "automatic",
+  "fraud_score": 0.0,
+  "fraud_signals": [
+    "Un score de fraude est un signal de risque, pas une preuve de fraude."
+  ],
+  "fraud_risk": "low",
+  "eligible_amount_eur": 1550.0,
+  "citations": [
+    "ev-form-incident-date",
+    "ev-pdf-estimate-amount",
+    "C-01",
+    "C-05"
+  ],
+  "confidence": 0.95,
+  "needs_human_review": false,
+  "explanation": "Collision couverte par la garantie collision_damage et survenue dans la periode de couverture. Le montant eligible est le devis de 1850 EUR moins la franchise de 300 EUR, soit 1550 EUR."
+}

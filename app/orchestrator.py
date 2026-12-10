@@ -1,34 +1,59 @@
-"""Deterministic coordinator for the VeriClaim extraction pipeline.
+"""Deterministic coordinator for the VeriClaim pipeline.
 
-The coordinator is code, as ARCHITECTURE.md requires. Agents only transform
-inputs into evidence; they never decide which control step runs next.
+The coordinator is code, as ``ARCHITECTURE.md`` requires. The order of the steps,
+the retries and the error states are fixed here; no model picks them.
+
+Flow::
+
+    validate -> form | document | image -> EvidenceStore (draft)
+             -> consistency auditor -> contract reasoner + fraud aggregator
+             -> EvidenceStore (final) -> blind arbiter -> Decision
+
+Two boundaries are enforced by construction:
+
+- specialists only ever see their own attachments;
+- the arbiter only ever receives an ``EvidenceStore`` value, never a path.
 """
 
 from __future__ import annotations
 
+import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from .agents import contract, document, form, image
+from .agents import (
+    arbiter,
+    audio,
+    consistency,
+    contract,
+    document,
+    form,
+    fraud,
+    image,
+    text,
+)
+from .agents.arbiter import Decision
 from .citations import CitationReport, validate_citations
 from .loader import load_claims, load_policies, resolve_policy
-from .models import (
-    Consistency,
-    ConsistencyStatus,
-    Evidence,
-    EvidenceStore,
-    FraudAssessment,
-    SourceType,
-)
+from .models import Consistency, ConsistencyStatus, Evidence, EvidenceStore, FraudAssessment
 from .validation import ClaimInputError, ValidationResult, validate_claim
+
+ERROR_INVALID_INPUT = "invalid_input"
+ERROR_EXTRACTION_FAILED = "extraction_failed"
+ERROR_CITATION_INVALID = "citation_invalid"
+ERROR_NEEDS_HUMAN_REVIEW = "needs_human_review"
 
 
 @dataclass
 class PipelineResult:
     store: EvidenceStore
     validation: ValidationResult
+    decision: Decision
     issues: list[str] = field(default_factory=list)
+    warnings: list[str] = field(default_factory=list)
+    error_states: list[str] = field(default_factory=list)
     citations: CitationReport = field(default_factory=CitationReport)
+    elapsed_ms: float = 0.0
 
 
 def run_claim(
@@ -38,7 +63,8 @@ def run_claim(
     policy_document: Path | None = None,
     citations: list[str] | None = None,
 ) -> PipelineResult:
-    """Run the extraction pipeline on one claim from a JSON file."""
+    """Run the full pipeline on one claim from a JSON file."""
+    started = time.perf_counter()
     claim_path = Path(claim_path).resolve()
     claims = load_claims(claim_path)
 
@@ -46,17 +72,14 @@ def run_claim(
         selected = [claim for claim in claims if claim.claim_id == claim_id]
         if not selected:
             available = ", ".join(claim.claim_id for claim in claims)
-            raise ValueError(
-                f"claim_id {claim_id!r} not found; available: {available}"
-            )
+            raise ValueError(f"claim_id {claim_id!r} not found; available: {available}")
         claim = selected[0]
     elif len(claims) == 1:
         claim = claims[0]
     else:
         available = ", ".join(claim.claim_id for claim in claims)
         raise ValueError(
-            "file contains multiple claims; pass claim_id. "
-            f"Available: {available}"
+            f"file contains multiple claims; pass claim_id. Available: {available}"
         )
 
     policies_file = (
@@ -69,55 +92,110 @@ def run_claim(
     if not validation.ok:
         raise ClaimInputError(validation.errors)
 
+    # --- Step 1: specialists. Each one only sees its own attachments. ---
     form_evidences = form.extract(claim, policy)
-    document_result = document.extract(validation.attachments)
+    text_result = text.extract(validation.attachments)
+    pdf_only = [item for item in validation.attachments if item.path.suffix.lower() == ".pdf"]
+    document_result = document.extract(pdf_only)
     image_result = image.extract(validation.attachments)
+    audio_result = audio.extract(validation.attachments)
 
     has_image = any(item.type == "image" for item in validation.attachments)
     has_document = any(item.type in {"pdf", "document"} for item in validation.attachments)
 
+    evidences: list[Evidence] = [
+        *form_evidences,
+        *text_result.evidences,
+        *document_result.evidences,
+        *image_result.evidences,
+        *audio_result.evidences,
+    ]
+    issues = [
+        *text_result.issues,
+        *document_result.issues,
+        *image_result.issues,
+        *audio_result.issues,
+    ]
+
+    # --- Step 2: the store is the only channel from here on. ---
+    draft = EvidenceStore(
+        claim_id=claim.claim_id,
+        evidences=evidences,
+        fraud=FraudAssessment(score=0.0, signals=[]),
+        consistency=Consistency(status=ConsistencyStatus.CONSISTENT, issues=[]),
+    )
+
+    audit = consistency.audit(draft)
+
+    # --- Step 3: contract reasoner, now that contradictions are known. ---
     contract_result = contract.extract(
         claim,
         policy,
         has_image=has_image,
         has_document=has_document,
-        inconsistent=False,
+        inconsistent=audit.consistency.status.value == "inconsistent",
         policy_document=policy_document,
     )
+    draft.evidences.extend(contract_result.evidences)
+    issues.extend(contract_result.issues)
 
-    evidences: list[Evidence] = [
-        *form_evidences,
-        *document_result.evidences,
-        *image_result.evidences,
-        *contract_result.evidences,
-    ]
-    consistency_status, consistency_issues = _consistency(evidences)
+    # --- Step 4: fraud aggregator over the audited store. ---
+    fraud_result = fraud.assess(draft, audit)
+    draft.fraud = fraud_result.assessment
+    draft.consistency = audit.consistency
 
-    store = EvidenceStore(
-        claim_id=claim.claim_id,
-        evidences=evidences,
-        fraud=FraudAssessment(score=0.0, signals=[]),
-        consistency=Consistency(
-            status=consistency_status,
-            issues=consistency_issues,
-        ),
-    )
+    # --- Step 5: blind arbiter. It receives the store and clauses only. ---
+    decision = arbiter.decide(draft, audit, fraud_result, contract_result.clauses)
 
-    cited = citations if citations is not None else [
-        item.clause_id for item in contract_result.retrievals
-    ]
-    citation_report = validate_citations(cited, contract_result.clauses, store)
+    # The arbiter's own citation check is authoritative; run with --cite to test
+    # an injected, invalid citation and watch the output be rejected.
+    if citations is not None:
+        injected = validate_citations(citations, contract_result.clauses, draft)
+        decision.citation_report = injected
+        decision.citations = injected.accepted_ids
+        if not injected.valid:
+            decision.decision = arbiter.DECISION_UNDETERMINED
+            decision.route = arbiter.ROUTE_HUMAN
+            decision.needs_human_review = True
+            decision.eligible_amount_eur = None
+            decision.explanation = (
+                f"Citation invalide detectee: {injected.explain()}. La sortie est "
+                "rejetee et transmise a une revue humaine plutot que publiee."
+            )
+
+    error_states = _error_states(draft, audit, decision, issues, validation, decision.citation_report)
 
     return PipelineResult(
-        store=store,
+        store=draft,
         validation=validation,
-        issues=[
-            *document_result.issues,
-            *image_result.issues,
-            *contract_result.issues,
-        ],
-        citations=citation_report,
+        decision=decision,
+        issues=issues,
+        warnings=list(validation.warnings),
+        error_states=error_states,
+        citations=decision.citation_report,
+        elapsed_ms=round((time.perf_counter() - started) * 1000, 2),
     )
+
+
+def _error_states(
+    store: EvidenceStore,
+    audit: consistency.AuditResult,
+    decision: Decision,
+    issues: list[str],
+    validation: ValidationResult,
+    citations: CitationReport,
+) -> list[str]:
+    """Names from ARCHITECTURE.md, ordered by how early they stop the dossier."""
+    states: list[str] = []
+    if not validation.ok:
+        states.append(ERROR_INVALID_INPUT)
+    if any(issue.startswith("extraction_failed") or issue.startswith("low_quality") for issue in issues):
+        states.append(ERROR_EXTRACTION_FAILED)
+    if not citations.valid:
+        states.append(ERROR_CITATION_INVALID)
+    if decision.needs_human_review:
+        states.append(ERROR_NEEDS_HUMAN_REVIEW)
+    return states
 
 
 def _default_policies_path(claim_path: Path) -> Path | None:
@@ -128,21 +206,3 @@ def _default_policies_path(claim_path: Path) -> Path | None:
     repo_root = Path(__file__).resolve().parents[1]
     fallback = repo_root / "data" / "synthetic-dataset" / "policies.json"
     return fallback if fallback.exists() else None
-
-
-def _consistency(evidences: list[Evidence]) -> tuple[ConsistencyStatus, list[str]]:
-    has_form = any(item.source_type == SourceType.FORM for item in evidences)
-    has_image = any(item.source_type == SourceType.IMAGE for item in evidences)
-    has_document = any(item.source_type == SourceType.PDF for item in evidences)
-
-    issues: list[str] = []
-    if not has_form:
-        issues.append("Form evidence is missing.")
-    if not has_image:
-        issues.append("No usable image evidence.")
-    if not has_document:
-        issues.append("No usable repair document evidence.")
-
-    if issues:
-        return ConsistencyStatus.AMBIGUOUS, issues
-    return ConsistencyStatus.CONSISTENT, []

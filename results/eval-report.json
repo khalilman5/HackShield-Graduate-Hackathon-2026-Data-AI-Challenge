@@ -1,0 +1,139 @@
+{
+  "metrics": {
+    "cases": 4,
+    "decision_accuracy": 1.0,
+    "route_accuracy": 1.0,
+    "fraud_level_accuracy": 1.0,
+    "required_citations_present": 1.0,
+    "citation_validity_rate": 1.0,
+    "human_review_rate": 0.5,
+    "mean_latency_ms": 5.44,
+    "p95_latency_ms": 8.03,
+    "max_latency_ms": 11.64,
+    "samples": 24,
+    "signal_weights": {
+      "amount_mismatch": 0.35,
+      "estimate_predates_incident": 0.3,
+      "incident_outside_policy_window": 0.15,
+      "damage_zone_mismatch": 0.15
+    },
+    "unmeasured": [
+      "no held-out cases yet: the four labelled cases are also the only test set",
+      "no false-positive or false-negative rate: there are no unaffected claims",
+      "no LLM cost: the pipeline makes no model call"
+    ]
+  },
+  "rows": [
+    {
+      "claim_id": "CLM-SYN-001",
+      "expected_decision": "covered",
+      "actual_decision": "covered",
+      "decision_ok": true,
+      "expected_route": "automatic",
+      "actual_route": "automatic",
+      "route_ok": true,
+      "expected_fraud": "low",
+      "actual_fraud": "low",
+      "fraud_ok": true,
+      "required_citations": [
+        "C-01",
+        "C-05"
+      ],
+      "citations": [
+        "ev-form-incident-date",
+        "ev-pdf-estimate-amount",
+        "C-01",
+        "C-05"
+      ],
+      "citations_ok": true,
+      "fraud_score": 0.0,
+      "eligible_amount_eur": 1550.0,
+      "confidence": 0.95,
+      "error_states": [],
+      "latency_ms": 8.02
+    },
+    {
+      "claim_id": "CLM-SYN-002",
+      "expected_decision": "undetermined",
+      "actual_decision": "undetermined",
+      "decision_ok": true,
+      "expected_route": "human_review",
+      "actual_route": "human_review",
+      "route_ok": true,
+      "expected_fraud": "unknown",
+      "actual_fraud": "unknown",
+      "fraud_ok": true,
+      "required_citations": [
+        "C-03"
+      ],
+      "citations": [
+        "ev-form-incident-description",
+        "C-03"
+      ],
+      "citations_ok": true,
+      "fraud_score": 0.0,
+      "eligible_amount_eur": null,
+      "confidence": 0.8,
+      "error_states": [
+        "needs_human_review"
+      ],
+      "latency_ms": 7.8
+    },
+    {
+      "claim_id": "CLM-SYN-003",
+      "expected_decision": "undetermined",
+      "actual_decision": "undetermined",
+      "decision_ok": true,
+      "expected_route": "fraud_review",
+      "actual_route": "fraud_review",
+      "route_ok": true,
+      "expected_fraud": "high",
+      "actual_fraud": "high",
+      "fraud_ok": true,
+      "required_citations": [
+        "C-01",
+        "C-04"
+      ],
+      "citations": [
+        "ev-form-incident-date",
+        "ev-pdf-estimate-amount",
+        "ev-pdf-estimate-date",
+        "C-01",
+        "C-04"
+      ],
+      "citations_ok": true,
+      "fraud_score": 0.65,
+      "eligible_amount_eur": null,
+      "confidence": 0.9,
+      "error_states": [
+        "needs_human_review"
+      ],
+      "latency_ms": 11.64
+    },
+    {
+      "claim_id": "CLM-SYN-004",
+      "expected_decision": "not_covered",
+      "actual_decision": "not_covered",
+      "decision_ok": true,
+      "expected_route": "automatic",
+      "actual_route": "automatic",
+      "route_ok": true,
+      "expected_fraud": "low",
+      "actual_fraud": "low",
+      "fraud_ok": true,
+      "required_citations": [
+        "C-02"
+      ],
+      "citations": [
+        "ev-form-incident-type",
+        "C-02"
+      ],
+      "citations_ok": true,
+      "fraud_score": 0.0,
+      "eligible_amount_eur": null,
+      "confidence": 0.8,
+      "error_states": [],
+      "latency_ms": 4.38
+    }
+  ]
+}

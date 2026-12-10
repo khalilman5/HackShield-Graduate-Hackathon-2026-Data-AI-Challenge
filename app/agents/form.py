@@ -83,6 +83,14 @@ def extract(claim: Claim, policy: ResolvedPolicy | None) -> list[Evidence]:
                     "policy_id": policy.policy_id,
                     "coverage": policy.coverage,
                     "deductible_eur": policy.deductible_eur,
+                    "effective_from": (
+                        policy.effective_from.isoformat()
+                        if policy.effective_from
+                        else None
+                    ),
+                    "effective_to": (
+                        policy.effective_to.isoformat() if policy.effective_to else None
+                    ),
                 },
             )
         )

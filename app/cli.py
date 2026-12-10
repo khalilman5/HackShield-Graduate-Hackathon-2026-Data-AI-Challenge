@@ -47,6 +47,12 @@ def main(argv: list[str] | None = None) -> int:
         metavar="CLAUSE_ID",
         help="cite this clause id instead of the retrieved ones (repeatable)",
     )
+    parser.add_argument(
+        "--decision",
+        type=Path,
+        default=None,
+        help="write the decision JSON to this file",
+    )
     args = parser.parse_args(argv)
 
     try:
@@ -73,12 +79,22 @@ def main(argv: list[str] | None = None) -> int:
     else:
         print(text)
 
-    for message in [*result.validation.warnings, *result.issues]:
+    if args.decision is not None:
+        args.decision.parent.mkdir(parents=True, exist_ok=True)
+        args.decision.write_text(
+            json.dumps(result.decision.as_dict(), ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
+
+    for message in [*result.warnings, *result.issues]:
         print(f"warning: {message}", file=sys.stderr)
 
+    print(f"decision: {result.decision.decision}", file=sys.stderr)
+    print(f"route: {result.decision.route}", file=sys.stderr)
+    print(f"fraud: {result.decision.fraud_level} ({result.decision.fraud_score:.2f})", file=sys.stderr)
+
     if not result.citations.valid:
-        print(f"warning: {result.citations.explain()}", file=sys.stderr)
-        _print_error("citation_invalid", [f"{item}" for item in result.citations.log()])
+        print(f"error: {result.citations.explain()}", file=sys.stderr)
         return 3
 
     return 0

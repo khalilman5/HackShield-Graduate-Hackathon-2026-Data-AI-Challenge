@@ -1,0 +1,19 @@
+{
+  "claim_id": "CLM-SYN-004",
+  "decision": "not_covered",
+  "route": "automatic",
+  "fraud_score": 0.0,
+  "fraud_signals": [
+    "Dossier deja exclu par la clause C-02: aucun enjeu financier.",
+    "Un score de fraude est un signal de risque, pas une preuve de fraude."
+  ],
+  "fraud_risk": "low",
+  "eligible_amount_eur": null,
+  "citations": [
+    "ev-form-incident-type",
+    "C-02"
+  ],
+  "confidence": 0.8,
+  "needs_human_review": false,
+  "explanation": "Sinistre declare comme panne mecanique sans collision. La clause C-02 exclut la panne mecanique de la garantie collision_damage, donc le dossier n'est pas couvert."
+}

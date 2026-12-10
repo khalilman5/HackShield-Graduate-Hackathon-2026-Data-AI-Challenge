@@ -1,0 +1,122 @@
+[
+  {
+    "claim_id": "CLM-HOL-001",
+    "policy_id": "POL-HOL-001",
+    "incident": {
+      "date": "2026-11-17",
+      "type": "collision",
+      "description": "Lateral impact while parking in a public car park."
+    },
+    "estimated_amount_eur": 1850,
+    "attachments": ["../sample-claim/damage-left-side.svg", "../sample-claim/repair-estimate.txt"],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-HOL-002",
+    "policy_id": "POL-HOL-002",
+    "incident": {
+      "date": "2026-10-08",
+      "type": "collision",
+      "description": "Rear bumper damaged in a car park collision."
+    },
+    "estimated_amount_eur": 1200,
+    "attachments": ["attachments/damage-rear-bumper.svg", "attachments/estimate-rear-bumper.txt"],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-HOL-003",
+    "policy_id": "POL-HOL-001",
+    "incident": {
+      "date": "2026-11-19",
+      "type": "mechanical_failure",
+      "description": "Gearbox failure after driving on the motorway, no collision."
+    },
+    "estimated_amount_eur": 2200,
+    "attachments": ["attachments/damage-front-clear.svg", "attachments/estimate-rear-bumper.txt"],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-HOL-004",
+    "policy_id": "POL-HOL-003",
+    "incident": {
+      "date": "2026-11-04",
+      "type": "collision",
+      "description": "Side door scratched while parked."
+    },
+    "estimated_amount_eur": 900,
+    "attachments": ["attachments/damage-left-door.svg"],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-HOL-005",
+    "policy_id": "POL-HOL-003",
+    "incident": {
+      "date": "2026-11-10",
+      "type": "collision",
+      "description": "Right rear door hit by another vehicle."
+    },
+    "estimated_amount_eur": 2100,
+    "attachments": ["attachments/damage-rear-door.svg", "attachments/estimate-rear-door.txt"],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-HOL-006",
+    "policy_id": "POL-HOL-002",
+    "incident": {
+      "date": "2026-10-08",
+      "type": "collision",
+      "description": "Rear bumper damaged in a car park collision."
+    },
+    "estimated_amount_eur": 5200,
+    "attachments": ["attachments/damage-rear-bumper.svg", "attachments/estimate-rear-bumper.txt"],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-HOL-007",
+    "policy_id": "POL-HOL-004",
+    "incident": {
+      "date": "2026-11-12",
+      "type": "collision",
+      "description": "Front left damage in a car park."
+    },
+    "estimated_amount_eur": 1400,
+    "attachments": ["../sample-claim/damage-left-side.svg", "../sample-claim/repair-estimate.txt"],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-HOL-008",
+    "policy_id": "POL-HOL-003",
+    "incident": {
+      "date": "2026-11-21",
+      "type": "collision",
+      "description": "Right rear door damaged overnight."
+    },
+    "estimated_amount_eur": 2100,
+    "attachments": ["attachments/damage-right-fender.svg", "attachments/estimate-rear-door.txt"],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-HOL-009",
+    "policy_id": "POL-HOL-001",
+    "incident": {
+      "date": "2026-10-30",
+      "type": "collision",
+      "description": "Left front door dented in a car park manoeuvre."
+    },
+    "estimated_amount_eur": 640,
+    "attachments": ["attachments/damage-left-door.svg", "attachments/estimate-left-door.txt"],
+    "reported_by": "policyholder"
+  },
+  {
+    "claim_id": "CLM-HOL-010",
+    "policy_id": "POL-HOL-EXPIRED",
+    "incident": {
+      "date": "2026-11-02",
+      "type": "collision",
+      "description": "Lateral impact while parking."
+    },
+    "estimated_amount_eur": 1850,
+    "attachments": ["../sample-claim/damage-left-side.svg", "../sample-claim/repair-estimate.txt"],
+    "reported_by": "policyholder"
+  }
+]
