@@ -1,139 +1,419 @@
 {
-  "metrics": {
-    "cases": 4,
-    "decision_accuracy": 1.0,
-    "route_accuracy": 1.0,
-    "fraud_level_accuracy": 1.0,
-    "required_citations_present": 1.0,
-    "citation_validity_rate": 1.0,
-    "human_review_rate": 0.5,
-    "mean_latency_ms": 5.44,
-    "p95_latency_ms": 8.03,
-    "max_latency_ms": 11.64,
-    "samples": 24,
-    "signal_weights": {
-      "amount_mismatch": 0.35,
-      "estimate_predates_incident": 0.3,
-      "incident_outside_policy_window": 0.15,
-      "damage_zone_mismatch": 0.15
+  "labelled": {
+    "metrics": {
+      "cases": 4,
+      "decision_accuracy": 1.0,
+      "route_accuracy": 1.0,
+      "fraud_level_accuracy": 1.0,
+      "amount_accuracy": null,
+      "amount_cases": 0,
+      "required_citations_present": 1.0,
+      "citation_validity_rate": 1.0,
+      "human_review_rate": 0.5,
+      "mean_latency_ms": 2.75,
+      "p95_latency_ms": 3.06,
+      "max_latency_ms": 3.42,
+      "samples": 4
     },
-    "unmeasured": [
-      "no held-out cases yet: the four labelled cases are also the only test set",
-      "no false-positive or false-negative rate: there are no unaffected claims",
-      "no LLM cost: the pipeline makes no model call"
+    "rows": [
+      {
+        "claim_id": "CLM-SYN-001",
+        "expected_decision": "covered",
+        "actual_decision": "covered",
+        "decision_ok": true,
+        "expected_route": "automatic",
+        "actual_route": "automatic",
+        "route_ok": true,
+        "expected_fraud": "low",
+        "actual_fraud": "low",
+        "fraud_ok": true,
+        "expected_amount_eur": null,
+        "actual_amount_eur": 1550.0,
+        "amount_ok": null,
+        "citations_ok": true,
+        "citations": [
+          "ev-form-incident-date",
+          "ev-pdf-estimate-amount",
+          "C-01",
+          "C-05"
+        ],
+        "fraud_score": 0.0,
+        "confidence": 0.95,
+        "error_states": [],
+        "latency_ms": 3.42
+      },
+      {
+        "claim_id": "CLM-SYN-002",
+        "expected_decision": "undetermined",
+        "actual_decision": "undetermined",
+        "decision_ok": true,
+        "expected_route": "human_review",
+        "actual_route": "human_review",
+        "route_ok": true,
+        "expected_fraud": "unknown",
+        "actual_fraud": "unknown",
+        "fraud_ok": true,
+        "expected_amount_eur": null,
+        "actual_amount_eur": null,
+        "amount_ok": null,
+        "citations_ok": true,
+        "citations": [
+          "ev-form-incident-description",
+          "C-03"
+        ],
+        "fraud_score": 0.0,
+        "confidence": 0.8,
+        "error_states": [
+          "needs_human_review"
+        ],
+        "latency_ms": 2.32
+      },
+      {
+        "claim_id": "CLM-SYN-003",
+        "expected_decision": "undetermined",
+        "actual_decision": "undetermined",
+        "decision_ok": true,
+        "expected_route": "fraud_review",
+        "actual_route": "fraud_review",
+        "route_ok": true,
+        "expected_fraud": "high",
+        "actual_fraud": "high",
+        "fraud_ok": true,
+        "expected_amount_eur": null,
+        "actual_amount_eur": null,
+        "amount_ok": null,
+        "citations_ok": true,
+        "citations": [
+          "ev-form-incident-date",
+          "ev-pdf-estimate-amount",
+          "ev-pdf-estimate-date",
+          "C-01",
+          "C-04"
+        ],
+        "fraud_score": 0.65,
+        "confidence": 0.9,
+        "error_states": [
+          "needs_human_review"
+        ],
+        "latency_ms": 3.06
+      },
+      {
+        "claim_id": "CLM-SYN-004",
+        "expected_decision": "not_covered",
+        "actual_decision": "not_covered",
+        "decision_ok": true,
+        "expected_route": "automatic",
+        "actual_route": "automatic",
+        "route_ok": true,
+        "expected_fraud": "low",
+        "actual_fraud": "low",
+        "fraud_ok": true,
+        "expected_amount_eur": null,
+        "actual_amount_eur": null,
+        "amount_ok": null,
+        "citations_ok": true,
+        "citations": [
+          "ev-form-incident-type",
+          "C-02"
+        ],
+        "fraud_score": 0.0,
+        "confidence": 0.8,
+        "error_states": [],
+        "latency_ms": 2.19
+      }
     ]
   },
-  "rows": [
-    {
-      "claim_id": "CLM-SYN-001",
-      "expected_decision": "covered",
-      "actual_decision": "covered",
-      "decision_ok": true,
-      "expected_route": "automatic",
-      "actual_route": "automatic",
-      "route_ok": true,
-      "expected_fraud": "low",
-      "actual_fraud": "low",
-      "fraud_ok": true,
-      "required_citations": [
-        "C-01",
-        "C-05"
-      ],
-      "citations": [
-        "ev-form-incident-date",
-        "ev-pdf-estimate-amount",
-        "C-01",
-        "C-05"
-      ],
-      "citations_ok": true,
-      "fraud_score": 0.0,
-      "eligible_amount_eur": 1550.0,
-      "confidence": 0.95,
-      "error_states": [],
-      "latency_ms": 8.02
+  "holdout": {
+    "metrics": {
+      "cases": 10,
+      "decision_accuracy": 1.0,
+      "route_accuracy": 1.0,
+      "fraud_level_accuracy": 1.0,
+      "amount_accuracy": 1.0,
+      "amount_cases": 10,
+      "required_citations_present": 1.0,
+      "citation_validity_rate": 1.0,
+      "human_review_rate": 0.3,
+      "mean_latency_ms": 3.03,
+      "p95_latency_ms": 3.24,
+      "max_latency_ms": 4.09,
+      "samples": 10
     },
-    {
-      "claim_id": "CLM-SYN-002",
-      "expected_decision": "undetermined",
-      "actual_decision": "undetermined",
-      "decision_ok": true,
-      "expected_route": "human_review",
-      "actual_route": "human_review",
-      "route_ok": true,
-      "expected_fraud": "unknown",
-      "actual_fraud": "unknown",
-      "fraud_ok": true,
-      "required_citations": [
-        "C-03"
-      ],
-      "citations": [
-        "ev-form-incident-description",
-        "C-03"
-      ],
-      "citations_ok": true,
-      "fraud_score": 0.0,
-      "eligible_amount_eur": null,
-      "confidence": 0.8,
-      "error_states": [
-        "needs_human_review"
-      ],
-      "latency_ms": 7.8
-    },
-    {
-      "claim_id": "CLM-SYN-003",
-      "expected_decision": "undetermined",
-      "actual_decision": "undetermined",
-      "decision_ok": true,
-      "expected_route": "fraud_review",
-      "actual_route": "fraud_review",
-      "route_ok": true,
-      "expected_fraud": "high",
-      "actual_fraud": "high",
-      "fraud_ok": true,
-      "required_citations": [
-        "C-01",
-        "C-04"
-      ],
-      "citations": [
-        "ev-form-incident-date",
-        "ev-pdf-estimate-amount",
-        "ev-pdf-estimate-date",
-        "C-01",
-        "C-04"
-      ],
-      "citations_ok": true,
-      "fraud_score": 0.65,
-      "eligible_amount_eur": null,
-      "confidence": 0.9,
-      "error_states": [
-        "needs_human_review"
-      ],
-      "latency_ms": 11.64
-    },
-    {
-      "claim_id": "CLM-SYN-004",
-      "expected_decision": "not_covered",
-      "actual_decision": "not_covered",
-      "decision_ok": true,
-      "expected_route": "automatic",
-      "actual_route": "automatic",
-      "route_ok": true,
-      "expected_fraud": "low",
-      "actual_fraud": "low",
-      "fraud_ok": true,
-      "required_citations": [
-        "C-02"
-      ],
-      "citations": [
-        "ev-form-incident-type",
-        "C-02"
-      ],
-      "citations_ok": true,
-      "fraud_score": 0.0,
-      "eligible_amount_eur": null,
-      "confidence": 0.8,
-      "error_states": [],
-      "latency_ms": 4.38
-    }
+    "rows": [
+      {
+        "claim_id": "CLM-HOL-001",
+        "expected_decision": "covered",
+        "actual_decision": "covered",
+        "decision_ok": true,
+        "expected_route": "automatic",
+        "actual_route": "automatic",
+        "route_ok": true,
+        "expected_fraud": "low",
+        "actual_fraud": "low",
+        "fraud_ok": true,
+        "expected_amount_eur": 1550,
+        "actual_amount_eur": 1550.0,
+        "amount_ok": true,
+        "citations_ok": true,
+        "citations": [
+          "ev-form-incident-date",
+          "ev-pdf-estimate-amount",
+          "C-01",
+          "C-05"
+        ],
+        "fraud_score": 0.0,
+        "confidence": 0.95,
+        "error_states": [],
+        "latency_ms": 2.82
+      },
+      {
+        "claim_id": "CLM-HOL-002",
+        "expected_decision": "covered",
+        "actual_decision": "covered",
+        "decision_ok": true,
+        "expected_route": "automatic",
+        "actual_route": "automatic",
+        "route_ok": true,
+        "expected_fraud": "low",
+        "actual_fraud": "low",
+        "fraud_ok": true,
+        "expected_amount_eur": 700,
+        "actual_amount_eur": 700.0,
+        "amount_ok": true,
+        "citations_ok": true,
+        "citations": [
+          "ev-form-incident-date",
+          "ev-pdf-estimate-amount",
+          "C-01",
+          "C-05"
+        ],
+        "fraud_score": 0.0,
+        "confidence": 0.95,
+        "error_states": [],
+        "latency_ms": 2.75
+      },
+      {
+        "claim_id": "CLM-HOL-003",
+        "expected_decision": "not_covered",
+        "actual_decision": "not_covered",
+        "decision_ok": true,
+        "expected_route": "automatic",
+        "actual_route": "automatic",
+        "route_ok": true,
+        "expected_fraud": "low",
+        "actual_fraud": "low",
+        "fraud_ok": true,
+        "expected_amount_eur": null,
+        "actual_amount_eur": null,
+        "amount_ok": true,
+        "citations_ok": true,
+        "citations": [
+          "ev-form-incident-type",
+          "C-02"
+        ],
+        "fraud_score": 0.0,
+        "confidence": 0.9,
+        "error_states": [],
+        "latency_ms": 4.09
+      },
+      {
+        "claim_id": "CLM-HOL-004",
+        "expected_decision": "undetermined",
+        "actual_decision": "undetermined",
+        "decision_ok": true,
+        "expected_route": "human_review",
+        "actual_route": "human_review",
+        "route_ok": true,
+        "expected_fraud": "unknown",
+        "actual_fraud": "unknown",
+        "fraud_ok": true,
+        "expected_amount_eur": null,
+        "actual_amount_eur": null,
+        "amount_ok": true,
+        "citations_ok": true,
+        "citations": [
+          "ev-form-incident-description",
+          "C-03"
+        ],
+        "fraud_score": 0.0,
+        "confidence": 0.8,
+        "error_states": [
+          "needs_human_review"
+        ],
+        "latency_ms": 2.75
+      },
+      {
+        "claim_id": "CLM-HOL-005",
+        "expected_decision": "covered",
+        "actual_decision": "covered",
+        "decision_ok": true,
+        "expected_route": "automatic",
+        "actual_route": "automatic",
+        "route_ok": true,
+        "expected_fraud": "low",
+        "actual_fraud": "low",
+        "fraud_ok": true,
+        "expected_amount_eur": 1350,
+        "actual_amount_eur": 1350.0,
+        "amount_ok": true,
+        "citations_ok": true,
+        "citations": [
+          "ev-form-incident-date",
+          "ev-pdf-estimate-amount",
+          "C-01",
+          "C-05"
+        ],
+        "fraud_score": 0.0,
+        "confidence": 0.95,
+        "error_states": [],
+        "latency_ms": 2.91
+      },
+      {
+        "claim_id": "CLM-HOL-006",
+        "expected_decision": "undetermined",
+        "actual_decision": "undetermined",
+        "decision_ok": true,
+        "expected_route": "fraud_review",
+        "actual_route": "fraud_review",
+        "route_ok": true,
+        "expected_fraud": "medium",
+        "actual_fraud": "medium",
+        "fraud_ok": true,
+        "expected_amount_eur": null,
+        "actual_amount_eur": null,
+        "amount_ok": true,
+        "citations_ok": true,
+        "citations": [
+          "ev-form-incident-date",
+          "ev-pdf-estimate-amount",
+          "ev-pdf-estimate-date",
+          "C-01",
+          "C-04"
+        ],
+        "fraud_score": 0.35,
+        "confidence": 0.9,
+        "error_states": [
+          "needs_human_review"
+        ],
+        "latency_ms": 3.06
+      },
+      {
+        "claim_id": "CLM-HOL-007",
+        "expected_decision": "not_covered",
+        "actual_decision": "not_covered",
+        "decision_ok": true,
+        "expected_route": "automatic",
+        "actual_route": "automatic",
+        "route_ok": true,
+        "expected_fraud": "low",
+        "actual_fraud": "low",
+        "fraud_ok": true,
+        "expected_amount_eur": null,
+        "actual_amount_eur": null,
+        "amount_ok": true,
+        "citations_ok": true,
+        "citations": [
+          "ev-form-policy",
+          "C-01"
+        ],
+        "fraud_score": 0.0,
+        "confidence": 0.95,
+        "error_states": [],
+        "latency_ms": 2.7
+      },
+      {
+        "claim_id": "CLM-HOL-008",
+        "expected_decision": "undetermined",
+        "actual_decision": "undetermined",
+        "decision_ok": true,
+        "expected_route": "fraud_review",
+        "actual_route": "fraud_review",
+        "route_ok": true,
+        "expected_fraud": "medium",
+        "actual_fraud": "medium",
+        "fraud_ok": true,
+        "expected_amount_eur": null,
+        "actual_amount_eur": null,
+        "amount_ok": true,
+        "citations_ok": true,
+        "citations": [
+          "ev-form-incident-date",
+          "ev-pdf-estimate-amount",
+          "ev-pdf-estimate-date",
+          "C-01",
+          "C-04"
+        ],
+        "fraud_score": 0.45,
+        "confidence": 0.9,
+        "error_states": [
+          "needs_human_review"
+        ],
+        "latency_ms": 3.24
+      },
+      {
+        "claim_id": "CLM-HOL-009",
+        "expected_decision": "covered",
+        "actual_decision": "covered",
+        "decision_ok": true,
+        "expected_route": "automatic",
+        "actual_route": "automatic",
+        "route_ok": true,
+        "expected_fraud": "low",
+        "actual_fraud": "low",
+        "fraud_ok": true,
+        "expected_amount_eur": 340,
+        "actual_amount_eur": 340.0,
+        "amount_ok": true,
+        "citations_ok": true,
+        "citations": [
+          "ev-form-incident-date",
+          "ev-pdf-estimate-amount",
+          "C-01",
+          "C-05"
+        ],
+        "fraud_score": 0.0,
+        "confidence": 0.95,
+        "error_states": [],
+        "latency_ms": 2.98
+      },
+      {
+        "claim_id": "CLM-HOL-010",
+        "expected_decision": "not_covered",
+        "actual_decision": "not_covered",
+        "decision_ok": true,
+        "expected_route": "automatic",
+        "actual_route": "automatic",
+        "route_ok": true,
+        "expected_fraud": "low",
+        "actual_fraud": "low",
+        "fraud_ok": true,
+        "expected_amount_eur": null,
+        "actual_amount_eur": null,
+        "amount_ok": true,
+        "citations_ok": true,
+        "citations": [
+          "ev-form-incident-date",
+          "ev-form-policy",
+          "C-01"
+        ],
+        "fraud_score": 0.0,
+        "confidence": 0.95,
+        "error_states": [],
+        "latency_ms": 2.96
+      }
+    ]
+  },
+  "signal_weights": {
+    "amount_mismatch": 0.35,
+    "estimate_predates_incident": 0.3,
+    "incident_outside_policy_window": 0.15,
+    "damage_zone_mismatch": 0.15
+  },
+  "unmeasured": [
+    "no real-world claims: every case is synthetic",
+    "no false-positive or false-negative fraud rate: the held-out set has no confirmed fraud labels",
+    "no LLM cost or token count: the pipeline makes no model call",
+    "the PDF agent handles the synthetic text estimate only, not scanned documents",
+    "the image agent reads SVG text, not raster photos"
   ]
 }

@@ -1,6 +1,0 @@
-DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION
-Reference: DEV-HOL-008
-Vehicule: modele fictif VC-08
-Zone: aile avant droite
-Montant total TTC: 950 EUR
-Date du devis: 2026-12-20

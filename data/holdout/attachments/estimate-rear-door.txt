@@ -3,4 +3,4 @@ Reference: DEV-HOL-005
 Vehicule: modele fictif VC-05
 Zone: portiere arriere droite
 Montant total TTC: 2100 EUR
-Date du devis: 2026-09-14
+Date du devis: 2026-11-11

@@ -92,3 +92,72 @@ the submission.
     de tracabilite, meme si la decision finale est correcte";
   - a silent drop would hide exactly the failure the judges test for.
 - Owner: team-01
+
+## D-006: Fraud is a weighted sum of four named signals, capped at 1.0
+
+- Date: 2026-12-10
+- Decision: score = sum of weights, bands low < 0.30, medium 0.30 to 0.59,
+  high >= 0.60. Weights: amount mismatch 0.35, estimate before incident 0.30,
+  damage zone mismatch 0.15, incident outside the policy window 0.15.
+- Why:
+  - a judge can add the weights by hand on a slide;
+  - no learned model, so no training data and no unexplainable score;
+  - two independent contradictions reach the high band, one alone does not,
+    which is deliberate: one contradiction is a question, two is a pattern.
+- Note: the policy-window signal is currently classified as a coverage finding,
+  so it reaches the arbiter but does not add fraud weight. Kept in the table for
+  transparency and revisited below.
+- Revisit: if a pilot shows single-signal cases should reach fraud review, lower
+  the high band or raise the amount weight, and report the change.
+- Owner: team-01
+
+## D-007: Missing evidence is never a fraud signal
+
+- Date: 2026-12-10
+- Decision: evidence gaps produce `ambiguous` consistency and a human review
+  route with an `unknown` fraud level. They never produce a score.
+- Why:
+  - `C-03` states it plainly: "Missing evidence does not prove fraud";
+  - it is the single most likely way for a fraud detector to look dishonest.
+- Owner: team-01
+
+## D-008: The arbiter is blind by construction, not by convention
+
+- Date: 2026-12-10
+- Decision: `arbiter.decide` takes an `EvidenceStore`, an audit result, a fraud
+  result and the clause registry. It takes no path and opens no file.
+- Why:
+  - `ARCHITECTURE.md` requires a blind arbiter and the minimal test is to run it
+    with the raw files unavailable;
+  - tests/test_decision.py rebuilds a store by hand and runs the arbiter with no
+    claim file in existence at all.
+- Owner: team-01
+
+## D-009: An expired policy is a coverage answer, not a fraud signal
+
+- Date: 2026-12-10
+- Decision: the auditor emits `incident_outside_policy_window` as a coverage
+  finding. The arbiter answers `not_covered` and cites C-01 plus the policy
+  evidence. Fraud risk stays low.
+- Why:
+  - the held-out case CLM-HOL-010 exposed a pipeline that approved a claim on an
+    expired policy, which is the worst possible false approval;
+  - accusing someone of fraud because a renewal lapsed would be wrong.
+- Owner: team-01
+
+## D-010: Text and audio are our workstream; image and PDF are the collaborator's
+
+- Date: 2026-12-10
+- Decision: `app/agents/text.py` owns all text parsing and exposes
+  `build_evidences` for reuse. `app/agents/audio.py` owns transcripts and has an
+  unimplemented `transcribe` hook. The PDF and image agents stay separate files so
+  the other workstream can replace them without touching this code.
+- Why:
+  - two people editing the same regex is the classic way to lose an afternoon;
+  - both readers emit the same evidence ids, so the auditor and arbiter do not
+    care which one produced them;
+  - the audio agent refuses to guess a transcript, which keeps the evidence store
+    honest.
+- Owner: team-01
+- Branch: the submission branch is `BRANCH_STAR`, per the organisers' email.
+  `team-01` was deleted.

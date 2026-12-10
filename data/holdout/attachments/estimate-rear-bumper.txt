@@ -3,4 +3,4 @@ Reference: DEV-HOL-002
 Vehicule: modele fictif VC-02
 Zone: pare-chocs arriere
 Montant total TTC: 1200 EUR
-Date du devis: 2026-10-05
+Date du devis: 2026-10-09

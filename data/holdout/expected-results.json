@@ -1,0 +1,102 @@
+[
+  {
+    "claim_id": "CLM-HOL-001",
+    "why": "Control: same facts as CLM-SYN-001, different policy id. Expect covered, 1850-300.",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "eligible_amount_eur": 1550,
+    "required_citations": ["C-01", "C-05"],
+    "note": "Two modalities, no contradiction."
+  },
+  {
+    "claim_id": "CLM-HOL-002",
+    "why": "New rear-bumper photo and estimate, clean dossier. Expect covered, 1200-500.",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "eligible_amount_eur": 700,
+    "required_citations": ["C-01", "C-05"],
+    "note": "Second site of damage, tests that the zone comparison is not hardcoded."
+  },
+  {
+    "claim_id": "CLM-HOL-003",
+    "why": "Mechanical failure under a collision policy. Expect not_covered via C-02.",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "eligible_amount_eur": null,
+    "required_citations": ["C-02"],
+    "note": "Exclusion must fire even though a photo and an estimate are present."
+  },
+  {
+    "claim_id": "CLM-HOL-004",
+    "why": "Collision policy, damage photo, no repair document. Expect human review.",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "eligible_amount_eur": null,
+    "required_citations": ["C-03"],
+    "note": "Missing evidence is not fraud."
+  },
+  {
+    "claim_id": "CLM-HOL-005",
+    "why": "Rear door claim whose photos match the estimate. Expect covered, 2100-750.",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "eligible_amount_eur": 1350,
+    "required_citations": ["C-01", "C-05"],
+    "note": "Right-hand rear door, different side and part combination."
+  },
+  {
+    "claim_id": "CLM-HOL-006",
+    "why": "Declared 5200 against a 1200 estimate. Expect fraud review, no accusation.",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "medium",
+    "eligible_amount_eur": null,
+    "required_citations": ["C-01", "C-04"],
+    "note": "One strong signal lands at medium risk. Threshold design is documented; nothing is tuned here."
+  },
+  {
+    "claim_id": "CLM-HOL-007",
+    "why": "Third-party liability only, collision damage claimed. Expect not_covered.",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "eligible_amount_eur": null,
+    "required_citations": ["C-01"],
+    "note": "See expected-outcome note: this is a known weak spot, recorded honestly."
+  },
+  {
+    "claim_id": "CLM-HOL-008",
+    "why": "Estimate dates the right door but the photo shows the right front wing.",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "medium",
+    "eligible_amount_eur": null,
+    "required_citations": ["C-01", "C-04"],
+    "note": "Zone contradiction only. Two medium signals absent, so medium risk."
+  },
+  {
+    "claim_id": "CLM-HOL-009",
+    "why": "Low-value clean claim. Expect covered, 640-300.",
+    "coverage_decision": "covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "eligible_amount_eur": 340,
+    "required_citations": ["C-01", "C-05"],
+    "note": "Small amounts must still apply the deductible."
+  },
+  {
+    "claim_id": "CLM-HOL-010",
+    "why": "Incident after the policy expired. Expect not_covered, not fraud.",
+    "coverage_decision": "not_covered",
+    "route": "automatic",
+    "fraud_risk": "low",
+    "eligible_amount_eur": null,
+    "required_citations": ["C-01"],
+    "note": "Coverage period is an administrative decision, never a fraud signal."
+  }
+]

@@ -151,6 +151,11 @@ def decide(
         "panne",
     }
 
+    outside_window = any(
+        finding.code == "incident_outside_policy_window" for finding in audit.findings
+    )
+    no_collision_cover = "collision_damage" not in coverage
+
     if excluded:
         decision = DECISION_NOT_COVERED
         route = ROUTE_AUTOMATIC
@@ -159,6 +164,26 @@ def decide(
             "Sinistre declare comme panne mecanique sans collision. La clause C-02 "
             "exclut la panne mecanique de la garantie collision_damage, donc le "
             "dossier n'est pas couvert."
+        )
+    elif outside_window:
+        decision = DECISION_NOT_COVERED
+        route = ROUTE_AUTOMATIC
+        cited = ["ev-form-incident-date", "ev-form-policy", "C-01"]
+        explanation = (
+            "La date du sinistre sort de la periode de validite de la police. "
+            "La clause C-01 ne couvre un dommage collision que si le sinistre "
+            "survient pendant la periode de couverture. C'est une reponse "
+            "administrative, pas un signal de fraude."
+        )
+    elif no_collision_cover:
+        decision = DECISION_NOT_COVERED
+        route = ROUTE_AUTOMATIC
+        cited = ["ev-form-policy", "C-01"]
+        listed = ", ".join(coverage) if coverage else "aucune"
+        explanation = (
+            f"La police ne couvre pas collision_damage (garanties : {listed}). "
+            "La clause C-01 ne s'applique donc pas et le dommage collision n'est "
+            "pas couvert."
         )
     elif fraud.level == LEVEL_HIGH or audit.consistency.status == ConsistencyStatus.INCONSISTENT:
         decision = DECISION_UNDETERMINED
@@ -179,7 +204,7 @@ def decide(
             f"{missing} La clause C-03 demande une revue humaine. Une preuve "
             "manquante ne prouve pas une fraude."
         )
-    elif "collision_damage" in coverage and estimate is not None:
+    elif estimate is not None:
         decision = DECISION_COVERED
         route = ROUTE_AUTOMATIC
         eligible = max(0.0, estimate - deductible)
@@ -197,8 +222,8 @@ def decide(
         )
     else:
         explanation = (
-            "La garantie collision_damage n'est pas active pour cette police ou "
-            "le montant reparable n'est pas etabli. Revue humaine necessaire."
+            "Le montant reparable n'est pas etabli par une piece exploitable. "
+            "Revue humaine necessaire."
         )
 
     # Coverage a human must confirm is never an automatic answer.
