@@ -1,1 +1,0 @@
-"""VeriClaim test package."""

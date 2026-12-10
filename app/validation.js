@@ -1,6 +1,6 @@
 const claimForm = document.querySelector("#claim-form");
-const incidentType = claimForm.elements.incident_type;
-const otherIncidentType = claimForm.elements.other_incident_type;
+const incidentType = document.querySelector("#incident-type");
+const otherIncidentType = document.querySelector("#other-incident-type");
 const otherIncidentField = document.querySelector("#other-incident-field");
 const validationStatus = document.querySelector("#validation-status");
 
@@ -30,6 +30,21 @@ function updateOtherIncidentField() {
   const showField = incidentType.value === "other";
   otherIncidentField.hidden = !showField;
   otherIncidentType.disabled = !showField;
+  if (!showField) {
+    otherIncidentType.setCustomValidity("");
+    showFieldError(otherIncidentType, "");
+  }
+}
+
+function showFieldError(input, message) {
+  const error = document.getElementById(input.getAttribute("aria-describedby"));
+  error.textContent = message;
+  error.hidden = !message;
+  if (message) {
+    input.setAttribute("aria-invalid", "true");
+  } else {
+    input.removeAttribute("aria-invalid");
+  }
 }
 
 function attachmentError({ input, label, mime, extension, requireExtension }) {
@@ -62,18 +77,36 @@ function validateClaim() {
     attachment.input.setCustomValidity(attachmentError(attachment));
   }
 
-  validationStatus.textContent = claimForm.reportValidity() ? "Claim inputs are valid." : "";
+  let firstInvalidField;
+  for (const input of claimForm.elements) {
+    if (!input.willValidate) continue;
+    showFieldError(input, input.validationMessage);
+    if (!input.validity.valid && !firstInvalidField) firstInvalidField = input;
+  }
+
+  validationStatus.textContent = firstInvalidField
+    ? "Check the highlighted fields."
+    : "Claim inputs are valid.";
+  claimForm.dispatchEvent(new CustomEvent("claim-validation", {
+    detail: { valid: !firstInvalidField },
+  }));
+  firstInvalidField?.focus();
 }
 
-function clearValidation(event) {
-  event.target.setCustomValidity("");
+function clearValidation({ target }) {
+  target.setCustomValidity("");
+  showFieldError(target, "");
   validationStatus.textContent = "";
 }
 
 incidentType.addEventListener("change", updateOtherIncidentField);
+incidentType.addEventListener("input", updateOtherIncidentField);
 window.addEventListener("pageshow", updateOtherIncidentField);
 claimForm.addEventListener("input", clearValidation);
 claimForm.addEventListener("change", clearValidation);
-claimForm.addEventListener("submit", (event) => event.preventDefault());
+claimForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  validateClaim();
+});
 document.querySelector("#validate-claim").addEventListener("click", validateClaim);
 updateOtherIncidentField();

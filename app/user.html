@@ -89,6 +89,16 @@
       margin-top: 1rem;
     }
 
+    .field-error {
+      margin: 0.35rem 0 0;
+      color: #a32020;
+      font-size: 0.9rem;
+    }
+
+    [aria-invalid="true"] {
+      border-color: #a32020;
+    }
+
     .form-actions {
       display: flex;
       flex-wrap: wrap;
@@ -128,32 +138,38 @@
         <div class="fields claim-fields">
           <div>
             <label for="policy-id">Policy number</label>
-            <input id="policy-id" name="policy_id" type="text" required>
+            <input id="policy-id" name="policy_id" type="text" aria-describedby="policy-id-error" required>
+            <p id="policy-id-error" class="field-error" hidden></p>
           </div>
           <div>
             <label for="incident-date">Incident date</label>
-            <input id="incident-date" name="incident_date" type="date" required>
+            <input id="incident-date" name="incident_date" type="date" aria-describedby="incident-date-error" required>
+            <p id="incident-date-error" class="field-error" hidden></p>
           </div>
           <div>
             <label for="incident-type">Incident type</label>
-            <select id="incident-type" name="incident_type" required>
+            <select id="incident-type" name="incident_type" aria-describedby="incident-type-error" required>
               <option value="">Select an incident type</option>
               <option value="collision">Collision</option>
               <option value="mechanical_failure">Mechanical failure</option>
               <option value="other">Other</option>
             </select>
+            <p id="incident-type-error" class="field-error" hidden></p>
             <div id="other-incident-field" hidden>
               <label for="other-incident-type">Specify the incident type</label>
-              <input id="other-incident-type" name="other_incident_type" type="text" required disabled>
+              <input id="other-incident-type" name="other_incident_type" type="text" aria-describedby="other-incident-type-error" required disabled>
+              <p id="other-incident-type-error" class="field-error" hidden></p>
             </div>
           </div>
           <div>
             <label for="estimated-amount">Estimated repair cost (EUR)</label>
-            <input id="estimated-amount" name="estimated_amount_eur" type="number" min="0" step="0.01" required>
+            <input id="estimated-amount" name="estimated_amount_eur" type="number" min="0" step="0.01" aria-describedby="estimated-amount-error" required>
+            <p id="estimated-amount-error" class="field-error" hidden></p>
           </div>
           <div class="description">
             <label for="description">Describe what happened</label>
-            <textarea id="description" name="description" rows="4" required></textarea>
+            <textarea id="description" name="description" rows="4" aria-describedby="description-error" required></textarea>
+            <p id="description-error" class="field-error" hidden></p>
           </div>
         </div>
       </fieldset>
@@ -163,15 +179,18 @@
         <div class="fields">
           <div>
             <label for="images">Damage photos</label>
-            <input id="images" name="images" type="file" accept="image/*" multiple>
+            <input id="images" name="images" type="file" accept="image/*" aria-describedby="images-error" multiple>
+            <p id="images-error" class="field-error" hidden></p>
           </div>
           <div>
             <label for="audio">Audio statement</label>
-            <input id="audio" name="audio" type="file" accept="audio/*">
+            <input id="audio" name="audio" type="file" accept="audio/*" aria-describedby="audio-error">
+            <p id="audio-error" class="field-error" hidden></p>
           </div>
           <div>
             <label for="documents">PDF documents</label>
-            <input id="documents" name="documents" type="file" accept=".pdf,application/pdf" multiple>
+            <input id="documents" name="documents" type="file" accept=".pdf,application/pdf" aria-describedby="documents-error" multiple>
+            <p id="documents-error" class="field-error" hidden></p>
           </div>
         </div>
       </fieldset>
@@ -180,7 +199,13 @@
         <span id="validation-status" role="status"></span>
       </div>
     </form>
+    <section id="claim-routing" aria-labelledby="routing-heading" aria-live="polite" hidden>
+      <h2 id="routing-heading">Agent assignments</h2>
+      <ul id="routing-list"></ul>
+    </section>
   </main>
   <script src="validation.js"></script>
+  <script src="classification.js"></script>
+  <script src="routing.js"></script>
 </body>
 </html>
