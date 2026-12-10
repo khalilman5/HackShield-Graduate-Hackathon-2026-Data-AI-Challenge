@@ -1,0 +1,5 @@
+python-dotenv
+jsonschema
+pdfplumber
+tesserocr==2.13.0
+groq
