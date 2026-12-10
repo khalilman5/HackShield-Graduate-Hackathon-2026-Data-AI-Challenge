@@ -5,7 +5,7 @@ Copy this folder into your repository and install it in your project's Python 3.
 From the repository root, run the following in PowerShell.
 
 ```powershell
-python -m pip install ".\Image agent"
+python -m pip install ".\agent\Image agent"
 python -m image_agent ".\car_photo.jpg"
 ```
 

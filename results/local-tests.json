@@ -1,0 +1,95 @@
+{
+  "scope": "Local deterministic and mocked regressions, not live LLM accuracy",
+  "python": "3.12.8 (tags/v3.12.8:2dc476b, Dec  3 2024, 19:30:04) [MSC v.1942 64 bit (AMD64)]",
+  "tests": 95,
+  "all_passed": false,
+  "suites": [
+    {
+      "command": [
+        "python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "app",
+        "-p",
+        "test_*.py"
+      ],
+      "exit_code": 0,
+      "tests": 32,
+      "seconds": 2.02,
+      "log": "....Running image agent...\nRunning pdf agent...\nRunning cr...\nRunning fa...\n.Running image agent...\nRunning pdf agent...\nRunning cr...\nRunning fa...\nRunning auditor...\nRunning arbiter...\n...........................\n----------------------------------------------------------------------\nRan 32 tests in 1.573s\n\nOK\n"
+    },
+    {
+      "command": [
+        "python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "agent/RAG/tests",
+        "-p",
+        "test_*.py"
+      ],
+      "exit_code": 0,
+      "tests": 13,
+      "seconds": 0.8575,
+      "log": ".............\n----------------------------------------------------------------------\nRan 13 tests in 0.335s\n\nOK\n"
+    },
+    {
+      "command": [
+        "python",
+        "Raisonneur contrat/contract_reasoner.py",
+        "--self-test"
+      ],
+      "exit_code": 0,
+      "tests": 14,
+      "seconds": 0.5909,
+      "log": "test_Groq_schema_has_only_three_statuses_at_both_levels (__main__.self_test.<locals>.Tests.test_Groq_schema_has_only_three_statuses_at_both_levels) ... ok\ntest_canonical_quotes_and_no_nulls (__main__.self_test.<locals>.Tests.test_canonical_quotes_and_no_nulls) ... ok\ntest_changed_evidence_prevents_write (__main__.self_test.<locals>.Tests.test_changed_evidence_prevents_write) ... ok\ntest_empty_retrieval_does_not_call_AI (__main__.self_test.<locals>.Tests.test_empty_retrieval_does_not_call_AI) ... ok\ntest_failed_AI_preserves_store (__main__.self_test.<locals>.Tests.test_failed_AI_preserves_store) ... ok\ntest_invalid_confidence_and_null_rejected (__main__.self_test.<locals>.Tests.test_invalid_confidence_and_null_rejected) ... ok\ntest_mixed_damages_require_overall_review (__main__.self_test.<locals>.Tests.test_mixed_damages_require_overall_review) ... ok\ntest_moved_reasoner_uses_shared_RAG_paths (__main__.self_test.<locals>.Tests.test_moved_reasoner_uses_shared_RAG_paths) ... ok\ntest_only_three_statuses_are_accepted_at_both_levels (__main__.self_test.<locals>.Tests.test_only_three_statuses_are_accepted_at_both_levels) ... ok\ntest_preserve_evidence_and_later_FA_result (__main__.self_test.<locals>.Tests.test_preserve_evidence_and_later_FA_result) ... ok\ntest_provider_schema_and_local_validation_are_separate (__main__.self_test.<locals>.Tests.test_provider_schema_and_local_validation_are_separate) ... ok\ntest_unknown_clause_rejected (__main__.self_test.<locals>.Tests.test_unknown_clause_rejected) ... ok\ntest_unknown_evidence_rejected (__main__.self_test.<locals>.Tests.test_unknown_evidence_rejected) ... ok\ntest_unresolved_damage_prevents_covered_status (__main__.self_test.<locals>.Tests.test_unresolved_damage_prevents_covered_status) ... ok\n\n----------------------------------------------------------------------\nRan 14 tests in 0.283s\n\nOK\n"
+    },
+    {
+      "command": [
+        "python",
+        "Fraud aggrigator/fraud_agent.py",
+        "--self-test"
+      ],
+      "exit_code": 0,
+      "tests": 13,
+      "seconds": 0.6681,
+      "log": "test_RAG_warnings_require_review (__main__.self_test.<locals>.Tests.test_RAG_warnings_require_review) ... ok\ntest_RC_only_RAG_rejected (__main__.self_test.<locals>.Tests.test_RC_only_RAG_rejected) ... ok\ntest_changed_evidence_prevents_write (__main__.self_test.<locals>.Tests.test_changed_evidence_prevents_write) ... ok\ntest_empty_retrieval_skips_AI (__main__.self_test.<locals>.Tests.test_empty_retrieval_skips_AI) ... ok\ntest_invalid_risk_values_rejected (__main__.self_test.<locals>.Tests.test_invalid_risk_values_rejected) ... ok\ntest_provider_enums_are_distinct_and_supported (__main__.self_test.<locals>.Tests.test_provider_enums_are_distinct_and_supported) ... ok\ntest_root_discovery_supports_both_agent_locations (__main__.self_test.<locals>.Tests.test_root_discovery_supports_both_agent_locations) ... ok\ntest_success_updates_same_ES_and_preserves_CR_and_RAG (__main__.self_test.<locals>.Tests.test_success_updates_same_ES_and_preserves_CR_and_RAG) ... ok\ntest_suspicious_without_indicators_rejected (__main__.self_test.<locals>.Tests.test_suspicious_without_indicators_rejected) ... ok\ntest_typed_evidences_format_supported (__main__.self_test.<locals>.Tests.test_typed_evidences_format_supported) ... ok\ntest_unknown_clause_does_not_modify_ES (__main__.self_test.<locals>.Tests.test_unknown_clause_does_not_modify_ES) ... ok\ntest_unknown_evidence_rejected (__main__.self_test.<locals>.Tests.test_unknown_evidence_rejected) ... ok\ntest_wrong_claim_rejected_before_AI (__main__.self_test.<locals>.Tests.test_wrong_claim_rejected_before_AI) ... ok\n\n----------------------------------------------------------------------\nRan 13 tests in 0.405s\n\nOK\n"
+    },
+    {
+      "command": [
+        "python",
+        "Auditeur de coherence/coherence_auditor.py",
+        "--self-test"
+      ],
+      "exit_code": 1,
+      "tests": 0,
+      "seconds": 0.0764,
+      "log": "  File \"C:\\Users\\elgar\\OneDrive\\Desktop\\AXA\\HackShield-Graduate-Hackathon-2026-Data-AI-Challenge\\Auditeur de coherence\\coherence_auditor.py\", line 223\n    from app.observability import record_validation_error\n    ^\nIndentationError: expected an indented block after 'except' statement on line 222\n"
+    },
+    {
+      "command": [
+        "python",
+        "Arbitre aveugle/blind_arbiter.py",
+        "--self-test"
+      ],
+      "exit_code": 0,
+      "tests": 13,
+      "seconds": 0.5714,
+      "log": "test_audit_issues_block_automatic_decisions (__main__.self_test.<locals>.Tests.test_audit_issues_block_automatic_decisions) ... ok\ntest_blind_in_memory_execution_preserves_all_inputs (__main__.self_test.<locals>.Tests.test_blind_in_memory_execution_preserves_all_inputs) ... ok\ntest_failed_arbitration_does_not_write (__main__.self_test.<locals>.Tests.test_failed_arbitration_does_not_write) ... ok\ntest_high_risk_score_alone_cannot_justify_rejection (__main__.self_test.<locals>.Tests.test_high_risk_score_alone_cannot_justify_rejection) ... ok\ntest_human_review_needs_actions (__main__.self_test.<locals>.Tests.test_human_review_needs_actions) ... ok\ntest_missing_analyses_produce_review_without_AI (__main__.self_test.<locals>.Tests.test_missing_analyses_produce_review_without_AI) ... ok\ntest_mixed_or_unknown_damage_assessments_require_review (__main__.self_test.<locals>.Tests.test_mixed_or_unknown_damage_assessments_require_review) ... ok\ntest_old_decision_and_source_paths_are_excluded (__main__.self_test.<locals>.Tests.test_old_decision_and_source_paths_are_excluded) ... ok\ntest_one_validation_correction_is_allowed (__main__.self_test.<locals>.Tests.test_one_validation_correction_is_allowed) ... ok\ntest_provider_schema_has_three_decisions_and_valid_IDs (__main__.self_test.<locals>.Tests.test_provider_schema_has_three_decisions_and_valid_IDs) ... ok\ntest_standalone_merge_preserves_all_other_fields (__main__.self_test.<locals>.Tests.test_standalone_merge_preserves_all_other_fields) ... ok\ntest_supported_rejection (__main__.self_test.<locals>.Tests.test_supported_rejection) ... ok\ntest_unknown_references_and_extra_decision_values_are_rejected (__main__.self_test.<locals>.Tests.test_unknown_references_and_extra_decision_values_are_rejected) ... ok\n\n----------------------------------------------------------------------\nRan 13 tests in 0.351s\n\nOK\n"
+    },
+    {
+      "command": [
+        "python",
+        "Letter de sortie/letter_generator.py",
+        "--self-test"
+      ],
+      "exit_code": 0,
+      "tests": 10,
+      "seconds": 0.6661,
+      "log": "test_Arabic_requires_RTL (__main__.self_test.<locals>.Tests.test_Arabic_requires_RTL) ... ok\ntest_decision_cannot_change (__main__.self_test.<locals>.Tests.test_decision_cannot_change) ... ok\ntest_missing_final_decision_is_rejected (__main__.self_test.<locals>.Tests.test_missing_final_decision_is_rejected) ... ok\ntest_new_actions_rejected (__main__.self_test.<locals>.Tests.test_new_actions_rejected) ... ok\ntest_only_PDF_is_written_and_ES_stays_unchanged (__main__.self_test.<locals>.Tests.test_only_PDF_is_written_and_ES_stays_unchanged) ... ok\ntest_original_claim_language_signals_ignore_English_analyses (__main__.self_test.<locals>.Tests.test_original_claim_language_signals_ignore_English_analyses) ... ok\ntest_output_cannot_overwrite_original_PDF (__main__.self_test.<locals>.Tests.test_output_cannot_overwrite_original_PDF) ... ok\ntest_provider_schema_freezes_decision (__main__.self_test.<locals>.Tests.test_provider_schema_freezes_decision) ... ok\ntest_transcript_preferred_over_source_quote_in_separate_signals (__main__.self_test.<locals>.Tests.test_transcript_preferred_over_source_quote_in_separate_signals) ... ok\ntest_unknown_citations_rejected (__main__.self_test.<locals>.Tests.test_unknown_citations_rejected) ... ok\n\n----------------------------------------------------------------------\nRan 10 tests in 0.269s\n\nOK\n"
+    }
+  ]
+}

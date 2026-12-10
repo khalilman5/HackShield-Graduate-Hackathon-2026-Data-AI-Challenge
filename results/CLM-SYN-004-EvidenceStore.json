@@ -1,0 +1,266 @@
+{
+  "claim_id": "CLM-SYN-004",
+  "domain": "auto",
+  "evidences": [
+    {
+      "evidence_id": "ev-ee37eed2474b4a9ca56bb3d2227dc9f9",
+      "source_type": "form",
+      "source_ref": "C:\\Users\\elgar\\OneDrive\\Desktop\\AXA\\HackShield-Graduate-Hackathon-2026-Data-AI-Challenge\\data\\synthetic-dataset\\claims.json",
+      "claim": "Engine failure without a collision.",
+      "confidence": 0,
+      "attributes": {
+        "claim_id": "CLM-SYN-004",
+        "policy_id": "POL-SYN-AUTO-004",
+        "incident": {
+          "date": "2026-11-28",
+          "type": "mechanical_failure",
+          "description": "Engine failure without a collision."
+        },
+        "estimated_amount_eur": 3100,
+        "attachments": [
+          "../sample-claim/repair-estimate.txt"
+        ],
+        "reported_by": "policyholder",
+        "confidence_details": {
+          "basis": "not scored by source agent",
+          "verified_fact_count": 0,
+          "unverified_field_count": 0
+        }
+      }
+    },
+    {
+      "evidence_id": "ev-34e1e76eb92d49df9ef8694253394f50",
+      "source_type": "contract",
+      "source_ref": "C:\\Users\\elgar\\OneDrive\\Desktop\\AXA\\HackShield-Graduate-Hackathon-2026-Data-AI-Challenge\\data\\synthetic-dataset\\policies.json",
+      "claim": "Structured contract evidence supplied by the source agent; see attributes.",
+      "confidence": 0,
+      "attributes": {
+        "policy_id": "POL-SYN-AUTO-004",
+        "product": "auto-basic",
+        "effective_from": "2026-01-01",
+        "effective_to": "2026-12-31",
+        "coverage": [
+          "third_party_liability"
+        ],
+        "deductible_eur": 0,
+        "confidence_details": {
+          "basis": "not scored by source agent",
+          "verified_fact_count": 0,
+          "unverified_field_count": 0
+        }
+      }
+    },
+    {
+      "evidence_id": "ev-464bb7d4403a4df9ae3cdc07902b23e0",
+      "source_type": "pdf",
+      "source_ref": "data\\sample-claim\\repair-estimate.txt",
+      "claim": "DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION\nReference: DEV-001\nVehicule: modele fictif VC-01\nZone: aile avant gauche et portiere avant gauche\nMontant total TTC: 1850 EUR\nDate du devis: 2026-11-18\n",
+      "confidence": 0,
+      "attributes": {
+        "text": "DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION\nReference: DEV-001\nVehicule: modele fictif VC-01\nZone: aile avant gauche et portiere avant gauche\nMontant total TTC: 1850 EUR\nDate du devis: 2026-11-18\n",
+        "extraction_method": "synthetic_text_document",
+        "repair_amount_eur": 1850.0,
+        "estimate_date": "2026-11-18",
+        "confidence_details": {
+          "basis": "not scored by source agent",
+          "verified_fact_count": 0,
+          "unverified_field_count": 0
+        }
+      }
+    }
+  ],
+  "fraud": {
+    "status": "suspicious",
+    "summary": "The claim describes an engine failure without collision, but the attached repair estimate details front‑left wing and door damage, creating a material contradiction that triggers a fraud review.",
+    "indicators": [
+      {
+        "indicator": "material_contradiction",
+        "explanation": "The claim (ev-ee37eed2474b4a9ca56bb3d2227dc9f9) states an engine failure without a collision, while the repair estimate (ev-464bb7d4403a4df9ae3cdc07902b23e0) lists body‑panel damage (front left wing and door). This inconsistency is a material contradiction requiring fraud review per Clause C-04.",
+        "evidence_ids": [
+          "ev-ee37eed2474b4a9ca56bb3d2227dc9f9",
+          "ev-464bb7d4403a4df9ae3cdc07902b23e0"
+        ],
+        "clause_ids": [
+          "cl_a7e61eb09bdd5217c6a8",
+          "cl_e7215f3473db786e3c64"
+        ]
+      }
+    ],
+    "checks_needed": [
+      "obtain_mechanic_report_for_engine_failure",
+      "request_photographic_evidence_of_reported_damage"
+    ],
+    "applicable_clauses": [
+      {
+        "clause_id": "cl_a7e61eb09bdd5217c6a8",
+        "document": "auto-policy-synthetic.md",
+        "page": 1,
+        "quote": "## Clause C-04 - Fraud review\n\nMaterial contradictions between the declared date, the damage description, the repair estimate and available history require a fraud review. A fraud signal is not, by itself, proof of fraud.\n\n",
+        "source_type": "markdown",
+        "section": "## Clause C-04 - Fraud review",
+        "contract_clause_id": "C-04",
+        "line_start": 15,
+        "line_end": 18
+      },
+      {
+        "clause_id": "cl_e7215f3473db786e3c64",
+        "document": "auto-policy-synthetic.md",
+        "page": 1,
+        "quote": "## Clause C-02 - Mechanical failure\n\nMechanical failure without an insured collision is excluded from `collision_damage` coverage.\n\n",
+        "source_type": "markdown",
+        "section": "## Clause C-02 - Mechanical failure",
+        "contract_clause_id": "C-02",
+        "line_start": 7,
+        "line_end": 10
+      },
+      {
+        "clause_id": "cl_8fbb0606db3399950db8",
+        "document": "auto-policy-synthetic.md",
+        "page": 1,
+        "quote": "## Clause C-03 - Evidence requirement\n\nThe claimant must provide a description of the incident and reasonable evidence of the damage. Missing evidence does not prove fraud; it requires human review.\n\n",
+        "source_type": "markdown",
+        "section": "## Clause C-03 - Evidence requirement",
+        "contract_clause_id": "C-03",
+        "line_start": 11,
+        "line_end": 14
+      }
+    ],
+    "score": 0.6,
+    "signals": [
+      "material_contradiction"
+    ]
+  },
+  "consistency": {
+    "status": "inconsistent",
+    "summary": "The contract reasoning misapplies Clause C‑02 to justify non‑coverage, while the policy simply lacks any own‑vehicle coverage; the fraud analysis labels the claim as suspicious, exceeding the contract’s requirement for a fraud review only.",
+    "issues": [
+      "Clause C‑02 excludes mechanical failure from collision_damage coverage, but the policy does not provide collision_damage or comprehensive coverage at all, so the clause does not support the conclusion that the engine failure loss is not covered.",
+      "Clause C‑04 only requires a fraud review when material contradictions are present; it does not itself declare the claim fraudulent or suspicious. The fraud analysis therefore labels the claim as \"suspicious\" without contractual basis."
+    ],
+    "findings": [
+      {
+        "type": "unsupported_contract_reference",
+        "source": "contract_reasoning",
+        "explanation": "Clause C‑02 excludes mechanical failure from collision_damage coverage, but the policy does not provide collision_damage or comprehensive coverage at all, so the clause does not support the conclusion that the engine failure loss is not covered.",
+        "evidence_ids": [
+          "ev-ee37eed2474b4a9ca56bb3d2227dc9f9",
+          "ev-34e1e76eb92d49df9ef8694253394f50"
+        ],
+        "clause_ids": [
+          "cl_e7215f3473db786e3c64"
+        ],
+        "recommended_action": "Re‑evaluate coverage reasoning using the policy scope (e.g., a clause stating only third‑party liability is covered) and cite the appropriate clause that shows lack of own‑vehicle coverage."
+      },
+      {
+        "type": "overstated_fraud_conclusion",
+        "source": "fraud",
+        "explanation": "Clause C‑04 only requires a fraud review when material contradictions are present; it does not itself declare the claim fraudulent or suspicious. The fraud analysis therefore labels the claim as \"suspicious\" without contractual basis.",
+        "evidence_ids": [
+          "ev-ee37eed2474b4a9ca56bb3d2227dc9f9",
+          "ev-464bb7d4403a4df9ae3cdc07902b23e0"
+        ],
+        "clause_ids": [
+          "cl_a7e61eb09bdd5217c6a8"
+        ],
+        "recommended_action": "Adjust the fraud status to \"needs_review\" and note that a material contradiction triggers a review per Clause C‑04, not an automatic suspicion of fraud."
+      }
+    ]
+  },
+  "input_mode": "organizer_synthetic_svg_and_text",
+  "contract_reasoning": {
+    "coverage_status": "needs_review",
+    "summary": "The claim concerns engine failure, but the policy only provides third‑party liability and explicitly excludes mechanical failure without a collision (Clause C‑02). Therefore the engine failure loss is not covered. Additionally, a repair estimate for front‑left body damage contradicts the claimed loss, creating uncertainty about the actual damage being claimed. Because of this contradiction the overall claim cannot be definitively classified, resulting in a needs_review status.",
+    "damage_assessments": [
+      {
+        "damage_type": "engine_failure",
+        "assessment": "not_covered",
+        "reason": "Clause C‑02 excludes mechanical failure without an insured collision, and the policy does not include comprehensive coverage for own‑vehicle damage.",
+        "evidence_ids": [
+          "ev-ee37eed2474b4a9ca56bb3d2227dc9f9"
+        ],
+        "clause_ids": [
+          "cl_e7215f3473db786e3c64"
+        ]
+      },
+      {
+        "damage_type": "front_left_body_damage",
+        "assessment": "needs_review",
+        "reason": "A repair estimate for body damage is provided, but the claim states engine failure; the mismatch creates uncertainty about the claimed loss.",
+        "evidence_ids": [
+          "ev-464bb7d4403a4df9ae3cdc07902b23e0"
+        ],
+        "clause_ids": []
+      }
+    ],
+    "confidence": 0.78,
+    "contradiction_evidence_ids": [
+      "ev-ee37eed2474b4a9ca56bb3d2227dc9f9",
+      "ev-464bb7d4403a4df9ae3cdc07902b23e0"
+    ],
+    "applicable_clauses": [
+      {
+        "clause_id": "cl_e7215f3473db786e3c64",
+        "document": "auto-policy-synthetic.md",
+        "page": 1,
+        "quote": "## Clause C-02 - Mechanical failure\n\nMechanical failure without an insured collision is excluded from `collision_damage` coverage.\n\n",
+        "source_type": "markdown",
+        "section": "## Clause C-02 - Mechanical failure",
+        "contract_clause_id": "C-02",
+        "line_start": 7,
+        "line_end": 10
+      }
+    ]
+  },
+  "processing_errors": [],
+  "final_decision": {
+    "decision": "human_review",
+    "summary": "Both coverage determination and fraud assessment contain unresolved inconsistencies; the contract reasoning misapplies Clause C‑02 and the fraud analysis overstates suspicion, so a human must clarify coverage scope and adjust the fraud status.",
+    "reasons": [
+      {
+        "clause_ids": [
+          "cl_e7215f3473db786e3c64"
+        ],
+        "evidence_ids": [
+          "ev-34e1e76eb92d49df9ef8694253394f50",
+          "ev-ee37eed2474b4a9ca56bb3d2227dc9f9"
+        ],
+        "reason": "Contract reasoning cites Clause C‑02 to deny engine‑failure loss, but the policy only provides third‑party liability and contains no collision or comprehensive coverage; the cited clause does not support the non‑coverage conclusion.",
+        "sources": [
+          "contract_reasoning",
+          "consistency",
+          "evidences"
+        ]
+      },
+      {
+        "clause_ids": [
+          "cl_a7e61eb09bdd5217c6a8"
+        ],
+        "evidence_ids": [
+          "ev-ee37eed2474b4a9ca56bb3d2227dc9f9",
+          "ev-464bb7d4403a4df9ae3cdc07902b23e0"
+        ],
+        "reason": "Fraud analysis labels the claim as \"suspicious\" despite Clause C‑04 only requiring a fraud review when material contradictions exist; the status should be \"needs_review\" pending further evidence.",
+        "sources": [
+          "fraud",
+          "consistency",
+          "evidences"
+        ]
+      }
+    ],
+    "required_actions": [
+      "Re‑evaluate coverage using the policy clause that defines the scope of coverage (e.g., the clause stating only third‑party liability is covered) and cite the appropriate clause to determine whether the engine‑failure loss is covered.",
+      "Adjust the fraud analysis to \"needs_review\" per Clause C‑04, obtain a mechanic report for the alleged engine failure, and request photographic evidence of the reported front‑left body damage."
+    ],
+    "claim_id": "CLM-SYN-004",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [
+      "C-02",
+      "C-04"
+    ],
+    "confidence": 0.78,
+    "confidence_basis": "Uncalibrated Contract Reasoner evidential confidence; not a payment probability.",
+    "amount_status": "needs_review"
+  }
+}

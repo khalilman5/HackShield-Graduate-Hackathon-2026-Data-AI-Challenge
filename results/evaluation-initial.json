@@ -1,0 +1,261 @@
+{
+  "protocol": "Official public development set plus removed attachment. No target labels enter agent inputs.",
+  "cases": [
+    {
+      "case": "CLM-SYN-001",
+      "perturbed": false,
+      "status": "failed",
+      "stages": [
+        {
+          "stage": "rag",
+          "status": "ok",
+          "seconds": 4.5647
+        },
+        {
+          "stage": "cr",
+          "status": "ok",
+          "seconds": 3.7724
+        },
+        {
+          "stage": "fa",
+          "status": "ok",
+          "seconds": 3.2535
+        },
+        {
+          "stage": "auditor",
+          "status": "failed",
+          "seconds": 28.1422
+        }
+      ],
+      "provider_calls": [
+        {
+          "stage": "cr",
+          "model": "openai/gpt-oss-120b",
+          "input_tokens": 2967,
+          "output_tokens": 1205
+        },
+        {
+          "stage": "fa",
+          "model": "openai/gpt-oss-120b",
+          "input_tokens": 2404,
+          "output_tokens": 1158
+        }
+      ],
+      "error": "Groq returned HTTP 429; EvidenceStore was not changed.",
+      "failed_stage": "auditor",
+      "seconds": 39.8043,
+      "cost_status": "Token usage recorded where available; supply both model-specific price flags for an estimate."
+    },
+    {
+      "case": "CLM-SYN-002",
+      "perturbed": false,
+      "status": "failed",
+      "stages": [
+        {
+          "stage": "rag",
+          "status": "ok",
+          "seconds": 1.1268
+        },
+        {
+          "stage": "cr",
+          "status": "ok",
+          "seconds": 3.3296
+        },
+        {
+          "stage": "fa",
+          "status": "ok",
+          "seconds": 9.4129
+        },
+        {
+          "stage": "auditor",
+          "status": "failed",
+          "seconds": 30.2063
+        }
+      ],
+      "provider_calls": [
+        {
+          "stage": "cr",
+          "model": "openai/gpt-oss-120b",
+          "input_tokens": 2634,
+          "output_tokens": 1173
+        },
+        {
+          "stage": "fa",
+          "model": "openai/gpt-oss-120b",
+          "input_tokens": 2099,
+          "output_tokens": 1345
+        }
+      ],
+      "error": "Groq returned HTTP 429; EvidenceStore was not changed.",
+      "failed_stage": "auditor",
+      "seconds": 44.0823,
+      "cost_status": "Token usage recorded where available; supply both model-specific price flags for an estimate."
+    },
+    {
+      "case": "CLM-SYN-003",
+      "perturbed": false,
+      "status": "failed",
+      "stages": [
+        {
+          "stage": "rag",
+          "status": "ok",
+          "seconds": 2.2057
+        },
+        {
+          "stage": "cr",
+          "status": "ok",
+          "seconds": 3.5491
+        },
+        {
+          "stage": "fa",
+          "status": "ok",
+          "seconds": 20.2812
+        },
+        {
+          "stage": "auditor",
+          "status": "failed",
+          "seconds": 33.489
+        }
+      ],
+      "provider_calls": [
+        {
+          "stage": "cr",
+          "model": "openai/gpt-oss-120b",
+          "input_tokens": 2974,
+          "output_tokens": 1233
+        },
+        {
+          "stage": "fa",
+          "model": "openai/gpt-oss-120b",
+          "input_tokens": 2408,
+          "output_tokens": 1695
+        }
+      ],
+      "error": "Groq returned HTTP 429; EvidenceStore was not changed.",
+      "failed_stage": "auditor",
+      "seconds": 59.5575,
+      "cost_status": "Token usage recorded where available; supply both model-specific price flags for an estimate."
+    },
+    {
+      "case": "CLM-SYN-004",
+      "perturbed": false,
+      "status": "failed",
+      "stages": [
+        {
+          "stage": "rag",
+          "status": "ok",
+          "seconds": 1.983
+        },
+        {
+          "stage": "cr",
+          "status": "ok",
+          "seconds": 4.2556
+        },
+        {
+          "stage": "fa",
+          "status": "ok",
+          "seconds": 24.5381
+        },
+        {
+          "stage": "auditor",
+          "status": "failed",
+          "seconds": 27.8136
+        }
+      ],
+      "provider_calls": [
+        {
+          "stage": "cr",
+          "model": "openai/gpt-oss-120b",
+          "input_tokens": 2697,
+          "output_tokens": 1533
+        },
+        {
+          "stage": "fa",
+          "model": "openai/gpt-oss-120b",
+          "input_tokens": 2155,
+          "output_tokens": 1287
+        }
+      ],
+      "error": "Groq returned HTTP 429; EvidenceStore was not changed.",
+      "failed_stage": "auditor",
+      "seconds": 58.5946,
+      "cost_status": "Token usage recorded where available; supply both model-specific price flags for an estimate."
+    },
+    {
+      "case": "CLM-SYN-001-missing-attachment",
+      "perturbed": true,
+      "status": "failed",
+      "stages": [
+        {
+          "stage": "rag",
+          "status": "ok",
+          "seconds": 2.1138
+        },
+        {
+          "stage": "cr",
+          "status": "ok",
+          "seconds": 4.2006
+        },
+        {
+          "stage": "fa",
+          "status": "ok",
+          "seconds": 20.274
+        },
+        {
+          "stage": "auditor",
+          "status": "ok",
+          "seconds": 29.7293
+        },
+        {
+          "stage": "arbiter",
+          "status": "failed",
+          "seconds": 31.3058
+        }
+      ],
+      "provider_calls": [
+        {
+          "stage": "cr",
+          "model": "openai/gpt-oss-120b",
+          "input_tokens": 2678,
+          "output_tokens": 1251
+        },
+        {
+          "stage": "fa",
+          "model": "openai/gpt-oss-120b",
+          "input_tokens": 2136,
+          "output_tokens": 642
+        },
+        {
+          "stage": "auditor",
+          "model": "openai/gpt-oss-120b",
+          "input_tokens": 3545,
+          "output_tokens": 1448
+        }
+      ],
+      "error": "Groq returned HTTP 429; EvidenceStore was not changed.",
+      "failed_stage": "arbiter",
+      "seconds": 87.6321,
+      "cost_status": "Token usage recorded where available; supply both model-specific price flags for an estimate."
+    }
+  ],
+  "metrics": {
+    "attempted_cases": 5,
+    "completed_cases": 0,
+    "scored_cases": 0,
+    "latency_scope": "Wall time of attempted runs, including failures; cold model loading included.",
+    "mean_seconds": 57.93416,
+    "p95_seconds": 87.6321,
+    "confusion_matrix": {},
+    "failures_by_stage": {
+      "auditor": 4,
+      "arbiter": 1
+    },
+    "not_measured": [
+      "Held-out accuracy",
+      "Vision/OCR extraction accuracy on organizer SVG/text fixtures",
+      "Semantic citation support accuracy (requires human annotation)",
+      "Score calibration"
+    ],
+    "split": "Public development fixtures; not a held-out benchmark."
+  }
+}

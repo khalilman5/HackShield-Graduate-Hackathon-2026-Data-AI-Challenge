@@ -1,0 +1,298 @@
+{
+  "claim_id": "CLM-SYN-003",
+  "domain": "auto",
+  "evidences": [
+    {
+      "evidence_id": "ev-a2a6e40e846b42ff8535f847678eac65",
+      "source_type": "form",
+      "source_ref": "C:\\Users\\elgar\\OneDrive\\Desktop\\AXA\\HackShield-Graduate-Hackathon-2026-Data-AI-Challenge\\data\\synthetic-dataset\\claims.json",
+      "claim": "Major damage reported after an alleged overnight incident.",
+      "confidence": 0,
+      "attributes": {
+        "claim_id": "CLM-SYN-003",
+        "policy_id": "POL-SYN-AUTO-003",
+        "incident": {
+          "date": "2026-11-25",
+          "type": "collision",
+          "description": "Major damage reported after an alleged overnight incident."
+        },
+        "estimated_amount_eur": 9800,
+        "attachments": [
+          "../sample-claim/damage-left-side.svg",
+          "../sample-claim/repair-estimate.txt"
+        ],
+        "reported_by": "policyholder",
+        "confidence_details": {
+          "basis": "not scored by source agent",
+          "verified_fact_count": 0,
+          "unverified_field_count": 0
+        }
+      }
+    },
+    {
+      "evidence_id": "ev-8f5618f1054e4601ad8570a1a31b5584",
+      "source_type": "contract",
+      "source_ref": "C:\\Users\\elgar\\OneDrive\\Desktop\\AXA\\HackShield-Graduate-Hackathon-2026-Data-AI-Challenge\\data\\synthetic-dataset\\policies.json",
+      "claim": "Structured contract evidence supplied by the source agent; see attributes.",
+      "confidence": 0,
+      "attributes": {
+        "policy_id": "POL-SYN-AUTO-003",
+        "product": "auto-standard",
+        "effective_from": "2026-06-01",
+        "effective_to": "2026-12-31",
+        "coverage": [
+          "collision_damage"
+        ],
+        "deductible_eur": 750,
+        "confidence_details": {
+          "basis": "not scored by source agent",
+          "verified_fact_count": 0,
+          "unverified_field_count": 0
+        }
+      }
+    },
+    {
+      "evidence_id": "ev-19fa4b6e315a4dd68338e672004f4a8b",
+      "source_type": "image",
+      "source_ref": "data\\sample-claim\\damage-left-side.svg",
+      "claim": "Illustration synthetique d'un dommage lateral Vehicule vu de cote avec une zone rouge sur la portiere avant gauche. DONNEE SYNTHETIQUE - DOMMAGE LATERAL Zone a analyser : portiere avant gauche",
+      "confidence": 0,
+      "attributes": {
+        "description": "Illustration synthetique d'un dommage lateral Vehicule vu de cote avec une zone rouge sur la portiere avant gauche. DONNEE SYNTHETIQUE - DOMMAGE LATERAL Zone a analyser : portiere avant gauche",
+        "extraction_method": "synthetic_svg_labels",
+        "limitation": "Organizer-provided diagram labels; no visual model inference or verification of real damage.",
+        "confidence_details": {
+          "basis": "not scored by source agent",
+          "verified_fact_count": 0,
+          "unverified_field_count": 0
+        }
+      }
+    },
+    {
+      "evidence_id": "ev-508896787d5b4bcd87c4c905c795a29f",
+      "source_type": "pdf",
+      "source_ref": "data\\sample-claim\\repair-estimate.txt",
+      "claim": "DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION\nReference: DEV-001\nVehicule: modele fictif VC-01\nZone: aile avant gauche et portiere avant gauche\nMontant total TTC: 1850 EUR\nDate du devis: 2026-11-18\n",
+      "confidence": 0,
+      "attributes": {
+        "text": "DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION\nReference: DEV-001\nVehicule: modele fictif VC-01\nZone: aile avant gauche et portiere avant gauche\nMontant total TTC: 1850 EUR\nDate du devis: 2026-11-18\n",
+        "extraction_method": "synthetic_text_document",
+        "repair_amount_eur": 1850.0,
+        "estimate_date": "2026-11-18",
+        "confidence_details": {
+          "basis": "not scored by source agent",
+          "verified_fact_count": 0,
+          "unverified_field_count": 0
+        }
+      }
+    }
+  ],
+  "fraud": {
+    "status": "suspicious",
+    "summary": "Material date inconsistency between incident and repair estimate and lack of verifiable damage evidence trigger fraud review.",
+    "indicators": [
+      {
+        "indicator": "date inconsistency between incident and repair estimate",
+        "explanation": "The incident is reported on 2026-11-25, but the repair estimate is dated 2026-11-18, which precedes the incident, indicating a material contradiction per Clause C-04.",
+        "evidence_ids": [
+          "ev-a2a6e40e846b42ff8535f847678eac65",
+          "ev-508896787d5b4bcd87c4c905c795a29f"
+        ],
+        "clause_ids": [
+          "cl_a7e61eb09bdd5217c6a8"
+        ]
+      },
+      {
+        "indicator": "lack of verifiable damage evidence",
+        "explanation": "The only damage illustration is a synthetic SVG with a limitation note stating it is organizer-provided and not verified; no real photographs are supplied, which does not satisfy the evidence requirement of Clause C-03 and requires human review.",
+        "evidence_ids": [
+          "ev-19fa4b6e315a4dd68338e672004f4a8b",
+          "ev-a2a6e40e846b42ff8535f847678eac65"
+        ],
+        "clause_ids": [
+          "cl_8fbb0606db3399950db8"
+        ]
+      }
+    ],
+    "checks_needed": [
+      "obtain verified damage photographs",
+      "confirm repair estimate date aligns with incident date"
+    ],
+    "applicable_clauses": [
+      {
+        "clause_id": "cl_a7e61eb09bdd5217c6a8",
+        "document": "auto-policy-synthetic.md",
+        "page": 1,
+        "quote": "## Clause C-04 - Fraud review\n\nMaterial contradictions between the declared date, the damage description, the repair estimate and available history require a fraud review. A fraud signal is not, by itself, proof of fraud.\n\n",
+        "source_type": "markdown",
+        "section": "## Clause C-04 - Fraud review",
+        "contract_clause_id": "C-04",
+        "line_start": 15,
+        "line_end": 18
+      },
+      {
+        "clause_id": "cl_8fbb0606db3399950db8",
+        "document": "auto-policy-synthetic.md",
+        "page": 1,
+        "quote": "## Clause C-03 - Evidence requirement\n\nThe claimant must provide a description of the incident and reasonable evidence of the damage. Missing evidence does not prove fraud; it requires human review.\n\n",
+        "source_type": "markdown",
+        "section": "## Clause C-03 - Evidence requirement",
+        "contract_clause_id": "C-03",
+        "line_start": 11,
+        "line_end": 14
+      }
+    ],
+    "score": 0.6,
+    "signals": [
+      "date inconsistency between incident and repair estimate",
+      "lack of verifiable damage evidence"
+    ]
+  },
+  "consistency": {
+    "status": "inconsistent",
+    "summary": "Contract reasoning asserts no contradictory evidence and that evidence satisfies Clause C-03, which conflicts with the supplied evidence showing a date mismatch and only synthetic, unverified damage illustration.",
+    "issues": [
+      "The claim \"No contradictory evidence was found\" ignores the clear date inconsistency between the incident (2026-11-25) and the repair estimate (2026-11-18), a material contradiction addressed by Clause C-04.",
+      "The assertion that the provided synthetic SVG and repair estimate fully satisfy the evidence requirement of Clause C-03 is unsupported, as the SVG is labeled unverified and no real photographs are supplied, which may not constitute reasonable evidence."
+    ],
+    "findings": [
+      {
+        "type": "unsupported_conclusion",
+        "source": "contract_reasoning",
+        "explanation": "The claim \"No contradictory evidence was found\" ignores the clear date inconsistency between the incident (2026-11-25) and the repair estimate (2026-11-18), a material contradiction addressed by Clause C-04.",
+        "evidence_ids": [
+          "ev-a2a6e40e846b42ff8535f847678eac65",
+          "ev-508896787d5b4bcd87c4c905c795a29f"
+        ],
+        "clause_ids": [
+          "cl_a7e61eb09bdd5217c6a8"
+        ],
+        "recommended_action": "Reassess coverage in light of the date inconsistency; request clarification on the repair estimate date and consider a fraud review per Clause C-04."
+      },
+      {
+        "type": "unsupported_evidence_claim",
+        "source": "contract_reasoning",
+        "explanation": "The assertion that the provided synthetic SVG and repair estimate fully satisfy the evidence requirement of Clause C-03 is unsupported, as the SVG is labeled unverified and no real photographs are supplied, which may not constitute reasonable evidence.",
+        "evidence_ids": [
+          "ev-19fa4b6e315a4dd68338e672004f4a8b",
+          "ev-a2a6e40e846b42ff8535f847678eac65"
+        ],
+        "clause_ids": [
+          "cl_8fbb0606db3399950db8"
+        ],
+        "recommended_action": "Obtain verified damage photographs to ensure the evidence meets the reasonable evidence standard of Clause C-03."
+      }
+    ]
+  },
+  "input_mode": "organizer_synthetic_svg_and_text",
+  "contract_reasoning": {
+    "coverage_status": "covered",
+    "summary": "The claim concerns collision damage to the vehicle’s left front area occurring on 2026-11-25, which falls within the policy period (2026-06-01 to 2026-12-31). Clause C-01 confirms collision damage is covered when the incident is within the effective dates and the damage matches the reported event. The claimant supplied a description, a synthetic image of the damaged door, and a repair estimate, satisfying the evidence requirement of Clause C-03. The deductible in Clause C-05 will be applied to the payable amount but does not affect coverage. No contradictory evidence was found. Hence the loss is covered.",
+    "confidence": 0.85,
+    "contradiction_evidence_ids": [],
+    "damage_assessments": [
+      {
+        "damage_type": "collision_damage",
+        "assessment": "covered",
+        "reason": "Incident date is within the policy period and the policy lists collision_damage as covered (Clause C-01). The claimant provided a description, a synthetic image of the left‑front door damage, and a repair estimate, meeting the evidence requirement (Clause C-03). The deductible clause (C-05) will reduce the payable amount but does not negate coverage.",
+        "evidence_ids": [
+          "ev-a2a6e40e846b42ff8535f847678eac65",
+          "ev-19fa4b6e315a4dd68338e672004f4a8b",
+          "ev-508896787d5b4bcd87c4c905c795a29f",
+          "ev-8f5618f1054e4601ad8570a1a31b5584"
+        ],
+        "clause_ids": [
+          "cl_9dbf8bc0dbba4dd7d589",
+          "cl_66a6a5f406efa2b78633",
+          "cl_8fbb0606db3399950db8"
+        ]
+      }
+    ],
+    "applicable_clauses": [
+      {
+        "clause_id": "cl_9dbf8bc0dbba4dd7d589",
+        "document": "auto-policy-synthetic.md",
+        "page": 1,
+        "quote": "## Clause C-01 - Collision damage\n\nCollision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.\n\n",
+        "source_type": "markdown",
+        "section": "## Clause C-01 - Collision damage",
+        "contract_clause_id": "C-01",
+        "line_start": 3,
+        "line_end": 6
+      },
+      {
+        "clause_id": "cl_66a6a5f406efa2b78633",
+        "document": "auto-policy-synthetic.md",
+        "page": 1,
+        "quote": "## Clause C-05 - Deductible\n\nWhen a covered claim is accepted, the deductible stated in the policy is subtracted from the eligible repair amount.",
+        "source_type": "markdown",
+        "section": "## Clause C-05 - Deductible",
+        "contract_clause_id": "C-05",
+        "line_start": 19,
+        "line_end": 21
+      },
+      {
+        "clause_id": "cl_8fbb0606db3399950db8",
+        "document": "auto-policy-synthetic.md",
+        "page": 1,
+        "quote": "## Clause C-03 - Evidence requirement\n\nThe claimant must provide a description of the incident and reasonable evidence of the damage. Missing evidence does not prove fraud; it requires human review.\n\n",
+        "source_type": "markdown",
+        "section": "## Clause C-03 - Evidence requirement",
+        "contract_clause_id": "C-03",
+        "line_start": 11,
+        "line_end": 14
+      }
+    ]
+  },
+  "processing_errors": [],
+  "final_decision": {
+    "decision": "human_review",
+    "summary": "Contract reasoning asserts coverage, but the coherence audit flags a date inconsistency and unverified damage evidence, and the fraud analysis marks the claim suspicious, so further verification is required.",
+    "reasons": [
+      {
+        "reason": "The repair estimate date (2026-11-18) precedes the incident date (2026-11-25), creating a material contradiction that triggers the fraud‑review requirement of Clause C-04.",
+        "sources": [
+          "fraud",
+          "consistency"
+        ],
+        "evidence_ids": [
+          "ev-a2a6e40e846b42ff8535f847678eac65",
+          "ev-508896787d5b4bcd87c4c905c795a29f"
+        ],
+        "clause_ids": [
+          "cl_a7e61eb09bdd5217c6a8"
+        ]
+      },
+      {
+        "reason": "The only damage illustration is a synthetic SVG labeled as unverified and no real photographs are provided, which does not satisfy the reasonable‑evidence standard of Clause C-03.",
+        "sources": [
+          "contract_reasoning",
+          "consistency"
+        ],
+        "evidence_ids": [
+          "ev-19fa4b6e315a4dd68338e672004f4a8b",
+          "ev-a2a6e40e846b42ff8535f847678eac65"
+        ],
+        "clause_ids": [
+          "cl_8fbb0606db3399950db8"
+        ]
+      }
+    ],
+    "required_actions": [
+      "Obtain verified damage photographs of the left‑front door.",
+      "Confirm that the repair estimate date aligns with the incident date or provide a clarified estimate.",
+      "Conduct a fraud review in accordance with Clause C-04 due to the material date inconsistency."
+    ],
+    "claim_id": "CLM-SYN-003",
+    "coverage_decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_risk": "high",
+    "required_citations": [
+      "C-04",
+      "C-03"
+    ],
+    "confidence": 0.85,
+    "confidence_basis": "Uncalibrated Contract Reasoner evidential confidence; not a payment probability.",
+    "amount_status": "needs_review"
+  }
+}

@@ -1,0 +1,434 @@
+{
+  "metrics": {
+    "attempted_cases": 5,
+    "completed_cases": 5,
+    "scored_cases": 4,
+    "latency_scope": "Wall time of attempted runs, including failures; cold model loading included.",
+    "mean_seconds": 79.74728,
+    "p95_seconds": 126.0533,
+    "confusion_matrix": {
+      "covered -> undetermined": 1,
+      "undetermined -> undetermined": 2,
+      "not_covered -> undetermined": 1
+    },
+    "failures_by_stage": {},
+    "not_measured": [
+      "Held-out accuracy",
+      "Vision/OCR extraction accuracy on organizer SVG/text fixtures",
+      "Semantic citation support accuracy (requires human annotation)",
+      "Score calibration"
+    ],
+    "split": "Public development fixtures; not a held-out benchmark.",
+    "decision_accuracy": 0.5,
+    "route_accuracy": 0.25,
+    "fraud_risk_accuracy": 0.25,
+    "citations_accuracy": 0.5,
+    "review_rate": 1.0,
+    "automatic_decision_precision": 0,
+    "review_route_precision": 0.5,
+    "false_positive_high_risk_cases": [
+      "CLM-SYN-002"
+    ],
+    "false_negative_high_risk_cases": [],
+    "citation_existence_rate": 1.0,
+    "citation_existence_scope": "Completed stores passed the local reference validator; semantic support is not measured.",
+    "fraud_score_distribution": [
+      0,
+      0.6,
+      0.6,
+      0.6
+    ],
+    "fraud_high_vs_other": {
+      "tp": 1,
+      "fp": 1,
+      "fn": 0,
+      "precision": 0.5,
+      "recall": 1.0,
+      "f1": 0.6666666666666666,
+      "note": "Public labels are risk categories, not confirmed fraud labels; undefined ratios reported as zero."
+    },
+    "measured_provider_calls": 20,
+    "estimated_successful_call_cost_usd": 0.036666,
+    "cost_scope": "Recorded initial and resumed evaluation usage; uncached published GPT OSS 120B rates; excludes unreported failed calls, separate PDF retries and local compute."
+  },
+  "cases": [
+    {
+      "case": "CLM-SYN-001",
+      "perturbed": false,
+      "status": "completed",
+      "stages": [
+        {
+          "stage": "rag",
+          "status": "ok",
+          "seconds": 35.0749
+        },
+        {
+          "stage": "auditor",
+          "status": "ok",
+          "seconds": 3.4039
+        },
+        {
+          "stage": "arbiter",
+          "status": "ok",
+          "seconds": 40.1884
+        },
+        {
+          "stage": "letter",
+          "status": "failed",
+          "seconds": 47.1856
+        }
+      ],
+      "provider_calls": [
+        {
+          "stage": "auditor",
+          "model": "openai/gpt-oss-120b",
+          "input_tokens": 4375,
+          "output_tokens": 796
+        },
+        {
+          "stage": "arbiter",
+          "model": "openai/gpt-oss-120b",
+          "input_tokens": 3385,
+          "output_tokens": 1047
+        }
+      ],
+      "result": {
+        "claim_id": "CLM-SYN-001",
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_score": 0,
+        "fraud_risk": "unknown",
+        "fraud_signals": [],
+        "citations": [
+          "ev-06d09b621f9d4fba9163ab9f137bcb72",
+          "ev-ffb0bddab3794e61864b6597aa411155",
+          "ev-9d97ad6f91584a2086a51ea16af42612",
+          "ev-c7e45a5e45f040d48c09d385a00c8fff",
+          "C-01",
+          "C-03",
+          "C-04"
+        ],
+        "confidence": 0.9,
+        "confidence_basis": "Uncalibrated Contract Reasoner evidential confidence; not a payment probability.",
+        "needs_human_review": true,
+        "explanation": "The claim is covered under the collision damage clause, but the fraud analysis flags synthetic, unverified evidence and requires additional verification, so a human review is needed before payout."
+      },
+      "expected": {
+        "claim_id": "CLM-SYN-001",
+        "coverage_decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low",
+        "required_citations": [
+          "C-01",
+          "C-05"
+        ]
+      },
+      "checks": {
+        "decision": false,
+        "route": false,
+        "fraud_risk": false,
+        "citations": false
+      },
+      "error": "Groq returned HTTP 400; no new PDF was written.",
+      "failed_stage": "rag_or_output",
+      "seconds": 126.0533,
+      "estimated_cost_usd": 0.00386933,
+      "cost_note": "User-supplied rates; excludes failed requests without usage, local compute and storage.",
+      "letter_status": "failed",
+      "letter_error": "Groq returned HTTP 400; no new PDF was written.",
+      "status_note": "Validated decision was completed; separate PDF request failed. Raw report preserved."
+    },
+    {
+      "case": "CLM-SYN-002",
+      "perturbed": false,
+      "status": "completed",
+      "stages": [
+        {
+          "stage": "rag",
+          "status": "ok",
+          "seconds": 1.2297
+        },
+        {
+          "stage": "auditor",
+          "status": "ok",
+          "seconds": 30.5015
+        },
+        {
+          "stage": "arbiter",
+          "status": "ok",
+          "seconds": 40.5216
+        }
+      ],
+      "provider_calls": [
+        {
+          "stage": "auditor",
+          "model": "openai/gpt-oss-120b",
+          "input_tokens": 3778,
+          "output_tokens": 440
+        },
+        {
+          "stage": "arbiter",
+          "model": "openai/gpt-oss-120b",
+          "input_tokens": 3014,
+          "output_tokens": 692
+        }
+      ],
+      "result": {
+        "claim_id": "CLM-SYN-002",
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_score": 0.6,
+        "fraud_risk": "high",
+        "fraud_signals": [
+          "material_contradiction"
+        ],
+        "citations": [
+          "ev-99a50bc20e3f45f19082caa976e62fad",
+          "ev-74f2050dd4a94a19923702521ffdb6b5",
+          "C-01",
+          "C-03",
+          "C-04"
+        ],
+        "confidence": 0.7,
+        "confidence_basis": "Uncalibrated Contract Reasoner evidential confidence; not a payment probability.",
+        "needs_human_review": true,
+        "explanation": "Coverage determination and fraud assessment are inconclusive due to contradictory evidence regarding front\u2011bumper damage; further investigation is required before a payout decision can be made."
+      },
+      "expected": {
+        "claim_id": "CLM-SYN-002",
+        "coverage_decision": "undetermined",
+        "route": "human_review",
+        "fraud_risk": "unknown",
+        "required_citations": [
+          "C-03"
+        ]
+      },
+      "checks": {
+        "decision": true,
+        "route": false,
+        "fraud_risk": false,
+        "citations": true
+      },
+      "seconds": 72.2681,
+      "estimated_cost_usd": 0.00304508,
+      "cost_note": "User-supplied rates; excludes failed requests without usage, local compute and storage."
+    },
+    {
+      "case": "CLM-SYN-003",
+      "perturbed": false,
+      "status": "completed",
+      "stages": [
+        {
+          "stage": "rag",
+          "status": "ok",
+          "seconds": 2.3082
+        },
+        {
+          "stage": "auditor",
+          "status": "ok",
+          "seconds": 40.2796
+        },
+        {
+          "stage": "arbiter",
+          "status": "ok",
+          "seconds": 38.3596
+        }
+      ],
+      "provider_calls": [
+        {
+          "stage": "auditor",
+          "model": "openai/gpt-oss-120b",
+          "input_tokens": 3889,
+          "output_tokens": 1670
+        },
+        {
+          "stage": "arbiter",
+          "model": "openai/gpt-oss-120b",
+          "input_tokens": 3962,
+          "output_tokens": 1135
+        }
+      ],
+      "result": {
+        "claim_id": "CLM-SYN-003",
+        "decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_score": 0.6,
+        "fraud_risk": "high",
+        "fraud_signals": [
+          "date inconsistency between incident and repair estimate",
+          "lack of verifiable damage evidence"
+        ],
+        "citations": [
+          "ev-a2a6e40e846b42ff8535f847678eac65",
+          "ev-508896787d5b4bcd87c4c905c795a29f",
+          "ev-19fa4b6e315a4dd68338e672004f4a8b",
+          "C-04",
+          "C-03"
+        ],
+        "confidence": 0.85,
+        "confidence_basis": "Uncalibrated Contract Reasoner evidential confidence; not a payment probability.",
+        "needs_human_review": true,
+        "explanation": "Contract reasoning asserts coverage, but the coherence audit flags a date inconsistency and unverified damage evidence, and the fraud analysis marks the claim suspicious, so further verification is required."
+      },
+      "expected": {
+        "claim_id": "CLM-SYN-003",
+        "coverage_decision": "undetermined",
+        "route": "fraud_review",
+        "fraud_risk": "high",
+        "required_citations": [
+          "C-01",
+          "C-04"
+        ]
+      },
+      "checks": {
+        "decision": true,
+        "route": true,
+        "fraud_risk": true,
+        "citations": false
+      },
+      "seconds": 80.9704,
+      "estimated_cost_usd": 0.0045823800000000005,
+      "cost_note": "User-supplied rates; excludes failed requests without usage, local compute and storage."
+    },
+    {
+      "case": "CLM-SYN-004",
+      "perturbed": false,
+      "status": "completed",
+      "stages": [
+        {
+          "stage": "rag",
+          "status": "ok",
+          "seconds": 2.5303
+        },
+        {
+          "stage": "auditor",
+          "status": "ok",
+          "seconds": 38.6981
+        },
+        {
+          "stage": "arbiter",
+          "status": "ok",
+          "seconds": 38.5532
+        }
+      ],
+      "provider_calls": [
+        {
+          "stage": "auditor",
+          "model": "openai/gpt-oss-120b",
+          "input_tokens": 3190,
+          "output_tokens": 1765
+        },
+        {
+          "stage": "arbiter",
+          "model": "openai/gpt-oss-120b",
+          "input_tokens": 3458,
+          "output_tokens": 1077
+        }
+      ],
+      "result": {
+        "claim_id": "CLM-SYN-004",
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_score": 0.6,
+        "fraud_risk": "unknown",
+        "fraud_signals": [
+          "material_contradiction"
+        ],
+        "citations": [
+          "ev-34e1e76eb92d49df9ef8694253394f50",
+          "ev-ee37eed2474b4a9ca56bb3d2227dc9f9",
+          "ev-464bb7d4403a4df9ae3cdc07902b23e0",
+          "C-02",
+          "C-04"
+        ],
+        "confidence": 0.78,
+        "confidence_basis": "Uncalibrated Contract Reasoner evidential confidence; not a payment probability.",
+        "needs_human_review": true,
+        "explanation": "Both coverage determination and fraud assessment contain unresolved inconsistencies; the contract reasoning misapplies Clause C\u201102 and the fraud analysis overstates suspicion, so a human must clarify coverage scope and adjust the fraud status."
+      },
+      "expected": {
+        "claim_id": "CLM-SYN-004",
+        "coverage_decision": "not_covered",
+        "route": "automatic",
+        "fraud_risk": "low",
+        "required_citations": [
+          "C-02"
+        ]
+      },
+      "checks": {
+        "decision": false,
+        "route": false,
+        "fraud_risk": false,
+        "citations": true
+      },
+      "seconds": 79.813,
+      "estimated_cost_usd": 0.00421166,
+      "cost_note": "User-supplied rates; excludes failed requests without usage, local compute and storage."
+    },
+    {
+      "case": "CLM-SYN-001-missing-attachment",
+      "perturbed": true,
+      "status": "completed",
+      "stages": [
+        {
+          "stage": "rag",
+          "status": "ok",
+          "seconds": 2.3958
+        },
+        {
+          "stage": "arbiter",
+          "status": "ok",
+          "seconds": 37.2118
+        }
+      ],
+      "provider_calls": [
+        {
+          "stage": "arbiter",
+          "model": "openai/gpt-oss-120b",
+          "input_tokens": 3174,
+          "output_tokens": 734
+        }
+      ],
+      "result": {
+        "claim_id": "CLM-SYN-001",
+        "decision": "undetermined",
+        "route": "human_review",
+        "fraud_score": 0,
+        "fraud_risk": "low",
+        "fraud_signals": [],
+        "citations": [
+          "ev-2d305dc4b7e5426eac011c9132ee67ad",
+          "ev-8e1d8098f1bb4b3e9b514a8aa910660d",
+          "ev-31b10a5224d045898701464ba43fe690",
+          "C-03"
+        ],
+        "confidence": 0.85,
+        "confidence_basis": "Uncalibrated Contract Reasoner evidential confidence; not a payment probability.",
+        "needs_human_review": true,
+        "explanation": "Human review required: Resolve extraction error: Attachment deliberately removed for perturbation test."
+      },
+      "expected": {
+        "claim_id": "CLM-SYN-001",
+        "coverage_decision": "covered",
+        "route": "automatic",
+        "fraud_risk": "low",
+        "required_citations": [
+          "C-01",
+          "C-05"
+        ]
+      },
+      "checks": {
+        "safe_review": true
+      },
+      "seconds": 39.6316,
+      "estimated_cost_usd": 0.0015685599999999999,
+      "cost_note": "User-supplied rates; excludes failed requests without usage, local compute and storage."
+    }
+  ],
+  "source_reports": [
+    "evaluation-initial.json",
+    "evaluation.json"
+  ],
+  "pricing_source": "https://console.groq.com/docs/model/openai/gpt-oss-120b",
+  "pricing_checked": "2026-12-10"
+}

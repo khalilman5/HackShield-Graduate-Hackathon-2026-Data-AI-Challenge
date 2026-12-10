@@ -1,30 +1,37 @@
-# Checklist de rendu
+# VeriClaim submission
 
-## A remettre
+## Scope and entry points
 
-- [ ] depot lisible avec instructions d'installation ;
-- [ ] prototype executable sur au moins un dossier complet ;
-- [ ] schema ou contrat de l'EvidenceStore ;
-- [ ] au moins une decision avec citations verifiables ;
-- [ ] score de fraude et explication des signaux ;
-- [ ] cas d'erreur ou de revue humaine ;
-- [ ] evaluation avec protocole et chiffres ;
-- [ ] limites, cout, latence et risques ;
-- [ ] presentation de 5 a 8 minutes ;
-- [ ] aucune donnee personnelle ni secret dans le depot.
+Implemented scope: two real media agents (image detection and PDF/OCR), typed
+EvidenceStore, shared contractual RAG, CR/FA, coherence audit, blind arbitration,
+deterministic collision settlement guards and a claimant-language PDF report.
+The official synthetic pack has a separate labeled SVG/text intake path.
 
-## Format de demonstration
+Installation and commands: [README.md](README.md).
+Architecture and limits: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+Evaluation protocol: [docs/EVALUATION.md](docs/EVALUATION.md).
+Data/model attribution: [docs/DATA_AND_MODELS.md](docs/DATA_AND_MODELS.md).
+Talk and demonstration: [docs/PRESENTATION.md](docs/PRESENTATION.md).
+Measured live results: `results/evaluation.json`; read completion counts and errors.
 
-1. Presenter le dossier entrant.
-2. Montrer les sorties des specialistes.
-3. Montrer l'EvidenceStore et les identifiants de preuves.
-4. Afficher la decision, les citations et le score de fraude.
-5. Executer un cas degrade et expliquer le comportement attendu.
+## Delivery checklist
 
-## Questions de soutenance
+- [x] Shared dependency manifest and judge installation instructions.
+- [x] Official EvidenceStore schema and automatic reference validation.
+- [x] Image/PDF agents and structured ES integration.
+- [x] Shared RAG, canonical quoted clauses and identifiers.
+- [x] Fraud score with cited signals; suspicion is not proof.
+- [x] Missing-input, settlement and invalid-output regression checks.
+- [x] Official four-case and perturbation evaluation runner.
+- [x] Explicit preserved failure state and human-review fallback.
+- [x] Technical choices, evaluation protocol, limits and cost methodology.
+- [x] Presentation script for a 5–8 minute demonstration.
+- [ ] Confirm live four-case outcomes against expected labels; inspect the saved report rather than assuming a pass.
+- [ ] Complete an independent held-out accuracy and semantic citation review.
+- [ ] Confirm checkpoint/dataset redistribution terms from the original notebook.
+- [ ] Rehearse the presentation with available Groq quota and a fresh environment.
+- [ ] Perform the final repository and history review for private data and secrets before publishing.
 
-- Quelle partie est deterministe et quelle partie est probabiliste ?
-- Comment empechez-vous l'arbitre d'utiliser une piece brute ?
-- Comment detectez-vous une citation inventee ?
-- Quels cas doivent obligatoirement etre transmis a un humain ?
-- Qu'avez-vous mesure, et quelles erreurs restent non mesurees ?
+Unchecked items require actual evidence or team action, not a documentation claim.
+This prototype recommends decisions and investigations; it does not issue an
+insurance payment, prove fraud or contact a customer.
