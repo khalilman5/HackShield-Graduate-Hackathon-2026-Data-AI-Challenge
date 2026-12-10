@@ -19,6 +19,29 @@ def _invalid_constant(value):
     raise ValueError(f"Not a JSON value: {value}")
 
 
+def create_evidence_store(results):
+    """Combine in-memory agent results without writing intermediate JSON files."""
+    store = {
+        "claim_id": f"clm_{uuid4().hex}",
+        "evidence": [],
+    }
+    for result in results:
+        store["evidence"].append({
+            "evidence_id": f"ev_{uuid4().hex}",
+            "source_ref": str(result["source_ref"]),
+            "data": result["data"],
+        })
+    if not store["evidence"]:
+        raise ValueError("Provide at least one agent result.")
+    json.dumps(store, allow_nan=False)
+    return store
+
+
+def save_evidence_store(store, output_file):
+    content = json.dumps(store, ensure_ascii=False, indent=2, allow_nan=False)
+    Path(output_file).write_text(content + "\n", encoding="utf-8")
+
+
 def build_evidence_store(input_files, output_file="EvidenceStore.json"):
     """Keep each file's complete JSON as one evidence item and write the store."""
     files = [Path(file) for file in input_files]
@@ -27,11 +50,7 @@ def build_evidence_store(input_files, output_file="EvidenceStore.json"):
         raise ValueError("Provide at least one input JSON file.")
     if any(file.resolve() == output.resolve() for file in files):
         raise ValueError("Output must not overwrite an input file.")
-
-    store = {
-        "claim_id": f"clm_{uuid4().hex}",
-        "evidence": [],
-    }
+    results = []
     for file in files:
         try:
             data = json.loads(
@@ -41,15 +60,11 @@ def build_evidence_store(input_files, output_file="EvidenceStore.json"):
             )
         except ValueError as error:
             raise ValueError(f"{file}: {error}") from error
-        store["evidence"].append({
-            "evidence_id": f"ev_{uuid4().hex}",
-            "source_ref": str(file),
-            "data": data,
-        })
+        results.append({"source_ref": str(file), "data": data})
 
     # Read every input and serialize successfully before touching the output.
-    content = json.dumps(store, ensure_ascii=False, indent=2, allow_nan=False)
-    output.write_text(content + "\n", encoding="utf-8")
+    store = create_evidence_store(results)
+    save_evidence_store(store, output)
     return store
 
 

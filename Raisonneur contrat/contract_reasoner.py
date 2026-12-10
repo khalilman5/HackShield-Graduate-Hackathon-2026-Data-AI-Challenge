@@ -1,7 +1,7 @@
 """Retrieve contract clauses, reason over claims, and update the same EvidenceStore JSON.
 
 Run from the repository root:
-    python "Raisonneur contrat/contract_reasoner.py"
+    python "Raisonneur contrat/contract_reasoner.py" --evidence-store path/to/EvidenceStore.json
     python "Raisonneur contrat/contract_reasoner.py" --self-test
 
 Requires the existing RAG dependencies plus groq, python-dotenv and jsonschema
@@ -21,11 +21,24 @@ from pathlib import Path
 import sys
 import tempfile
 
-ROOT = Path(__file__).resolve().parent.parent
+def find_project_root(script_path):
+    """Support CR at the repository root or inside app, independent of the cwd."""
+    for parent in Path(script_path).resolve().parents:
+        if (parent / "agent" / "RAG" / "rag.py").is_file():
+            return parent
+    raise RuntimeError("Cannot find agent/RAG/rag.py above the Contract Reasoner file.")
+
+
+ROOT = find_project_root(__file__)
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from agent.RAG import ContractRAG, DEFAULT_INDEX, DEFAULT_MODEL, PROJECT_ROOT
+
+ROOT = PROJECT_ROOT
 DEFAULT_STORE = ROOT / "EvidenceStore" / "EvidenceStore.json"
-DEFAULT_INDEX = ROOT / "agent" / "RAG" / "indexes" / "contracts.json"
-DEFAULT_MODEL_DIR = ROOT / "agent" / "RAG" / "models" / "multilingual-e5-small"
+DEFAULT_MODEL_DIR = DEFAULT_MODEL
 OUTPUT_KEY = "contract_reasoning"
+COVERAGE_STATUSES = ["covered", "not_covered", "needs_review"]
 
 STRING = {"type": "string", "minLength": 1}
 REFERENCES = {"type": "array", "items": STRING, "uniqueItems": True}
@@ -33,7 +46,7 @@ ASSESSMENT_SCHEMA = {
     "type": "object",
     "properties": {
         "damage_type": STRING,
-        "assessment": {"type": "string", "enum": ["covered", "partially_covered", "not_covered", "potentially_covered", "needs_review"]},
+        "assessment": {"type": "string", "enum": COVERAGE_STATUSES},
         "reason": STRING,
         "evidence_ids": {**REFERENCES, "minItems": 1},
         "clause_ids": REFERENCES,
@@ -45,7 +58,7 @@ ASSESSMENT_SCHEMA = {
 RESPONSE_SCHEMA = {
     "type": "object",
     "properties": {
-        "coverage_status": {"type": "string", "enum": ["covered", "partially_covered", "not_covered", "needs_review"]},
+        "coverage_status": {"type": "string", "enum": COVERAGE_STATUSES},
         "summary": STRING,
         "damage_assessments": {"type": "array", "items": ASSESSMENT_SCHEMA},
         "applicable_clause_ids": REFERENCES,
@@ -72,8 +85,10 @@ warnings. Missing identity, timing, causation or required evidence warrants need
 Use covered only when the evidence supports the applicable conditions and the conclusion.
 Use not_covered only when a supplied clause and supported facts establish non-coverage;
 missing information or an omitted guarantee alone must not establish an exclusion.
-Use partially_covered for established covered and excluded portions, not unresolved coverage.
-Use potentially_covered for a damage with an applicable guarantee but unresolved conditions.
+Both coverage_status and every damage assessment must be exactly covered, not_covered or
+needs_review. Use needs_review when a guarantee exists but its conditions are unresolved.
+If some damages are covered and others are not_covered, use overall needs_review and explain
+the individual conclusions. No other status values are allowed.
 Any unresolved damage assessment makes overall coverage_status needs_review.
 For needs_review, explain the missing facts or unresolved conditions in the summary.
 List only evidence IDs that actually contradict one another in contradiction_evidence_ids.
@@ -119,6 +134,26 @@ def validate_store(store):
     return ids
 
 
+def provider_schema(context):
+    """Constrain references to the inputs, adapting only unsupported Groq keywords."""
+    schema = json.loads(json.dumps(RESPONSE_SCHEMA))
+    clauses = {"type": "string", "enum": [item["clause_id"] for item in context["clauses"]]}
+    evidence = {"type": "string", "enum": [item["evidence_id"] for item in context["evidence"]]}
+    schema["properties"]["applicable_clause_ids"]["items"] = clauses
+    schema["properties"]["contradiction_evidence_ids"]["items"] = evidence
+    damage = schema["properties"]["damage_assessments"]["items"]["properties"]
+    damage["clause_ids"]["items"] = clauses
+    damage["evidence_ids"]["items"] = evidence
+
+    def supported(value):
+        if isinstance(value, dict):
+            return {key: supported(item) for key, item in value.items() if key != "uniqueItems"}
+        if isinstance(value, list):
+            return [supported(item) for item in value]
+        return value
+    return supported(schema)
+
+
 def call_ai(context):
     from dotenv import dotenv_values
     from groq import Groq, APIStatusError, APIConnectionError, APITimeoutError
@@ -138,7 +173,7 @@ def call_ai(context):
                 messages=[{"role": "system", "content": INSTRUCTIONS},
                           {"role": "user", "content": json.dumps(context, ensure_ascii=False, allow_nan=False)}],
                 response_format={"type": "json_schema", "json_schema": {
-                    "name": "contract_reasoning", "strict": True, "schema": RESPONSE_SCHEMA}},
+                    "name": "contract_reasoning", "strict": True, "schema": provider_schema(context)}},
             )
     except APIStatusError as error:
         raise ValueError(f"Groq returned HTTP {error.status_code}; EvidenceStore was not changed.") from None
@@ -174,16 +209,14 @@ def validate_assessment(response, evidence_ids, clauses):
             raise ValueError("AI cited an unknown evidence ID.")
         if set(assessment["clause_ids"]) - applicable:
             raise ValueError("A damage assessment cited a clause missing from applicable clauses.")
-        if assessment["assessment"] in {"covered", "partially_covered", "not_covered"} and not assessment["clause_ids"]:
+        if assessment["assessment"] in {"covered", "not_covered"} and not assessment["clause_ids"]:
             raise ValueError("A definitive damage assessment requires a supporting contract clause.")
     states = {item["assessment"] for item in response["damage_assessments"]}
     overall = response["coverage_status"]
-    if overall != "needs_review" and (not states or not applicable or states & {"needs_review", "potentially_covered"}):
+    if overall != "needs_review" and (not states or not applicable or "needs_review" in states):
         raise ValueError("Incomplete or unresolved assessments require needs_review.")
     if overall in {"covered", "not_covered"} and states != {overall}:
         raise ValueError("Overall coverage status conflicts with the damage assessments.")
-    if overall == "partially_covered" and not ("partially_covered" in states or {"covered", "not_covered"} <= states):
-        raise ValueError("Partial coverage requires established covered and excluded portions.")
     result = deepcopy(response)
     result.pop("applicable_clause_ids")
     result["applicable_clauses"] = [
@@ -225,16 +258,23 @@ def update_store(path, original, assessment):
 
 def run_contract_reasoner(evidence_store=DEFAULT_STORE, index=DEFAULT_INDEX,
                           model_directory=DEFAULT_MODEL_DIR, top_k=12, document_ids=None,
-                          retriever=None, inference=None):
+                          retriever=None, inference=None, rag_output=None):
     path = Path(evidence_store).resolve(strict=True)
     store = load_json(path)
+    validate_store(store)
+    if rag_output is None:
+        if retriever is None:
+            retriever = ContractRAG(model_directory)
+        retrieval = retriever.retrieve(store, index=index, purpose="RC", top_k=top_k, document_ids=document_ids)
+    else:
+        retrieval = load_json(rag_output) if isinstance(rag_output, (str, Path)) else rag_output
+    assessment = assess_contract(store, retrieval, inference)
+    return update_store(path, store, assessment)
+
+
+def assess_contract(store, retrieval, inference=None):
+    """Assess shared RAG results in memory; the orchestrator controls the final save."""
     ids = validate_store(store)
-    if retriever is None:
-        if str(ROOT) not in sys.path:
-            sys.path.insert(0, str(ROOT))
-        from agent.RAG import ContractRAG
-        retriever = ContractRAG(model_directory)
-    retrieval = retriever.retrieve(store, index=index, purpose="RC", top_k=top_k, document_ids=document_ids)
     if retrieval.get("claim_id") != store["claim_id"]:
         raise ValueError("Retrieved clauses belong to a different claim.")
     # The index is a snapshot; refuse to silently reason against an edited/replaced PDF.
@@ -265,7 +305,7 @@ def run_contract_reasoner(evidence_store=DEFAULT_STORE, index=DEFAULT_INDEX,
         if retrieval["warnings"]:
             assessment["coverage_status"] = "needs_review"
             assessment["summary"] += " Contract extraction warnings require review of the original PDF."
-    return update_store(path, store, assessment)
+    return assessment
 
 
 def self_test():
@@ -281,7 +321,7 @@ def self_test():
             self.path.write_text(json.dumps(self.store), encoding="utf-8")
             self.clause = {"clause_id": "cl_glass", "document": "test.pdf", "page": 2, "quote": "Accidental glass breakage is covered."}
             self.answer = {"coverage_status": "needs_review", "summary": "Glass may be covered; establish the insured vehicle and incident date.",
-                           "damage_assessments": [{"damage_type": "broken glass", "assessment": "potentially_covered",
+                           "damage_assessments": [{"damage_type": "broken glass", "assessment": "needs_review",
                                                   "reason": "Glass cover exists but vehicle eligibility is unverified.",
                                                   "evidence_ids": ["ev_image"], "clause_ids": ["cl_glass"]}],
                            "applicable_clause_ids": ["cl_glass"], "confidence": 0.5, "contradiction_evidence_ids": []}
@@ -293,6 +333,20 @@ def self_test():
             result = self.validate()
             self.assertEqual(result["applicable_clauses"][0], self.clause)
             self.assertNotIn(": null", json.dumps(result))
+
+        def test_moved_reasoner_uses_shared_RAG_paths(self):
+            self.assertEqual(ROOT, find_project_root(__file__))
+            self.assertEqual(ROOT, find_project_root(ROOT / "app" / "Raisonneur contrat" / "contract_reasoner.py"))
+            self.assertEqual(ROOT, find_project_root(ROOT / "Raisonneur contrat" / "contract_reasoner.py"))
+            self.assertEqual(DEFAULT_INDEX, ROOT / "agent" / "RAG" / "indexes" / "contracts.json")
+            self.assertEqual(DEFAULT_MODEL_DIR, ROOT / "agent" / "RAG" / "models" / "multilingual-e5-small")
+
+        def test_provider_schema_and_local_validation_are_separate(self):
+            schema = provider_schema({"clauses": [self.clause], "evidence": self.store["evidence"]})
+            self.assertEqual(schema["properties"]["applicable_clause_ids"]["items"]["enum"], ["cl_glass"])
+            self.assertEqual(schema["properties"]["contradiction_evidence_ids"]["items"]["enum"], ["ev_image"])
+            self.assertNotIn("uniqueItems", json.dumps(schema))
+            self.assertTrue(RESPONSE_SCHEMA["properties"]["applicable_clause_ids"]["uniqueItems"])
 
         def test_unknown_clause_rejected(self):
             self.answer["applicable_clause_ids"] = ["invented"]
@@ -307,6 +361,42 @@ def self_test():
         def test_unresolved_damage_prevents_covered_status(self):
             self.answer["coverage_status"] = "covered"
             with self.assertRaisesRegex(ValueError, "needs_review"):
+                self.validate()
+
+        def test_only_three_statuses_are_accepted_at_both_levels(self):
+            original = deepcopy(self.answer)
+            for status in COVERAGE_STATUSES:
+                with self.subTest(allowed=status):
+                    self.answer = deepcopy(original)
+                    self.answer["coverage_status"] = status
+                    self.answer["damage_assessments"][0]["assessment"] = status
+                    self.assertEqual(self.validate()["coverage_status"], status)
+            for status in ["potentially_covered", "partially_covered", "human_review", "approved", ""]:
+                for location in ["overall", "damage"]:
+                    with self.subTest(rejected=status, location=location):
+                        self.answer = deepcopy(original)
+                        if location == "overall":
+                            self.answer["coverage_status"] = status
+                        else:
+                            self.answer["damage_assessments"][0]["assessment"] = status
+                        with self.assertRaisesRegex(ValueError, "schema"):
+                            self.validate()
+
+        def test_Groq_schema_has_only_three_statuses_at_both_levels(self):
+            schema = provider_schema({"clauses": [self.clause], "evidence": self.store["evidence"]})
+            expected = {"covered", "not_covered", "needs_review"}
+            self.assertEqual(set(schema["properties"]["coverage_status"]["enum"]), expected)
+            damage = schema["properties"]["damage_assessments"]["items"]["properties"]
+            self.assertEqual(set(damage["assessment"]["enum"]), expected)
+
+        def test_mixed_damages_require_overall_review(self):
+            self.answer["damage_assessments"][0]["assessment"] = "covered"
+            excluded = deepcopy(self.answer["damage_assessments"][0])
+            excluded.update(damage_type="pre-existing damage", assessment="not_covered")
+            self.answer["damage_assessments"].append(excluded)
+            self.assertEqual(self.validate()["coverage_status"], "needs_review")
+            self.answer["coverage_status"] = "covered"
+            with self.assertRaisesRegex(ValueError, "conflicts"):
                 self.validate()
 
         def test_invalid_confidence_and_null_rejected(self):
@@ -357,6 +447,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--evidence-store", type=Path, default=DEFAULT_STORE)
     parser.add_argument("--index", type=Path, default=DEFAULT_INDEX)
+    parser.add_argument("--rag-output", type=Path, help="Use shared RAG results instead of running retrieval again")
     parser.add_argument("--model-dir", type=Path, default=DEFAULT_MODEL_DIR)
     parser.add_argument("--top-k", type=int, default=12)
     parser.add_argument("--document-id", action="append", dest="document_ids")
@@ -365,7 +456,7 @@ def main():
     if args.self_test:
         raise SystemExit(0 if self_test() else 1)
     try:
-        result = run_contract_reasoner(args.evidence_store, args.index, args.model_dir, args.top_k, args.document_ids)
+        result = run_contract_reasoner(args.evidence_store, args.index, args.model_dir, args.top_k, args.document_ids, rag_output=args.rag_output)
         print(json.dumps(result[OUTPUT_KEY], ensure_ascii=True, indent=2))
         print(f"Updated {args.evidence_store} with '{OUTPUT_KEY}'.", file=sys.stderr)
     except (OSError, ValueError, KeyError, TypeError, ImportError) as error:

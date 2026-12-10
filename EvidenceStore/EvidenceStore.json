@@ -1,9 +1,9 @@
 {
-  "claim_id": "clm_8a83f325e63745248fb85f7ae8279066",
+  "claim_id": "clm_16e349a00b9948feb9f15ca39dd496cc",
   "evidence": [
     {
-      "evidence_id": "ev_3cb18bec598744038be2b75ee25ed912",
-      "source_ref": "C:\\Users\\elgar\\OneDrive\\Desktop\\AXA\\HackShield-Graduate-Hackathon-2026-Data-AI-Challenge\\agent\\real-output-2B45ex\\image_output.json",
+      "evidence_id": "ev_29f97508ff744df789b7060bbf42cba1",
+      "source_ref": "C:\\Users\\elgar\\OneDrive\\Desktop\\AXA\\HackShield-Graduate-Hackathon-2026-Data-AI-Challenge\\agent\\Image agent\\3c139c978ec876962fd9.jpg",
       "data": {
         "damage_type": "broken glass",
         "confidence_of_image": 0.541,
@@ -16,21 +16,18 @@
       }
     },
     {
-      "evidence_id": "ev_79706d3f4e384fafa50021653a61341f",
-      "source_ref": "C:\\Users\\elgar\\OneDrive\\Desktop\\AXA\\HackShield-Graduate-Hackathon-2026-Data-AI-Challenge\\agent\\real-output-2B45ex\\pdf_output.json",
+      "evidence_id": "ev_847659302ddf4ac6b8fb0ad50b4a03de",
+      "source_ref": "C:\\Users\\elgar\\OneDrive\\Desktop\\AXA\\HackShield-Graduate-Hackathon-2026-Data-AI-Challenge\\agent\\PDF agent\\accident_report_english_scanned.pdf",
       "data": {
         "accident_date": {
           "value": "7 December 2026",
-          "source_quote": "The accident occurred on 7 December 2026 at 08:45 on Mohammed VI Boulevard in Oujda, Morocco."
+          "source_quote": "The accident occurred on 7 December 2026 at 08:45 on Mohammed VI Boulevard in Oujda,"
         },
         "accident_time": {
           "value": "08:45",
-          "source_quote": "The accident occurred on 7 December 2026 at 08:45 on Mohammed VI Boulevard in Oujda, Morocco."
+          "source_quote": "The accident occurred on 7 December 2026 at 08:45 on Mohammed VI Boulevard in Oujda,"
         },
-        "location": {
-          "value": "Mohammed VI Boulevard in Oujda, Morocco",
-          "source_quote": "The accident occurred on 7 December 2026 at 08:45 on Mohammed VI Boulevard in Oujda, Morocco."
-        },
+        "location": null,
         "collision_description": {
           "value": "A blue Toyota Corolla driven by Daniel Example struck the rear of a stationary white Ford Fiesta driven by Emma Sample.",
           "source_quote": "A blue Toyota Corolla driven by Daniel Example struck the rear of a stationary white Ford Fiesta driven by Emma Sample."
@@ -59,16 +56,7 @@
           }
         ],
         "damaged_parts": [],
-        "injuries": [
-          {
-            "value": "Emma Sample reported mild neck pain",
-            "source_quote": "Emma Sample reported mild neck pain."
-          },
-          {
-            "value": "Olivia Demo reported no injuries",
-            "source_quote": "Daniel Example and Olivia Demo reported no injuries."
-          }
-        ],
+        "injuries": [],
         "witnesses": [
           {
             "value": "Noah Test",
@@ -83,14 +71,115 @@
           {
             "value": "Police attended the scene and recorded reference DEMO-POL-047",
             "source_quote": "Police attended the scene and recorded reference DEMO-POL-047."
+          },
+          {
+            "value": "Both vehicles were removed from the road",
+            "source_quote": "Both vehicles were removed from the road."
           }
         ],
         "unverified_fields": [
+          "location",
           "people_involved",
           "damaged_parts",
           "injuries"
         ]
       }
     }
-  ]
+  ],
+  "contract_reasoning": {
+    "coverage_status": "needs_review",
+    "summary": "The claim includes an image of broken glass (ev_29f97508ff744df789b7060bbf42cba1) and accident details (ev_847659302ddf4ac6b8fb0ad50b4a03de). Article 3 (cl_8eb53969f7ea33ed4d30) covers accidental breakage of windscreen or side windows but requires the claimant to connect the glass damage to the reported incident. The provided evidence does not establish that the broken glass resulted from the rear‑end collision on 7 December 2026, nor does it identify which glass component broke. Consequently, coverage cannot be confirmed and a review is needed. Relevant clauses on interpretation, exclusions, reporting and supporting documents are also applicable.",
+    "damage_assessments": [
+      {
+        "damage_type": "broken glass",
+        "evidence_ids": [
+          "ev_29f97508ff744df789b7060bbf42cba1",
+          "ev_847659302ddf4ac6b8fb0ad50b4a03de"
+        ],
+        "assessment": "needs_review",
+        "clause_ids": [
+          "cl_8eb53969f7ea33ed4d30",
+          "cl_658aae5ba1fa51e4d81a",
+          "cl_d419cdd71e43886725b7",
+          "cl_e8bcc14588c71cd183d5",
+          "cl_e7acdb46f99d5aa5f4ba"
+        ],
+        "reason": "Image shows broken glass but no evidence links the damage to the accident; Article 3 requires such a connection, so coverage cannot be determined without further proof."
+      }
+    ],
+    "confidence": 0.6,
+    "contradiction_evidence_ids": [],
+    "applicable_clauses": [
+      {
+        "clause_id": "cl_8eb53969f7ea33ed4d30",
+        "document": "fictional_motor_contract.pdf",
+        "page": 2,
+        "quote": " ARTICLE 3 - Windscreen and glass coverage / Bris de glace                \n                                                                                  \n         Accidental breakage of the insured vehicle's windscreen, rear window or side windows is\n         covered when the damage occurs during the insured period. Stone impact and accidental glass\n                                                                                  \n         cracking are included. Cosmetic marks that do not break the glass are excluded from this glass\n         guarantee. The deductible is EUR 75 per glass incident and the maximum payment is EUR 1000\n         per incident. The claimant must connect the glass damage to the reported incident. The\n                                                                                  \n         exclusions in Article 6 apply.                                           \n                                                                                  \n"
+      },
+      {
+        "clause_id": "cl_658aae5ba1fa51e4d81a",
+        "document": "fictional_motor_contract.pdf",
+        "page": 1,
+        "quote": " ARTICLE 2 - Contract interpretation and evidence                         \n                                                                                  \n         Coverage depends on the reported loss, the insured vehicle, the period of cover and all\n                                                                                  \n         applicable exclusions. An image showing damage does not by itself establish when or how the\n         damage occurred. Review the coverage articles together with Articles 6, 7, 8 and 9. The retrieval\n         of a clause is not a decision accepting or rejecting a claim.            \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n        VeriClaim demo | DEMO-MOTOR-001                              Page 1 / 5"
+      },
+      {
+        "clause_id": "cl_d419cdd71e43886725b7",
+        "document": "fictional_motor_contract.pdf",
+        "page": 3,
+        "quote": " ARTICLE 6 - General exclusions / Exclusions generales                    \n                                                                                  \n         Damage deliberately caused by the claimant, pre-existing damage and ordinary wear and tear\n         are excluded. Damage outside the insured dates or territory is excluded. Driving while\n         intoxicated is excluded only when reliable evidence establishes the excluded circumstances. An\n                                                                                  \n         inconsistency or a low-confidence image detection alone is not sufficient to establish intentional\n         conduct or an exclusion.                                                 \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n        VeriClaim demo | DEMO-MOTOR-001                              Page 3 / 5"
+      },
+      {
+        "clause_id": "cl_e8bcc14588c71cd183d5",
+        "document": "fictional_motor_contract.pdf",
+        "page": 4,
+        "quote": " ARTICLE 7 - Reporting the incident / Declaration du sinistre             \n                                                                                  \n         The claimant must report the incident within five working days after becoming aware of it and\n         provide the policy reference, accident date and place, vehicle identification and a description of\n                                                                                  \n         what happened. When photos and a written report appear to describe different damage, request\n         clarification and additional source evidence before reaching a conclusion. A late report requires\n         review of the circumstances and does not automatically prove fraud.      \n                                                                                  \n                                                                                  \n"
+      },
+      {
+        "clause_id": "cl_e7acdb46f99d5aa5f4ba",
+        "document": "fictional_motor_contract.pdf",
+        "page": 4,
+        "quote": " ARTICLE 8 - Supporting documents / Pieces justificatives                 \n                                                                                  \n         Provide damage photos, a repair estimate or invoice and the accident statement when available.\n         For a collision, include the other vehicle details and a police reference if police attended. Repair\n         amounts must be supported by an estimate or invoice; do not infer costs from an image\n                                                                                  \n         confidence score. Preserve original documents and explain any discrepancies between the\n         invoice, images and reported event.                                      \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n        VeriClaim demo | DEMO-MOTOR-001                              Page 4 / 5"
+      }
+    ]
+  },
+  "fraud_analysis": {
+    "status": "suspicious",
+    "summary": "The claim shows a mismatch between the broken‑glass photo and the rear‑end collision description, and the accident location is missing, both of which require clarification under the contract reporting and documentation duties.",
+    "risk_fraud": 0.4,
+    "indicators": [
+      {
+        "indicator": "damage_description_mismatch",
+        "explanation": "The image evidence (ev_29f97508ff744df789b7060bbf42cba1) shows broken glass, while the accident narrative (ev_847659302ddf4ac6b8fb0ad50b4a03de) describes a rear‑end impact with no mention of glass damage, creating an inconsistency that must be clarified per the reporting clause.",
+        "evidence_ids": [
+          "ev_29f97508ff744df789b7060bbf42cba1",
+          "ev_847659302ddf4ac6b8fb0ad50b4a03de"
+        ],
+        "clause_ids": [
+          "cl_e8bcc14588c71cd183d5"
+        ]
+      },
+      {
+        "indicator": "missing_location_information",
+        "explanation": "The accident location field is null (unverified) in the structured data (ev_847659302ddf4ac6b8fb0ad50b4a03de), but the contract requires the place of the incident to be reported (Article 7).",
+        "evidence_ids": [
+          "ev_847659302ddf4ac6b8fb0ad50b4a03de"
+        ],
+        "clause_ids": [
+          "cl_e8bcc14588c71cd183d5"
+        ]
+      }
+    ],
+    "checks_needed": [
+      "Request clarification on how the broken‑glass damage relates to the reported rear‑end collision",
+      "Obtain and record the precise accident location as required by the reporting obligations"
+    ],
+    "applicable_clauses": [
+      {
+        "clause_id": "cl_e8bcc14588c71cd183d5",
+        "document": "fictional_motor_contract.pdf",
+        "page": 4,
+        "quote": " ARTICLE 7 - Reporting the incident / Declaration du sinistre             \n                                                                                  \n         The claimant must report the incident within five working days after becoming aware of it and\n         provide the policy reference, accident date and place, vehicle identification and a description of\n                                                                                  \n         what happened. When photos and a written report appear to describe different damage, request\n         clarification and additional source evidence before reaching a conclusion. A late report requires\n         review of the circumstances and does not automatically prove fraud.      \n                                                                                  \n                                                                                  \n"
+      }
+    ]
+  }
 }

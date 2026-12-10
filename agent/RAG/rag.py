@@ -13,6 +13,7 @@ import tempfile
 import unicodedata
 
 ROOT = Path(__file__).resolve().parent
+PROJECT_ROOT = ROOT.parents[1]
 MODEL_ID = "intfloat/multilingual-e5-small"
 DEFAULT_MODEL = ROOT / "models" / "multilingual-e5-small"
 DEFAULT_INDEX = ROOT / "indexes" / "contracts.json"

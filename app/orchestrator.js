@@ -134,40 +134,52 @@ async function runRealClaim({ image, pdf }) {
     if (!(await fs.stat(input)).isFile()) throw new Error(`Expected an input file: ${input}`);
   }
 
-  // A separate directory keeps actual extraction results apart from the simulator outputs.
-  const outputDirectory = await fs.mkdtemp(path.join(root, "agent", "real-output-"));
-  const imageOutput = path.join(outputDirectory, "image_output.json");
-  const pdfOutput = path.join(outputDirectory, "pdf_output.json");
-  const options = { cwd: root, maxBuffer: 16 * 1024 * 1024 };
-  const imageCode = [
-    "import runpy, sys",
-    "sys.path.insert(0, sys.argv.pop(1))",
-    "sys.argv[0] = 'image_agent'",
-    "runpy.run_module('image_agent', run_name='__main__')",
-  ].join("; ");
-  const imageResult = await execute(python.command, [
-    ...python.args, "-c", imageCode,
-    path.join(root, "agent", "Image agent"), imagePath,
-  ], options);
-  const detection = JSON.parse(imageResult.stdout);
-  await fs.writeFile(imageOutput, JSON.stringify(detection, null, 2) + "\n", "utf8");
-
-  // Add the script directory explicitly for portable Python runtimes, too.
-  const pdfCode = [
-    "import runpy, sys",
-    "sys.path.insert(0, sys.argv.pop(1))",
-    "runpy.run_path(sys.argv.pop(1), run_name='__main__')",
-  ].join("; ");
-  await execute(python.command, [
-    ...python.args, "-c", pdfCode,
-    path.join(root, "agent", "PDF agent"),
-    path.join(root, "agent", "PDF agent", "pipeline.py"),
-    pdfPath, "--output", pdfOutput,
-  ], options);
-  JSON.parse(await fs.readFile(pdfOutput, "utf8"));
-
-  // Publish a new store only after both real agents finish successfully.
-  return writeEvidenceStore(runtime, [imageOutput, pdfOutput]);
+  // Keep every intermediate result in one Python process. Only the fully merged
+  // EvidenceStore is saved, after image, PDF, shared RAG, CR and FA all succeed.
+  const pipelineCode = `
+import contextlib, json, runpy, sys
+from pathlib import Path
+sys.dont_write_bytecode = True
+root, image_path, pdf_path = map(Path, sys.argv[1:4])
+sys.path[:0] = [str(root), str(root / 'agent' / 'Image agent'), str(root / 'agent' / 'PDF agent')]
+with contextlib.redirect_stdout(sys.stderr):
+    from image_agent import DamageDetector
+    from pdf_agent import read_pdf
+    from claim_agent import extract_claim
+    from agent.RAG import ContractRAG
+    builder = runpy.run_path(str(root / 'EvidenceStore' / 'evidence_store.py'))
+    cr = runpy.run_path(str(root / 'Raisonneur contrat' / 'contract_reasoner.py'))
+    fa = runpy.run_path(str(root / 'Fraud aggrigator' / 'fraud_agent.py'))
+    print('Running image agent...', file=sys.stderr, flush=True)
+    image_result = DamageDetector().predict_image(image_path)
+    print('Running PDF agent...', file=sys.stderr, flush=True)
+    document = read_pdf(pdf_path, use_ocr=True)
+    pdf_result = extract_claim(document['pages'])
+    for page in document['pages']:
+        if page['status'] in {'ocr_failed', 'image_ocr_failed', 'no_embedded_text'}:
+            print('PDF extraction warning: page ' + str(page['page_number']) + ' ' + page['status'], file=sys.stderr)
+    store = builder['create_evidence_store']([
+        {'source_ref': str(image_path), 'data': image_result},
+        {'source_ref': str(pdf_path), 'data': pdf_result},
+    ])
+    print('Running shared RAG for RC and FA...', file=sys.stderr, flush=True)
+    retrieval = ContractRAG().retrieve(store, purpose='both', top_k=12)
+    print('Running Contract Reasoner...', file=sys.stderr, flush=True)
+    store['contract_reasoning'] = cr['assess_contract'](store, retrieval)
+    print('Running Fraud Agent...', file=sys.stderr, flush=True)
+    store['fraud_analysis'] = fa['assess_fraud'](store, retrieval)
+    builder['save_evidence_store'](store, root / 'EvidenceStore' / 'EvidenceStore.json')
+print(json.dumps(store, ensure_ascii=True, allow_nan=False))
+`;
+  const result = await execute(python.command, [
+    ...python.args, "-c", pipelineCode, root, imagePath, pdfPath,
+  ], {
+    cwd: root,
+    maxBuffer: 16 * 1024 * 1024,
+    env: { ...process.env, PYTHONDONTWRITEBYTECODE: "1" },
+  });
+  if (result.stderr) process.stderr.write(result.stderr);
+  return JSON.parse(result.stdout);
 }
 
 if (typeof module !== "undefined" && module.exports) {
