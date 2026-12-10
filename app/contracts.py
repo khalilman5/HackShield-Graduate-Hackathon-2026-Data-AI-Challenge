@@ -244,7 +244,17 @@ def build_topics(
     text = fold(description or "")
 
     mechanical = "mechanical" in incident or "panne" in text or "mecanique" in text
-    collision = "collision" in incident or "choc" in text or "impact" in text
+    collision = (
+        "collision" in incident
+        or "choc" in text
+        or "impact" in text
+        or "heurte" in text
+        or "heurtee" in text
+        or "accident" in text
+        or "struck" in text
+        or "crashed" in text
+        or "rear-ended" in text
+    )
 
     if mechanical and not collision:
         topics.append(

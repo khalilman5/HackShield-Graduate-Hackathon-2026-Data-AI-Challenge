@@ -1,0 +1,67 @@
+{
+  "claim_id": "CLM-REAL-002",
+  "facts": {
+    "accident_date": {
+      "value": "7 December 2026",
+      "source_quote": "The accident occurred on 7 December 2026."
+    },
+    "collision_description": {
+      "value": "A blue Toyota Corolla struck the rear of a stationary white Ford Fiesta.",
+      "source_quote": "A blue Toyota Corolla struck the rear of a stationary white Ford Fiesta."
+    },
+    "location": {
+      "value": "Oujda, Morocco",
+      "source_quote": "on Mohammed VI Boulevard in Oujda, Morocco."
+    },
+    "estimate_amount": {
+      "value": "1850 EUR",
+      "source_quote": "Montant total TTC: 1850 EUR"
+    },
+    "estimate_date": {
+      "value": "9 December 2026",
+      "source_quote": "Devis etabli le 9 December 2026."
+    },
+    "damage_zone": {
+      "value": "broken glass",
+      "source_quote": "rear window shattered"
+    }
+  },
+  "evidence_ids": [
+    "ev-form-policy",
+    "ev-pdf-estimate-amount",
+    "ev-pdf-estimate-date",
+    "ev-pdf-estimate-zone",
+    "ev-form-incident-date",
+    "ev-form-description",
+    "ev-form-location",
+    "ev-image-photo-1-damage",
+    "ev-contract-c-05",
+    "ev-contract-c-01"
+  ],
+  "issues": [],
+  "fraud": {
+    "score": 0.0,
+    "level": "low",
+    "signals": []
+  },
+  "decision": {
+    "claim_id": "CLM-REAL-002",
+    "decision": "covered",
+    "route": "automatic",
+    "fraud_score": 0.0,
+    "fraud_signals": [
+      "Un score de fraude est un signal de risque, pas une preuve de fraude."
+    ],
+    "fraud_risk": "low",
+    "eligible_amount_eur": 1550.0,
+    "citations": [
+      "ev-form-incident-date",
+      "ev-pdf-estimate-amount",
+      "C-01",
+      "C-05"
+    ],
+    "confidence": 0.95,
+    "needs_human_review": false,
+    "explanation": "Collision couverte par la garantie collision_damage et survenue dans la periode de couverture. Le montant eligible est le devis de 1850 EUR moins la franchise de 300 EUR, soit 1550 EUR."
+  }
+}

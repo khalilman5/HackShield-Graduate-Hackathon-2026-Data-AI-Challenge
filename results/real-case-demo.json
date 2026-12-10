@@ -1,0 +1,57 @@
+{
+  "claim_id": "CLM-REAL-001",
+  "facts": {
+    "accident_date": {
+      "value": "10 décembre 2026",
+      "source_quote": "DOSSIER SYNTHÉTIQUE / HS-TEST-001 Déclaration de sinistre automobile Document fictif établi le 10 décembre 2026 pour les essais du prototype HackShield."
+    },
+    "damage_zone": {
+      "value": "pare-chocs avant fissuré et un phare avant droit cassé",
+      "source_quote": "03 Dommages matériels La Renault Clio présente un pare-chocs avant fissuré et un phare avant droit cassé."
+    },
+    "collision_description": {
+      "value": "01 Circonstances de l’accident                                                                                                                                        Le 8 décembre 2026 à 14h30, un accident de la circulation est survenu au carrefour du        boulevard Mohammed V et de la rue de Marrakech, à Oujda, au Maroc.",
+      "source_quote": "01 Circonstances de l’accident                                                                                                                                        Le 8 décembre 2026 à 14h30, un accident de la circulation est survenu au carrefour du        boulevard Mohammed V et de la rue de Marrakech, à Oujda, au Maroc."
+    }
+  },
+  "evidence_ids": [
+    "ev-form-policy",
+    "ev-pdf-estimate-zone",
+    "ev-form-incident-date",
+    "ev-form-description",
+    "ev-image-photo-1-damage",
+    "ev-contract-c-04",
+    "ev-contract-c-01"
+  ],
+  "issues": [
+    "extraction_failed: no amount found in accident_test_fr.pdf",
+    "extraction_failed: no estimate_date found in accident_test_fr.pdf"
+  ],
+  "fraud": {
+    "score": 0.15,
+    "level": "low",
+    "signals": [
+      "Signal(code='damage_zone_mismatch', weight=0.15, message='La zone du devis (pare-chocs avant fissuré et un phare avant droit cassé) ne correspond a aucune zone endommagee sur les photos.', evidence_ids=('ev-pdf-estimate-zone', 'ev-image-photo-1-damage'))"
+    ]
+  },
+  "decision": {
+    "claim_id": "CLM-REAL-001",
+    "decision": "undetermined",
+    "route": "fraud_review",
+    "fraud_score": 0.15,
+    "fraud_signals": [
+      "La zone du devis (pare-chocs avant fissuré et un phare avant droit cassé) ne correspond a aucune zone endommagee sur les photos.",
+      "Un score de fraude est un signal de risque, pas une preuve de fraude."
+    ],
+    "fraud_risk": "low",
+    "eligible_amount_eur": null,
+    "citations": [
+      "ev-form-incident-date",
+      "C-01",
+      "C-04"
+    ],
+    "confidence": 0.9,
+    "needs_human_review": true,
+    "explanation": "Contradictions materielles entre le montant declare, le devis et la date du sinistre. La clause C-04 impose une revue fraude. Aucune accusation n'est portee: ce sont des signaux a verifier par un humain."
+  }
+}

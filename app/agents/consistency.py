@@ -67,8 +67,15 @@ def _by_source(store: EvidenceStore, source_type: str) -> list:
     ]
 
 
+def _incident_evidence(store: EvidenceStore):
+    """Prefer the claimant's declared date, fall back to the document's date."""
+    return _first(store, "ev-form-incident-date") or _first(
+        store, "ev-pdf-accident-date"
+    )
+
+
 def _incident_date(store: EvidenceStore) -> date | None:
-    evidence = _first(store, "ev-form-incident-date")
+    evidence = _incident_evidence(store)
     if evidence is None:
         return None
     raw = evidence.attributes.get("incident_date")
@@ -153,6 +160,7 @@ def audit(store: EvidenceStore) -> AuditResult:
     if incident is not None and estimate_date is not None:
         if estimate_date < incident:
             days = (incident - estimate_date).days
+            incident_evidence = _incident_evidence(store)
             findings.append(
                 Finding(
                     code="estimate_predates_incident",
@@ -163,7 +171,12 @@ def audit(store: EvidenceStore) -> AuditResult:
                         "du {}: chronologie impossible."
                     ).format(estimate_date.isoformat(), days, incident.isoformat()),
                     evidence_ids=tuple(
-                        item for item in (estimate_date_id, "ev-form-incident-date") if item
+                        item
+                        for item in (
+                            estimate_date_id,
+                            incident_evidence.evidence_id if incident_evidence else None,
+                        )
+                        if item
                     ),
                 )
             )

@@ -1,0 +1,8 @@
+﻿{
+  "accident_date": {"value": "7 December 2026", "source_quote": "The accident occurred on 7 December 2026."},
+  "collision_description": {"value": "A blue Toyota Corolla struck the rear of a stationary white Ford Fiesta.", "source_quote": "A blue Toyota Corolla struck the rear of a stationary white Ford Fiesta."},
+  "location": {"value": "Oujda, Morocco", "source_quote": "on Mohammed VI Boulevard in Oujda, Morocco."},
+  "estimate_amount": {"value": "1850 EUR", "source_quote": "Montant total TTC: 1850 EUR"},
+  "estimate_date": {"value": "9 December 2026", "source_quote": "Devis etabli le 9 December 2026."},
+  "damage_zone": {"value": "broken glass", "source_quote": "rear window shattered"}
+}

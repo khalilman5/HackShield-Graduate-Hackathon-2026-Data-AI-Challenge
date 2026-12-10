@@ -57,6 +57,7 @@ class Decision:
     explanation: str
     citation_report: CitationReport = field(default_factory=CitationReport)
     amounts: dict[str, float] = field(default_factory=dict)
+    evidence_gaps: list[str] = field(default_factory=list)
 
     def as_dict(self) -> dict:
         return {
@@ -71,6 +72,7 @@ class Decision:
             "confidence": self.confidence,
             "needs_human_review": self.needs_human_review,
             "explanation": self.explanation,
+            "evidence_gaps": self.evidence_gaps,
         }
 
 
@@ -88,6 +90,26 @@ def _clause_ids(store: EvidenceStore) -> set[str]:
         if item.source_type.value == "contract"
         and isinstance(item.attributes.get("clause_id"), str)
     }
+
+
+def _evidence_ids(store: EvidenceStore) -> set[str]:
+    return {item.evidence_id for item in store.evidences}
+
+
+def _incident_evidence_id(store: EvidenceStore) -> str:
+    if _evidence(store, "ev-form-incident-date") is not None:
+        return "ev-form-incident-date"
+    if _evidence(store, "ev-pdf-accident-date") is not None:
+        return "ev-pdf-accident-date"
+    return "ev-form-incident-date"
+
+
+def _description_evidence_id(store: EvidenceStore) -> str:
+    if _evidence(store, "ev-form-incident-description") is not None:
+        return "ev-form-incident-description"
+    if _evidence(store, "ev-pdf-description") is not None:
+        return "ev-pdf-description"
+    return "ev-form-incident-description"
 
 
 def _policy(store: EvidenceStore) -> dict:
@@ -168,7 +190,7 @@ def decide(
     elif outside_window:
         decision = DECISION_NOT_COVERED
         route = ROUTE_AUTOMATIC
-        cited = ["ev-form-incident-date", "ev-form-policy", "C-01"]
+        cited = [_incident_evidence_id(store), "ev-form-policy", "C-01"]
         explanation = (
             "La date du sinistre sort de la periode de validite de la police. "
             "La clause C-01 ne couvre un dommage collision que si le sinistre "
@@ -188,7 +210,15 @@ def decide(
     elif fraud.level == LEVEL_HIGH or audit.consistency.status == ConsistencyStatus.INCONSISTENT:
         decision = DECISION_UNDETERMINED
         route = ROUTE_FRAUD
-        cited = ["ev-form-incident-date", "ev-pdf-estimate-amount", "ev-pdf-estimate-date", "C-01", "C-04"]
+        cited = [
+            *[
+                evidence_id
+                for finding in audit.contradictions
+                for evidence_id in finding.evidence_ids
+            ],
+            "C-01",
+            "C-04",
+        ]
         explanation = (
             "Contradictions materielles entre le montant declare, le devis et la "
             "date du sinistre. La clause C-04 impose une revue fraude. Aucune "
@@ -197,7 +227,7 @@ def decide(
     elif audit.gaps:
         decision = DECISION_UNDETERMINED
         route = ROUTE_HUMAN
-        cited = ["ev-form-incident-description", "C-03"]
+        cited = [_description_evidence_id(store), "C-03"]
         missing = "; ".join(item.message for item in audit.gaps)
         explanation = (
             "Piece essentielle manquante ou inexploitable: "
@@ -209,7 +239,7 @@ def decide(
         route = ROUTE_AUTOMATIC
         eligible = max(0.0, estimate - deductible)
         cited = [
-            "ev-form-incident-date",
+            _incident_evidence_id(store),
             "ev-pdf-estimate-amount",
             "C-01",
             "C-05",
@@ -231,6 +261,14 @@ def decide(
 
     citations = [item for item in dict.fromkeys(cited) if item]
     report = validate_citations(citations, clauses, store)
+
+    # Missing evidence is not a citation failure; it is a gap the reviewer must
+    # see. Keep the decision honest instead of hiding the absent row.
+    evidence_gaps = [
+        item
+        for item in citations
+        if item not in clauses and item not in _evidence_ids(store)
+    ]
 
     # A citation that does not resolve is a hard stop, per EVALUATOR_GUIDE.md.
     if not report.valid:
@@ -269,6 +307,7 @@ def decide(
         explanation=explanation,
         citation_report=report,
         amounts=amounts,
+        evidence_gaps=evidence_gaps,
     )
 
 

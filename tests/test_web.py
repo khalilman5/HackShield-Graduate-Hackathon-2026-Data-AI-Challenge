@@ -28,7 +28,7 @@ def test_claim_page_shows_decision_route_and_citation():
     assert page.status_code == 200
     text = page.text
     assert "covered" in text
-    assert "automatic" in text
+    assert "Automatic" in text
     assert "C-01" in text
     assert "C-05" in text
     assert "1 550 EUR" in text
@@ -45,7 +45,7 @@ def test_claim_page_shows_evidence_rows_with_ids():
 def test_fraud_case_page_warns_and_does_not_accuse():
     page = client.get("/claim/CLM-SYN-003")
     text = page.text
-    assert "fraud_review" in text
+    assert "Fraud review" in text
     assert "pas une preuve de fraude" in text
     # The portal must never state a fraud verdict as a decision.
     assert ">fraude<" not in text.replace("de fraude", "")
