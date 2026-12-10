@@ -1,0 +1,14 @@
+{
+  "incident_date": "2026-12-01",
+  "description": "A stone hit my windshield while I was driving.",
+  "vehicle": {
+    "make": "Renault",
+    "model": "Clio"
+  },
+  "damaged_parts": [
+    "windshield"
+  ],
+  "injuries_reported": false,
+  "witnesses": [],
+  "estimated_cost": null
+}

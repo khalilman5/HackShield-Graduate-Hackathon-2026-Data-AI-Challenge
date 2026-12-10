@@ -7,3 +7,7 @@ function classifyClaim({ description, images, audio, documents }) {
     { inputKey: "documents", type: "PDF documents", agent: "PDF agent", hasInput: documents.length > 0 },
   ];
 }
+
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = { classifyClaim };
+}

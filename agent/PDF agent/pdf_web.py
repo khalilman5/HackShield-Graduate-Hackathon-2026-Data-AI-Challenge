@@ -1,10 +1,9 @@
-"""Serve the PDF upload page on this computer."""
+"""Serve a JSON-only PDF claim extraction API on this computer."""
 
 import argparse
 import io
 import json
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from pathlib import Path
 
 from pdfminer.pdfexceptions import PDFException
 from pdfplumber.utils.exceptions import PdfminerException
@@ -15,11 +14,10 @@ from pdf_agent import read_pdf
 
 class PdfHandler(BaseHTTPRequestHandler):
     def do_GET(self):
-        if self.path != "/":
-            self.send_error(404)
-            return
-        page = Path(__file__).with_name("index.html").read_bytes()
-        self.send_body(200, "text/html; charset=utf-8", page)
+        self.send_json(405, {"error": "POST a PDF to /extract to download claim.json."})
+
+    def send_error(self, code, message=None, explain=None):
+        self.send_json(code, {"error": message or self.responses.get(code, ("Request failed",))[0]})
 
     def do_POST(self):
         if self.path not in {"/extract", "/claim-fields"}:
@@ -53,11 +51,12 @@ class PdfHandler(BaseHTTPRequestHandler):
                 self.send_json(422, {"error": "This PDF could not be opened. Check whether it is damaged or password protected."})
                 return
 
-        pages = [
-            {key: page[key] for key in ("page_number", "status", "text")}
-            for page in result["pages"]
-        ]
-        self.send_json(200, {"pages": pages})
+        try:
+            claim = extract_claim(result["pages"])
+        except ClaimExtractionError as exc:
+            self.send_json(exc.status, {"error": str(exc)})
+            return
+        self.send_json(200, claim, filename="claim.json")
 
     def send_claim_fields(self, body):
         try:
@@ -70,16 +69,18 @@ class PdfHandler(BaseHTTPRequestHandler):
         except ClaimExtractionError as exc:
             self.send_json(exc.status, {"error": str(exc)})
             return
-        self.send_json(200, claim)
+        self.send_json(200, claim, filename="claim.json")
 
-    def send_json(self, status, data):
-        self.send_body(status, "application/json; charset=utf-8", json.dumps(data).encode("utf-8"))
+    def send_json(self, status, data, *, filename=None):
+        self.send_body(status, "application/json; charset=utf-8", (json.dumps(data, ensure_ascii=False, indent=2) + "\n").encode("utf-8"), filename=filename)
 
-    def send_body(self, status, content_type, body):
+    def send_body(self, status, content_type, body, *, filename=None):
         self.send_response(status)
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
+        if filename:
+            self.send_header("Content-Disposition", f'attachment; filename="{filename}"')
         self.end_headers()
         self.wfile.write(body)
 
@@ -89,7 +90,7 @@ if __name__ == "__main__":
     parser.add_argument("--port", type=int, default=8000)
     args = parser.parse_args()
     with ThreadingHTTPServer(("127.0.0.1", args.port), PdfHandler) as server:
-        print(f"Open http://127.0.0.1:{server.server_port}", flush=True)
+        print(f"POST PDFs to http://127.0.0.1:{server.server_port}/extract", flush=True)
         try:
             server.serve_forever()
         except KeyboardInterrupt:

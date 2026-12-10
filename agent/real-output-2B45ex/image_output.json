@@ -1,0 +1,10 @@
+{
+  "damage_type": "broken glass",
+  "confidence_of_image": 0.541,
+  "box_xyxy_pixels": [
+    503,
+    84,
+    1631,
+    2149
+  ]
+}
