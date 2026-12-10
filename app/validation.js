@@ -3,6 +3,14 @@ const incidentType = document.querySelector("#incident-type");
 const otherIncidentType = document.querySelector("#other-incident-type");
 const otherIncidentField = document.querySelector("#other-incident-field");
 const validationStatus = document.querySelector("#validation-status");
+const claimDetails = document.querySelector("#claim-details");
+let claimAgents;
+let validationRun = 0;
+
+// Register agent functions by input key: form, description, images, audio or documents.
+function registerClaimAgents(agents) {
+  claimAgents = agents;
+}
 
 const attachmentTypes = [
   {
@@ -37,7 +45,7 @@ function updateOtherIncidentField() {
 }
 
 function showFieldError(input, message) {
-  const error = document.getElementById(input.getAttribute("aria-describedby"));
+  const error = document.getElementById(`${input.id}-error`);
   error.textContent = message;
   error.hidden = !message;
   if (message) {
@@ -62,7 +70,9 @@ function attachmentError({ input, label, mime, extension, requireExtension }) {
   return "";
 }
 
-function validateClaim() {
+async function validateClaim() {
+  const run = ++validationRun;
+  showFieldError(claimDetails, "");
   const textFields = [
     [claimForm.elements.policy_id, "Enter a policy number."],
     [claimForm.elements.description, "Describe what happened."],
@@ -87,13 +97,58 @@ function validateClaim() {
   validationStatus.textContent = firstInvalidField
     ? "Check the highlighted fields."
     : "Claim inputs are valid.";
-  claimForm.dispatchEvent(new CustomEvent("claim-validation", {
-    detail: { valid: !firstInvalidField },
-  }));
   firstInvalidField?.focus();
+  if (!firstInvalidField && claimAgents) {
+    await checkWithAgents(run);
+  }
+}
+
+async function checkWithAgents(run) {
+  const fields = claimForm.elements;
+  const claim = {
+    form: {
+      policy_id: fields.policy_id.value.trim(),
+      incident_date: fields.incident_date.value,
+      incident_type: fields.incident_type.value,
+      estimated_amount_eur: fields.estimated_amount_eur.valueAsNumber,
+      ...(otherIncidentType.disabled ? {} : { other_incident_type: otherIncidentType.value.trim() }),
+    },
+    description: fields.description.value.trim(),
+    images: Array.from(fields.images.files),
+    audio: Array.from(fields.audio.files),
+    documents: Array.from(fields.documents.files),
+  };
+  validationStatus.textContent = "Checking claim inputs…";
+  const { failure } = await orchestrateClaim(claim, claimAgents);
+  if (run !== validationRun) return;
+
+  if (!failure) {
+    validationStatus.textContent = "Claim inputs are valid.";
+    return;
+  }
+
+  const fieldsByInput = {
+    form: claimDetails,
+    description: fields.description,
+    images: fields.images,
+    audio: fields.audio,
+    documents: fields.documents,
+  };
+  const errorText = {
+    invalid_input: (type) => `Invalid input. Check the ${type}.`,
+    low_quality: (type) => `The ${type} could not be read clearly.`,
+    extraction_failed: (type) => `Could not process the ${type}. Please try again.`,
+  };
+  const { inputKey, type, status } = failure;
+  const input = fieldsByInput[inputKey];
+  showFieldError(input, errorText[status](type.toLowerCase()));
+  validationStatus.textContent = "Check the highlighted fields.";
+  input.focus();
 }
 
 function clearValidation({ target }) {
+  validationRun += 1;
+  showFieldError(claimDetails, "");
   target.setCustomValidity("");
   showFieldError(target, "");
   validationStatus.textContent = "";

@@ -133,8 +133,9 @@
     <p class="brand">VeriClaim</p>
     <h1>Motor insurance claim</h1>
     <form id="claim-form">
-      <fieldset>
+      <fieldset id="claim-details" aria-describedby="claim-details-error" tabindex="-1">
         <legend>Claim details</legend>
+        <p id="claim-details-error" class="field-error" hidden></p>
         <div class="fields claim-fields">
           <div>
             <label for="policy-id">Policy number</label>
@@ -199,13 +200,9 @@
         <span id="validation-status" role="status"></span>
       </div>
     </form>
-    <section id="claim-routing" aria-labelledby="routing-heading" aria-live="polite" hidden>
-      <h2 id="routing-heading">Agent assignments</h2>
-      <ul id="routing-list"></ul>
-    </section>
   </main>
-  <script src="validation.js"></script>
   <script src="classification.js"></script>
-  <script src="routing.js"></script>
+  <script src="orchestrator.js"></script>
+  <script src="validation.js"></script>
 </body>
 </html>
