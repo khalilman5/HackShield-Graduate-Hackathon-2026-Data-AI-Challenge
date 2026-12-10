@@ -1,0 +1,96 @@
+{
+  "claim_id": "clm_8a83f325e63745248fb85f7ae8279066",
+  "evidence": [
+    {
+      "evidence_id": "ev_3cb18bec598744038be2b75ee25ed912",
+      "source_ref": "C:\\Users\\elgar\\OneDrive\\Desktop\\AXA\\HackShield-Graduate-Hackathon-2026-Data-AI-Challenge\\agent\\real-output-2B45ex\\image_output.json",
+      "data": {
+        "damage_type": "broken glass",
+        "confidence_of_image": 0.541,
+        "box_xyxy_pixels": [
+          503,
+          84,
+          1631,
+          2149
+        ]
+      }
+    },
+    {
+      "evidence_id": "ev_79706d3f4e384fafa50021653a61341f",
+      "source_ref": "C:\\Users\\elgar\\OneDrive\\Desktop\\AXA\\HackShield-Graduate-Hackathon-2026-Data-AI-Challenge\\agent\\real-output-2B45ex\\pdf_output.json",
+      "data": {
+        "accident_date": {
+          "value": "7 December 2026",
+          "source_quote": "The accident occurred on 7 December 2026 at 08:45 on Mohammed VI Boulevard in Oujda, Morocco."
+        },
+        "accident_time": {
+          "value": "08:45",
+          "source_quote": "The accident occurred on 7 December 2026 at 08:45 on Mohammed VI Boulevard in Oujda, Morocco."
+        },
+        "location": {
+          "value": "Mohammed VI Boulevard in Oujda, Morocco",
+          "source_quote": "The accident occurred on 7 December 2026 at 08:45 on Mohammed VI Boulevard in Oujda, Morocco."
+        },
+        "collision_description": {
+          "value": "A blue Toyota Corolla driven by Daniel Example struck the rear of a stationary white Ford Fiesta driven by Emma Sample.",
+          "source_quote": "A blue Toyota Corolla driven by Daniel Example struck the rear of a stationary white Ford Fiesta driven by Emma Sample."
+        },
+        "striking_parties": [
+          {
+            "value": "Toyota Corolla driven by Daniel Example",
+            "source_quote": "A blue Toyota Corolla driven by Daniel Example struck the rear of a stationary white Ford Fiesta driven by Emma Sample."
+          }
+        ],
+        "struck_parties": [
+          {
+            "value": "Ford Fiesta driven by Emma Sample",
+            "source_quote": "A blue Toyota Corolla driven by Daniel Example struck the rear of a stationary white Ford Fiesta driven by Emma Sample."
+          }
+        ],
+        "people_involved": [],
+        "vehicles_involved": [
+          {
+            "value": "Toyota Corolla (registration TEST-101)",
+            "source_quote": "Daniel Example was the driver of the Toyota Corolla (registration TEST-101)."
+          },
+          {
+            "value": "Ford Fiesta (registration TEST-202)",
+            "source_quote": "Emma Sample was the driver of the Ford Fiesta (registration TEST-202)."
+          }
+        ],
+        "damaged_parts": [],
+        "injuries": [
+          {
+            "value": "Emma Sample reported mild neck pain",
+            "source_quote": "Emma Sample reported mild neck pain."
+          },
+          {
+            "value": "Olivia Demo reported no injuries",
+            "source_quote": "Daniel Example and Olivia Demo reported no injuries."
+          }
+        ],
+        "witnesses": [
+          {
+            "value": "Noah Test",
+            "source_quote": "Witness Noah Test observed the collision from the pavement."
+          }
+        ],
+        "other_details": [
+          {
+            "value": "road was wet following rainfall, but visibility was good",
+            "source_quote": "The road was wet following rainfall, but visibility was good."
+          },
+          {
+            "value": "Police attended the scene and recorded reference DEMO-POL-047",
+            "source_quote": "Police attended the scene and recorded reference DEMO-POL-047."
+          }
+        ],
+        "unverified_fields": [
+          "people_involved",
+          "damaged_parts",
+          "injuries"
+        ]
+      }
+    }
+  ]
+}
