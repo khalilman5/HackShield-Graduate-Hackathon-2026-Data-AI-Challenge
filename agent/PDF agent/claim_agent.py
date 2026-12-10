@@ -16,6 +16,9 @@ SINGLE_FIELDS = {
     "accident_time": "Time of the accident as reported.",
     "location": "Where the accident happened.",
     "collision_description": "A short passage describing what happened.",
+    "estimate_amount": "Repair estimate or invoice total in EUR, including the currency as printed. Never infer an amount from a photo or a confidence score.",
+    "estimate_date": "Date printed on the repair estimate or invoice, distinct from the accident date.",
+    "damage_zone": "Damaged vehicle parts exactly as stated in the document, for example front bumper or right headlight.",
 }
 LIST_FIELDS = {
     "striking_parties": "People, vehicles or objects explicitly reported as striking something.",
@@ -58,6 +61,10 @@ INSTRUCTIONS = (
     "Preserve the source language and wording. For each value provide its original page number "
     "and a short, contiguous source_quote that contains the value and establishes its meaning. "
     "For each striking or struck party quote the clause that shows what hit what. "
+    "For estimate_amount, copy the repair estimate or invoice total exactly as printed, including "
+    "the currency; never infer a cost from an image or from the damage description. "
+    "For damage_zone, copy only the parts the document states were damaged, not parts that are "
+    "merely mentioned or insured. "
     "Report only stated events and never infer fault. Use null for missing or ambiguous "
     "single fields and an empty array when there are no supported list entries. "
     "Return each distinct fact once per field."

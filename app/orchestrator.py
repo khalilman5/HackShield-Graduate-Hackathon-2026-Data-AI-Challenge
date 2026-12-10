@@ -26,7 +26,6 @@ from .agents import (
     audio,
     consistency,
     contract,
-    document,
     form,
     fraud,
     image,
@@ -36,6 +35,7 @@ from .agents.arbiter import Decision
 from .citations import CitationReport, validate_citations
 from .loader import load_claims, load_policies, resolve_policy
 from .models import Consistency, ConsistencyStatus, Evidence, EvidenceStore, FraudAssessment
+from .readers import image_reader, pdf_reader
 from .validation import ClaimInputError, ValidationResult, validate_claim
 
 ERROR_INVALID_INPUT = "invalid_input"
@@ -96,8 +96,13 @@ def run_claim(
     form_evidences = form.extract(claim, policy)
     text_result = text.extract(validation.attachments)
     pdf_only = [item for item in validation.attachments if item.path.suffix.lower() == ".pdf"]
-    document_result = document.extract(pdf_only)
-    image_result = image.extract(validation.attachments)
+    image_only = [item for item in validation.attachments if item.type == "image"]
+
+    # PDFs go through the real reader: text layer, OCR when scanned, and the
+    # language model when configured. The SVG illustrations keep their own reader;
+    # photographs go to the trained detector.
+    document_result = pdf_reader.extract(pdf_only)
+    image_result = image_reader.extract(image_only)
     audio_result = audio.extract(validation.attachments)
 
     has_image = any(item.type == "image" for item in validation.attachments)
@@ -110,6 +115,9 @@ def run_claim(
         *image_result.evidences,
         *audio_result.evidences,
     ]
+    # The contract agent can produce the same clause id twice; the store is keyed
+    # by evidence id, so keep the first row and never emit a duplicate.
+    evidences = _dedupe(evidences)
     issues = [
         *text_result.issues,
         *document_result.issues,
@@ -175,6 +183,18 @@ def run_claim(
         citations=decision.citation_report,
         elapsed_ms=round((time.perf_counter() - started) * 1000, 2),
     )
+
+
+def _dedupe(evidences: list[Evidence]) -> list[Evidence]:
+    """Keep the first row per evidence id, preserving order."""
+    seen: set[str] = set()
+    unique: list[Evidence] = []
+    for evidence in evidences:
+        if evidence.evidence_id in seen:
+            continue
+        seen.add(evidence.evidence_id)
+        unique.append(evidence)
+    return unique
 
 
 def _error_states(

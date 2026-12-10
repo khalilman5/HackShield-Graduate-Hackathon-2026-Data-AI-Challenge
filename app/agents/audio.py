@@ -1,16 +1,15 @@
-"""Audio agent: transcript evidence, with no speech model bundled.
+"""Audio agent: whichever transcript we can honestly obtain.
 
-The hackathon allows a transcript instead of raw audio, so this agent looks for a
-sidecar transcript next to the recording (``call.wav.txt``) or a transcript path
-in the claim. When neither exists it reports ``low_quality`` and stops. It never
-invents what a caller said: a guessed transcript would be the worst possible
-evidence to cite.
-
-Adding a speech-to-text backend later means filling in ``transcribe`` only.
+The preferred path is Groq's speech model when ``GROQ_API_KEY`` is configured.
+A sidecar transcript next to the recording is accepted as a fallback, because the
+hackathon allows one. When neither exists the agent reports ``low_quality`` and
+stops. It never invents what a caller said: a guessed transcript would be the
+worst possible evidence to cite.
 """
 
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -19,10 +18,15 @@ from ..validation import ResolvedAttachment
 from . import text as text_agent
 
 AUDIO_EXTENSIONS = {".wav", ".mp3", ".m4a", ".ogg"}
+WHISPER_MODEL = os.getenv("GROQ_WHISPER_MODEL", "whisper-large-v3-turbo")
 
 NO_BACKEND = (
     "low_quality: aucun modele de transcription n'est inclus; "
     "un transcript est requis pour {name}"
+)
+LLM_FAILED = (
+    "low_quality: la transcription de {name} a echoue ({reason}); "
+    "un transcript est requis"
 )
 
 
@@ -34,12 +38,36 @@ class AudioResult:
 
 
 def transcribe(path: Path) -> str | None:
-    """Speech-to-text hook. Deliberately unimplemented in v1.
+    """Transcribe one clip with Groq, or return None when that is not possible.
 
-    Returning None is the honest answer: this build cannot hear. The agent then
-    looks for a transcript the claimant supplied.
+    Returning None is the honest answer: the caller then reports a missing
+    transcript instead of inventing one.
     """
-    return None
+    key = os.getenv("GROQ_API_KEY", "").strip()
+    if not key or key == "YOUR_API_KEY_HERE":
+        return None
+    if not Path(path).is_file():
+        return None
+    try:
+        from groq import Groq
+    except ImportError:
+        return None
+
+    try:
+        client = Groq(api_key=key, timeout=120.0)
+        with Path(path).open("rb") as handle:
+            result = client.audio.transcriptions.create(
+                file=(Path(path).name, handle.read()),
+                model=WHISPER_MODEL,
+                response_format="json",
+                temperature=0,
+            )
+    except Exception:  # noqa: BLE001 - caller records the failure as low_quality
+        return None
+    text = getattr(result, "text", None)
+    if text is None and isinstance(result, dict):
+        text = result.get("text")
+    return text.strip() if isinstance(text, str) and text.strip() else None
 
 
 def find_transcript(path: Path) -> Path | None:

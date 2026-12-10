@@ -75,6 +75,11 @@ def _quote(item: Any) -> str:
             value = item.get(key)
             if isinstance(value, str) and value.strip():
                 return " ".join(value.split())
+    if isinstance(item, list):
+        for child in item:
+            quote = _quote(child)
+            if quote:
+                return quote
     return ""
 
 
@@ -83,6 +88,11 @@ def _page(item: Any) -> int | None:
         value = item.get("page_number")
         if type(value) is int and value >= 1:
             return value
+    if isinstance(item, list):
+        for child in item:
+            page = _page(child)
+            if page is not None:
+                return page
     return None
 
 

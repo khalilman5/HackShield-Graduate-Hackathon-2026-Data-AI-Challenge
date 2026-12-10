@@ -35,7 +35,7 @@ def test_inline_policy_is_normalised_to_a_list():
     claim = Claim.model_validate(data)
     policy = resolve_policy(claim, {})
     assert policy is not None
-    assert policy.coverage == ["dommages collision"]
+    assert policy.coverage == ["collision_damage"]
     assert policy.deductible_eur == 300
 
 

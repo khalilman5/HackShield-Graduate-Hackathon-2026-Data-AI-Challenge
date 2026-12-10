@@ -130,6 +130,7 @@ def audit(store: EvidenceStore) -> AuditResult:
     findings: list[Finding] = []
 
     incident = _incident_date(store)
+    incident_evidence = _incident_evidence(store)
     declared, declared_id = _declared_amount(store)
     estimate, estimate_id = _estimate_amount(store)
     estimate_date, estimate_date_id = _estimate_date(store)
@@ -204,7 +205,14 @@ def audit(store: EvidenceStore) -> AuditResult:
                         start.isoformat() if start else "?",
                         end.isoformat() if end else "?",
                     ),
-                    evidence_ids=("ev-form-incident-date", "ev-form-policy"),
+                    evidence_ids=tuple(
+                        item
+                        for item in (
+                            incident_evidence.evidence_id if incident_evidence else None,
+                            "ev-form-policy",
+                        )
+                        if item
+                    ),
                 )
             )
 
@@ -242,6 +250,7 @@ def audit(store: EvidenceStore) -> AuditResult:
         evidence.attributes.get("finding") == "damage"
         for evidence in _by_source(store, "image")
     )
+    has_estimate = _first(store, "ev-pdf-estimate-amount") is not None
     if not has_document:
         findings.append(
             Finding(
@@ -251,6 +260,19 @@ def audit(store: EvidenceStore) -> AuditResult:
                 message=(
                     "Aucun devis ou document de reparation exploitable: preuve "
                     "raisonnable insuffisante (C-03)."
+                ),
+                evidence_ids=(),
+            )
+        )
+    elif not has_estimate:
+        findings.append(
+            Finding(
+                code="missing_estimate_amount",
+                kind=GAP,
+                severity="medium",
+                message=(
+                    "Un document est present mais aucun montant de reparation n'en "
+                    "est extrait: le montant eligible reste a etablir (C-03)."
                 ),
                 evidence_ids=(),
             )
@@ -335,14 +357,22 @@ def _zone_agrees(estimate_zone: str, damaged: list) -> bool:
     if not wanted:
         return True
 
+    comparable = False
     for evidence in damaged:
         zone = evidence.attributes.get("zone")
         if not isinstance(zone, str):
             continue
-        for part, sides in parse_zones(zone):
+        parsed = parse_zones(zone)
+        if parsed:
+            comparable = True
+        for part, sides in parsed:
             for wanted_part, wanted_sides in wanted:
                 if part != wanted_part:
                     continue
                 if sides & wanted_sides or "unspecified" in sides | wanted_sides:
                     return True
-    return False
+
+    # A damage-type detector such as YOLO does not name the body panel. With no
+    # photo zone to compare, the two facts are not in conflict; they are simply
+    # not comparable, and the gap belongs in the evidence notes, not in fraud.
+    return not comparable

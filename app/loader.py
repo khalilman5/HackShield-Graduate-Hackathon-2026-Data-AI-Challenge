@@ -6,11 +6,12 @@ import json
 from pathlib import Path
 
 from .models import Claim, ClaimPolicy, Policy, ResolvedPolicy
+from .policy import normalize as normalize_coverage
 
 
 def load_claims(path: Path) -> list[Claim]:
     """Load one claim or a list of claims from a JSON file."""
-    data = json.loads(path.read_text(encoding="utf-8"))
+    data = json.loads(path.read_text(encoding="utf-8-sig"))
     items = data if isinstance(data, list) else [data]
     return [Claim.model_validate(item) for item in items]
 
@@ -20,7 +21,7 @@ def load_policies(path: Path | None) -> dict[str, Policy]:
     if path is None or not path.exists():
         return {}
 
-    data = json.loads(path.read_text(encoding="utf-8"))
+    data = json.loads(path.read_text(encoding="utf-8-sig"))
     items = list(data.values()) if isinstance(data, dict) else data
     policies: dict[str, Policy] = {}
     for item in items:
@@ -41,7 +42,7 @@ def resolve_policy(claim: Claim, policies: dict[str, Policy]) -> ResolvedPolicy 
             coverage_list = list(coverage)
         return ResolvedPolicy(
             policy_id=claim.policy.policy_id,
-            coverage=coverage_list,
+            coverage=normalize_coverage(coverage_list),
             deductible_eur=claim.policy.deductible_eur,
             source="claim",
         )
@@ -53,7 +54,7 @@ def resolve_policy(claim: Claim, policies: dict[str, Policy]) -> ResolvedPolicy 
             product=policy.product,
             effective_from=policy.effective_from,
             effective_to=policy.effective_to,
-            coverage=list(policy.coverage),
+            coverage=normalize_coverage(policy.coverage),
             deductible_eur=policy.deductible_eur,
             source="policy_table",
         )
