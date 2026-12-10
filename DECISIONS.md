@@ -31,7 +31,7 @@ the submission.
 - Why:
   - `ARCHITECTURE.md` requires the coordinator to be code, not an LLM;
   - typed modules are easy to test, replay and explain during the defence;
-  - separate OpenBot teammates would add handoff overhead without making the
+  - separate assistant sessions would add handoff overhead without making the
     submitted prototype more multi-agent.
 - Revisit: only if a separate service or account is genuinely needed, for example a
   dedicated demo-video designer after the prototype is stable.

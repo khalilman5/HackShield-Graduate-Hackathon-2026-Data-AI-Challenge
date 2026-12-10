@@ -37,6 +37,9 @@ est entierement locale et deterministe.
 # metriques sur les cas notes et sur les cas de validation
 .venv/Scripts/python.exe scripts/evaluate.py
 
+# portail de revue local, sur http://127.0.0.1:8000
+.venv/Scripts/python.exe -m uvicorn app.web:app --port 8000
+
 # tests
 .venv/Scripts/python.exe -m pytest
 ```
@@ -47,6 +50,13 @@ est entierement locale et deterministe.
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Cas notes | 4 | 100% | 100% | 100% | n/a | 100% |
 | Validation | 10 | 100% | 100% | 100% | 100% | 100% |
+
+![Portail de revue](results/screenshot-claim-001.png)
+
+Le portail affiche le verdict, la route, le montant eligible, chaque clause citee
+avec la raison de sa recuperation, chaque signal de fraude avec son poids, et
+toutes les lignes de l'EvidenceStore avec leur identifiant. Il est en lecture
+seule : aucun envoi de lettre, aucune ecriture de decision.
 
 | Cas note | Decision | Routage | Risque | Montant eligible |
 | --- | --- | --- | --- | ---: |
