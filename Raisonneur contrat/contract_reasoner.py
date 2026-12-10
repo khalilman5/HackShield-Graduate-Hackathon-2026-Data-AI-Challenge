@@ -33,6 +33,7 @@ ROOT = find_project_root(__file__)
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 from agent.RAG import ContractRAG, DEFAULT_INDEX, DEFAULT_MODEL, PROJECT_ROOT
+from EvidenceStore.evidence_store import agent_view, merge_analysis
 
 ROOT = PROJECT_ROOT
 DEFAULT_STORE = ROOT / "EvidenceStore" / "EvidenceStore.json"
@@ -118,6 +119,7 @@ def load_json(path):
 
 
 def validate_store(store):
+    store = agent_view(store)
     if not isinstance(store, dict) or not isinstance(store.get("claim_id"), str) or not store["claim_id"].strip():
         raise ValueError("EvidenceStore must have a nonempty claim_id.")
     evidence = store.get("evidence")
@@ -166,10 +168,12 @@ def call_ai(context):
     model = os.environ.get("CR_MODEL") or os.environ.get("GROQ_MODEL") or config.get("CR_MODEL") or config.get("GROQ_MODEL") or "openai/gpt-oss-120b"
     if not key or key == "YOUR_API_KEY_HERE":
         raise ValueError("Set GROQ_API_KEY in the environment or the existing .env file.")
+    from app.observability import before_request
+    before_request()
     try:
         with Groq(api_key=key, timeout=120.0, max_retries=1) as client:
             response = client.chat.completions.create(
-                model=model, temperature=0, max_completion_tokens=8192,
+                model=model, temperature=0, max_completion_tokens=4096,
                 messages=[{"role": "system", "content": INSTRUCTIONS},
                           {"role": "user", "content": json.dumps(context, ensure_ascii=False, allow_nan=False)}],
                 response_format={"type": "json_schema", "json_schema": {
@@ -180,6 +184,8 @@ def call_ai(context):
     except (APIConnectionError, APITimeoutError):
         raise ValueError("Groq could not be reached or timed out; EvidenceStore was not changed.") from None
     try:
+        from app.observability import record_usage
+        record_usage(response)
         choice = response.choices[0]
         if choice.finish_reason != "stop":
             raise ValueError("Incomplete AI response.")
@@ -220,7 +226,7 @@ def validate_assessment(response, evidence_ids, clauses):
     result = deepcopy(response)
     result.pop("applicable_clause_ids")
     result["applicable_clauses"] = [
-        {key: clauses[identifier][key] for key in ["clause_id", "document", "page", "quote"]}
+        {key: clauses[identifier][key] for key in ["clause_id", "document", "page", "quote", "source_type", "section", "contract_clause_id", "line_start", "line_end"] if key in clauses[identifier]}
         for identifier in response["applicable_clause_ids"]
     ]
     return result
@@ -239,9 +245,9 @@ def update_store(path, original, assessment):
     try:
         snapshot = path.read_bytes()
         current = load_json(path)
-        if current.get("claim_id") != original["claim_id"] or current.get("evidence") != original["evidence"]:
+        if any(current.get(key) != original.get(key) for key in ["claim_id", "evidence", "evidences"]):
             raise ValueError("Claim evidence changed during reasoning. Run the reasoner again.")
-        current[OUTPUT_KEY] = assessment
+        merge_analysis(current, OUTPUT_KEY, assessment)
         content = json.dumps(current, ensure_ascii=False, indent=2, allow_nan=False) + "\n"
         with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, delete=False) as file:
             temporary = Path(file.name)
@@ -274,6 +280,7 @@ def run_contract_reasoner(evidence_store=DEFAULT_STORE, index=DEFAULT_INDEX,
 
 def assess_contract(store, retrieval, inference=None):
     """Assess shared RAG results in memory; the orchestrator controls the final save."""
+    store = agent_view(store)
     ids = validate_store(store)
     if retrieval.get("claim_id") != store["claim_id"]:
         raise ValueError("Retrieved clauses belong to a different claim.")

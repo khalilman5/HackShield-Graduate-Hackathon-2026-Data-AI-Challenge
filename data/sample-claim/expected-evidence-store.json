@@ -1,0 +1,62 @@
+{
+  "claim_id": "CLM-DEMO-001",
+  "domain": "auto",
+  "evidences": [
+    {
+      "evidence_id": "ev-form-incident-date",
+      "source_type": "form",
+      "source_ref": "claim.json#/incident/date",
+      "claim": "La date du sinistre declaree est le 2026-11-17.",
+      "confidence": 1,
+      "attributes": { "incident_date": "2026-11-17" }
+    },
+    {
+      "evidence_id": "ev-pdf-estimate-amount",
+      "source_type": "pdf",
+      "source_ref": "repair-estimate.txt#Montant total TTC",
+      "claim": "Le devis de reparation indique un montant de 1850 EUR TTC.",
+      "confidence": 0.99,
+      "attributes": { "amount_eur": 1850 }
+    },
+    {
+      "evidence_id": "ev-image-left-side-damage",
+      "source_type": "image",
+      "source_ref": "damage-left-side.svg#left-door",
+      "claim": "L'image synthetique montre un dommage lateral sur la portiere avant gauche.",
+      "confidence": 0.9,
+      "attributes": { "zone": "portiere avant gauche", "severity": "moderate" }
+    },
+    {
+      "evidence_id": "ev-image-front-bumper-clear",
+      "source_type": "image",
+      "source_ref": "damage-front-bumper.svg#front-bumper",
+      "claim": "La vue avant ne montre pas de dommage notable sur le pare-chocs.",
+      "confidence": 0.86,
+      "attributes": { "zone": "pare-chocs avant", "severity": "none" }
+    },
+    {
+      "evidence_id": "ev-image-rear-view-clear",
+      "source_type": "image",
+      "source_ref": "damage-rear-view.svg#rear-view",
+      "claim": "La vue arriere ne montre pas de dommage notable.",
+      "confidence": 0.88,
+      "attributes": { "zone": "arriere", "severity": "none" }
+    },
+    {
+      "evidence_id": "ev-policy-collision-coverage",
+      "source_type": "contract",
+      "source_ref": "policy-synthetic-001#dommages-collision",
+      "claim": "La garantie dommages collision est active pour ce dossier.",
+      "confidence": 0.95,
+      "attributes": { "coverage": "dommages collision" }
+    }
+  ],
+  "fraud": {
+    "score": 0.12,
+    "signals": ["Aucune incoherence temporelle detectee dans le cas de demonstration."]
+  },
+  "consistency": {
+    "status": "consistent",
+    "issues": []
+  }
+}

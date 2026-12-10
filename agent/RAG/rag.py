@@ -14,10 +14,14 @@ import unicodedata
 
 ROOT = Path(__file__).resolve().parent
 PROJECT_ROOT = ROOT.parents[1]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+from EvidenceStore.evidence_store import agent_view
 MODEL_ID = "intfloat/multilingual-e5-small"
 DEFAULT_MODEL = ROOT / "models" / "multilingual-e5-small"
 DEFAULT_INDEX = ROOT / "indexes" / "contracts.json"
-ARTICLE = re.compile(r"(?im)^[ \t]*(?:article|clause|section)\s+\d+[\w.\-]*[^\n]*")
+DEFAULT_CONTRACT = PROJECT_ROOT / "auto-policy-synthetic.md"
+ARTICLE = re.compile(r"(?im)^[ \t]*(?:#{1,6}[ \t]+)?(?:article|clause|section)[ \t]+(?:[A-Za-z]+-)?\d+[\w.\-]*[^\n]*")
 PURPOSES = {
     "RC": [
         "Motor insurance coverage for the reported damage and accident. Garanties dommages collision bris de glace.",
@@ -150,6 +154,9 @@ def chunk_page(text, tokenizer, max_tokens=380, overlap=50):
 
 
 def read_contract(path):
+    path = Path(path)
+    if path.suffix.lower() in {".md", ".markdown"}:
+        return {"pages": [{"page_number": 1, "status": "markdown", "text": path.read_text(encoding="utf-8-sig")}]}  # one logical document, not a PDF page
     # Reuse the project's French/English OCR without importing its Groq claim extractor.
     pdf_directory = str(ROOT.parent / "PDF agent")
     if pdf_directory not in sys.path:
@@ -160,6 +167,7 @@ def read_contract(path):
 
 def evidence_queries(store, purpose, tokenizer):
     """Use claim facts, not file paths, IDs, bounding boxes or duplicated source quotes."""
+    store = agent_view(store)
     if purpose not in PURPOSES:
         raise ValueError("Purpose must be RC or FA.")
     if not isinstance(store, dict) or not isinstance(store.get("claim_id"), str) or not store["claim_id"].strip():
@@ -220,11 +228,11 @@ class ContractRAG:
         output = Path(output).resolve()
         pdfs = [Path(path).resolve(strict=True) for path in pdfs]
         if not pdfs or output in pdfs:
-            raise ValueError("Provide contract PDFs and a separate output index path.")
+            raise ValueError("Provide contract PDFs/Markdown and a separate output index path.")
         seen = set()
         for path in pdfs:
-            if path.suffix.lower() != ".pdf" or not path.is_file():
-                raise ValueError(f"Expected a PDF: {path}")
+            if path.suffix.lower() not in {".pdf", ".md", ".markdown"} or not path.is_file():
+                raise ValueError(f"Expected a PDF or Markdown contract: {path}")
             digest = hashlib.sha256(path.read_bytes()).hexdigest()
             if digest in seen:
                 continue
@@ -240,7 +248,15 @@ class ContractRAG:
                 if page["status"] in {"ocr_failed", "image_ocr_failed", "no_embedded_text"}:
                     warnings.append({"document_id": document_id, "page": page["page_number"], "status": page["status"]})
                 for chunk in chunk_page(page["text"], self.encoder.tokenizer):
+                    if path.suffix.lower() != ".pdf" and re.fullmatch(r"\s*#{1,6}[^\n]*\s*", chunk["quote"]):
+                        continue
                     identifier = f"{digest}:{page['page_number']}:{chunk['char_start']}:{chunk['char_end']}"
+                    if path.suffix.lower() != ".pdf":
+                        chunk.update(source_type="markdown", line_start=page["text"].count("\n", 0, chunk["char_start"]) + 1,
+                                     line_end=page["text"].count("\n", 0, max(chunk["char_start"], chunk["char_end"] - 1)) + 1)
+                        match = re.search(r"\b(C-\d+)\b", chunk.get("section", ""))
+                        if match:
+                            chunk["contract_clause_id"] = match.group(1)
                     chunks.append({"clause_id": "cl_" + hashlib.sha256(identifier.encode()).hexdigest()[:20],
                                    "document_id": document_id, "document": path.name,
                                    "page": page["page_number"], "extraction_status": page["status"], **chunk})
@@ -249,6 +265,18 @@ class ContractRAG:
                   "chunks": chunks, "embeddings": vectors.tolist(), "warnings": warnings}
         save_json(output, result)
         return {"index": str(output), "documents": len(documents), "passages": len(chunks), "warnings": warnings}
+
+    def ensure_contract_index(self, contract=DEFAULT_CONTRACT, output=DEFAULT_INDEX):
+        """Select the supplied policy and refresh its index on the next normal run."""
+        contract, output = Path(contract).resolve(strict=True), Path(output)
+        digest = hashlib.sha256(contract.read_bytes()).hexdigest()
+        if output.is_file():
+            existing = read_json(output)
+            documents = existing.get("documents", [])
+            if existing.get("model") == self.encoder.identity and len(documents) == 1 and documents[0].get("sha256") == digest and Path(documents[0]["source_path"]).resolve() == contract:
+                return output
+        self.index([contract], output)
+        return output
 
     def retrieve(self, evidence_store, index=DEFAULT_INDEX, purpose="both", top_k=10,
                  min_similarity=0.75, document_ids=None):
@@ -259,6 +287,8 @@ class ContractRAG:
         if not math.isfinite(min_similarity) or not -1 <= min_similarity <= 1:
             raise ValueError("min_similarity must be a finite cosine score from -1 to 1.")
         store = read_json(evidence_store) if isinstance(evidence_store, (str, Path)) else evidence_store
+        if Path(index).resolve() == DEFAULT_INDEX.resolve() and DEFAULT_CONTRACT.is_file():
+            self.ensure_contract_index(DEFAULT_CONTRACT, index)
         data = read_json(index)
         if data.get("format_version") != 1 or data.get("model") != self.encoder.identity:
             raise ValueError("Index format or embedding model changed; rebuild the index.")
@@ -341,7 +371,7 @@ def main():
     parser.add_argument("--model-dir", type=Path, default=DEFAULT_MODEL)
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("download-model", help="Download and pin the local pretrained E5 model")
-    index = commands.add_parser("index", help="Extract and embed contract PDFs")
+    index = commands.add_parser("index", help="Extract and embed PDF/Markdown contracts")
     index.add_argument("pdfs", nargs="+", type=Path)
     index.add_argument("--output", type=Path, default=DEFAULT_INDEX)
     retrieve = commands.add_parser("retrieve", help="Retrieve clauses from EvidenceStore facts")

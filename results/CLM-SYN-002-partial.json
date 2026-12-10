@@ -1,0 +1,202 @@
+{
+  "claim_id": "CLM-SYN-002",
+  "domain": "auto",
+  "evidences": [
+    {
+      "evidence_id": "ev-99a50bc20e3f45f19082caa976e62fad",
+      "source_type": "form",
+      "source_ref": "C:\\Users\\elgar\\OneDrive\\Desktop\\AXA\\HackShield-Graduate-Hackathon-2026-Data-AI-Challenge\\data\\synthetic-dataset\\claims.json",
+      "claim": "Front impact at low speed.",
+      "confidence": 0,
+      "attributes": {
+        "claim_id": "CLM-SYN-002",
+        "policy_id": "POL-SYN-AUTO-002",
+        "incident": {
+          "date": "2026-11-20",
+          "type": "collision",
+          "description": "Front impact at low speed."
+        },
+        "estimated_amount_eur": 4200,
+        "attachments": [
+          "../sample-claim/damage-front-bumper.svg"
+        ],
+        "reported_by": "policyholder",
+        "confidence_details": {
+          "basis": "not scored by source agent",
+          "verified_fact_count": 0,
+          "unverified_field_count": 0
+        }
+      }
+    },
+    {
+      "evidence_id": "ev-e0928879963340beb26edbadfa1dd851",
+      "source_type": "contract",
+      "source_ref": "C:\\Users\\elgar\\OneDrive\\Desktop\\AXA\\HackShield-Graduate-Hackathon-2026-Data-AI-Challenge\\data\\synthetic-dataset\\policies.json",
+      "claim": "Structured contract evidence supplied by the source agent; see attributes.",
+      "confidence": 0,
+      "attributes": {
+        "policy_id": "POL-SYN-AUTO-002",
+        "product": "auto-premium",
+        "effective_from": "2026-01-01",
+        "effective_to": "2026-12-31",
+        "coverage": [
+          "collision_damage",
+          "theft",
+          "glass"
+        ],
+        "deductible_eur": 500,
+        "confidence_details": {
+          "basis": "not scored by source agent",
+          "verified_fact_count": 0,
+          "unverified_field_count": 0
+        }
+      }
+    },
+    {
+      "evidence_id": "ev-74f2050dd4a94a19923702521ffdb6b5",
+      "source_type": "image",
+      "source_ref": "data\\sample-claim\\damage-front-bumper.svg",
+      "claim": "Vue avant synthetique sans dommage notable Vehicule vu de face avec un pare-chocs intact. DONNEE SYNTHETIQUE - VUE AVANT Pare-chocs avant : aucun dommage notable",
+      "confidence": 0,
+      "attributes": {
+        "description": "Vue avant synthetique sans dommage notable Vehicule vu de face avec un pare-chocs intact. DONNEE SYNTHETIQUE - VUE AVANT Pare-chocs avant : aucun dommage notable",
+        "extraction_method": "synthetic_svg_labels",
+        "limitation": "Organizer-provided diagram labels; no visual model inference or verification of real damage.",
+        "confidence_details": {
+          "basis": "not scored by source agent",
+          "verified_fact_count": 0,
+          "unverified_field_count": 0
+        }
+      }
+    }
+  ],
+  "fraud": {
+    "status": "suspicious",
+    "summary": "The claim reports a front‑impact collision, yet the synthetic front‑view image indicates no notable front‑bumper damage, creating a material contradiction that triggers a fraud review under the policy clauses.",
+    "indicators": [
+      {
+        "indicator": "material_contradiction",
+        "explanation": "The claim (ev-99a50bc20e3f45f19082caa976e62fad) states a front impact at low speed, but the synthetic image evidence (ev-74f2050dd4a94a19923702521ffdb6b5) reports no front‑bumper damage. This mismatch is a material contradiction requiring fraud review per Clause C-04 and may be inconsistent with the damage consistency requirement of Clause C-01, while also highlighting insufficient verified evidence per Clause C-03.",
+        "evidence_ids": [
+          "ev-99a50bc20e3f45f19082caa976e62fad",
+          "ev-74f2050dd4a94a19923702521ffdb6b5"
+        ],
+        "clause_ids": [
+          "cl_a7e61eb09bdd5217c6a8",
+          "cl_9dbf8bc0dbba4dd7d589",
+          "cl_8fbb0606db3399950db8"
+        ]
+      }
+    ],
+    "checks_needed": [
+      "obtain_verified_photos_of_damage",
+      "request_independent_damage_assessment"
+    ],
+    "applicable_clauses": [
+      {
+        "clause_id": "cl_a7e61eb09bdd5217c6a8",
+        "document": "auto-policy-synthetic.md",
+        "page": 1,
+        "quote": "## Clause C-04 - Fraud review\n\nMaterial contradictions between the declared date, the damage description, the repair estimate and available history require a fraud review. A fraud signal is not, by itself, proof of fraud.\n\n",
+        "source_type": "markdown",
+        "section": "## Clause C-04 - Fraud review",
+        "contract_clause_id": "C-04",
+        "line_start": 15,
+        "line_end": 18
+      },
+      {
+        "clause_id": "cl_9dbf8bc0dbba4dd7d589",
+        "document": "auto-policy-synthetic.md",
+        "page": 1,
+        "quote": "## Clause C-01 - Collision damage\n\nCollision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.\n\n",
+        "source_type": "markdown",
+        "section": "## Clause C-01 - Collision damage",
+        "contract_clause_id": "C-01",
+        "line_start": 3,
+        "line_end": 6
+      },
+      {
+        "clause_id": "cl_8fbb0606db3399950db8",
+        "document": "auto-policy-synthetic.md",
+        "page": 1,
+        "quote": "## Clause C-03 - Evidence requirement\n\nThe claimant must provide a description of the incident and reasonable evidence of the damage. Missing evidence does not prove fraud; it requires human review.\n\n",
+        "source_type": "markdown",
+        "section": "## Clause C-03 - Evidence requirement",
+        "contract_clause_id": "C-03",
+        "line_start": 11,
+        "line_end": 14
+      }
+    ],
+    "score": 0.6,
+    "signals": [
+      "material_contradiction"
+    ]
+  },
+  "consistency": {
+    "status": "ambiguous",
+    "issues": [
+      "Coherence audit has not run."
+    ]
+  },
+  "input_mode": "organizer_synthetic_svg_and_text",
+  "contract_reasoning": {
+    "coverage_status": "needs_review",
+    "summary": "The claim involves a front‑impact collision on 2026‑11‑20, which falls within the policy period. Clause C‑01 covers collision damage only if the reported damage is consistent with the event. Evidence ev-99 reports damage, while synthetic image evidence ev-74 shows no notable damage, creating a material contradiction. Clause C‑04 requires a fraud review for such contradictions, and Clause C‑03 demands reasonable evidence of damage, which is lacking. Consequently the coverage determination cannot be made without further investigation.",
+    "damage_assessments": [
+      {
+        "damage_type": "collision_damage",
+        "assessment": "needs_review",
+        "reason": "Clause C-01 requires damage consistent with the declared front impact, but evidence ev-99 asserts damage whereas ev-74 shows none, creating inconsistency. Clause C-03 demands reasonable evidence of damage, which is not satisfied, and Clause C-04 flags the contradiction for fraud review. Therefore coverage cannot be confirmed pending further review.",
+        "evidence_ids": [
+          "ev-99a50bc20e3f45f19082caa976e62fad",
+          "ev-74f2050dd4a94a19923702521ffdb6b5"
+        ],
+        "clause_ids": [
+          "cl_9dbf8bc0dbba4dd7d589",
+          "cl_8fbb0606db3399950db8",
+          "cl_a7e61eb09bdd5217c6a8"
+        ]
+      }
+    ],
+    "confidence": 0.7,
+    "contradiction_evidence_ids": [
+      "ev-99a50bc20e3f45f19082caa976e62fad",
+      "ev-74f2050dd4a94a19923702521ffdb6b5"
+    ],
+    "applicable_clauses": [
+      {
+        "clause_id": "cl_9dbf8bc0dbba4dd7d589",
+        "document": "auto-policy-synthetic.md",
+        "page": 1,
+        "quote": "## Clause C-01 - Collision damage\n\nCollision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.\n\n",
+        "source_type": "markdown",
+        "section": "## Clause C-01 - Collision damage",
+        "contract_clause_id": "C-01",
+        "line_start": 3,
+        "line_end": 6
+      },
+      {
+        "clause_id": "cl_8fbb0606db3399950db8",
+        "document": "auto-policy-synthetic.md",
+        "page": 1,
+        "quote": "## Clause C-03 - Evidence requirement\n\nThe claimant must provide a description of the incident and reasonable evidence of the damage. Missing evidence does not prove fraud; it requires human review.\n\n",
+        "source_type": "markdown",
+        "section": "## Clause C-03 - Evidence requirement",
+        "contract_clause_id": "C-03",
+        "line_start": 11,
+        "line_end": 14
+      },
+      {
+        "clause_id": "cl_a7e61eb09bdd5217c6a8",
+        "document": "auto-policy-synthetic.md",
+        "page": 1,
+        "quote": "## Clause C-04 - Fraud review\n\nMaterial contradictions between the declared date, the damage description, the repair estimate and available history require a fraud review. A fraud signal is not, by itself, proof of fraud.\n\n",
+        "source_type": "markdown",
+        "section": "## Clause C-04 - Fraud review",
+        "contract_clause_id": "C-04",
+        "line_start": 15,
+        "line_end": 18
+      }
+    ]
+  }
+}

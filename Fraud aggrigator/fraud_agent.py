@@ -33,6 +33,9 @@ def find_project_root(script_path):
 
 
 ROOT = find_project_root(__file__)
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from EvidenceStore.evidence_store import agent_view, merge_analysis
 OUTPUT_KEY = "fraud_analysis"
 STRING = {"type": "string", "minLength": 1}
 REFS = {"type": "array", "items": STRING, "uniqueItems": True}
@@ -104,6 +107,7 @@ def load_json(path):
 
 def prepare_inputs(store, rag):
     """Accept both the original evidence/data ES and the newer evidences/claim ES."""
+    store = agent_view(store)
     if not isinstance(store, dict) or not isinstance(store.get("claim_id"), str) or not store["claim_id"].strip():
         raise ValueError("ES needs a nonempty claim_id.")
     keys = [key for key in ["evidence", "evidences"] if key in store]
@@ -141,7 +145,7 @@ def prepare_inputs(store, rag):
             raise ValueError("Every RAG clause needs clause_id, document and quote.")
         if type(clause.get("page")) is not int or clause["page"] < 1 or clause["clause_id"] in clauses:
             raise ValueError("RAG clause IDs must be unique and pages must be positive integers.")
-        clauses[clause["clause_id"]] = {key: clause[key] for key in ["clause_id", "document", "page", "quote"]}
+        clauses[clause["clause_id"]] = {key: clause[key] for key in ["clause_id", "document", "page", "quote", "source_type", "section", "contract_clause_id", "line_start", "line_end"] if key in clause}
     queries = fa.get("queries", [])
     if not isinstance(queries, list):
         raise ValueError("RAG queries must be a list.")
@@ -188,10 +192,12 @@ def call_ai(context):
     model = os.environ.get("FA_MODEL") or os.environ.get("GROQ_MODEL") or config.get("FA_MODEL") or config.get("GROQ_MODEL") or "openai/gpt-oss-120b"
     if not key or key == "YOUR_API_KEY_HERE":
         raise ValueError("Set GROQ_API_KEY in the environment or existing .env file.")
+    from app.observability import before_request
+    before_request()
     try:
         with Groq(api_key=key, timeout=120.0, max_retries=1) as client:
             response = client.chat.completions.create(
-                model=model, temperature=0, max_completion_tokens=8192,
+                model=model, temperature=0, max_completion_tokens=4096,
                 messages=[{"role": "system", "content": INSTRUCTIONS},
                           {"role": "user", "content": json.dumps(context, ensure_ascii=False, allow_nan=False)}],
                 response_format={"type": "json_schema", "json_schema": {
@@ -202,6 +208,8 @@ def call_ai(context):
     except (APIConnectionError, APITimeoutError):
         raise ValueError("Groq could not be reached or timed out; ES was not changed.") from None
     try:
+        from app.observability import record_usage
+        record_usage(response)
         choice = response.choices[0]
         if choice.finish_reason != "stop":
             raise ValueError("Incomplete response")
@@ -258,7 +266,7 @@ def update_store(path, original, result):
         latest = load_json(path)
         if any(latest.get(key) != original.get(key) for key in ["claim_id", "evidence", "evidences"]):
             raise ValueError("Claim evidence changed during analysis; rerun FA.")
-        latest[OUTPUT_KEY] = result
+        merge_analysis(latest, OUTPUT_KEY, result)
         content = json.dumps(latest, ensure_ascii=False, indent=2, allow_nan=False) + "\n"
         with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, delete=False) as file:
             temporary = Path(file.name)
@@ -421,7 +429,7 @@ def main():
         parser.error("Provide both --evidence-store and --rag-output.")
     try:
         store = run_fraud_agent(args.evidence_store, args.rag_output)
-        print(json.dumps(store[OUTPUT_KEY], ensure_ascii=True, indent=2))
+        print(json.dumps(store.get(OUTPUT_KEY, store.get("fraud")), ensure_ascii=True, indent=2))
         print(f"Updated {args.evidence_store} with {OUTPUT_KEY}.", file=sys.stderr)
     except (OSError, ValueError, TypeError, KeyError, ImportError) as error:
         parser.exit(1, f"Fraud Agent failed: {error}\n")

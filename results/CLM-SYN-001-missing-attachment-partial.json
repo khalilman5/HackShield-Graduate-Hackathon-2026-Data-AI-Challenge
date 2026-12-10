@@ -1,0 +1,204 @@
+{
+  "claim_id": "CLM-SYN-001",
+  "domain": "auto",
+  "evidences": [
+    {
+      "evidence_id": "ev-8e1d8098f1bb4b3e9b514a8aa910660d",
+      "source_type": "form",
+      "source_ref": "C:\\Users\\elgar\\OneDrive\\Desktop\\AXA\\HackShield-Graduate-Hackathon-2026-Data-AI-Challenge\\data\\synthetic-dataset\\claims.json",
+      "claim": "Lateral impact while parking.",
+      "confidence": 0,
+      "attributes": {
+        "claim_id": "CLM-SYN-001",
+        "policy_id": "POL-SYN-AUTO-001",
+        "incident": {
+          "date": "2026-11-17",
+          "type": "collision",
+          "description": "Lateral impact while parking."
+        },
+        "estimated_amount_eur": 1850,
+        "attachments": [
+          "../sample-claim/damage-left-side.svg",
+          "../sample-claim/repair-estimate.txt"
+        ],
+        "reported_by": "policyholder",
+        "confidence_details": {
+          "basis": "not scored by source agent",
+          "verified_fact_count": 0,
+          "unverified_field_count": 0
+        }
+      }
+    },
+    {
+      "evidence_id": "ev-31b10a5224d045898701464ba43fe690",
+      "source_type": "contract",
+      "source_ref": "C:\\Users\\elgar\\OneDrive\\Desktop\\AXA\\HackShield-Graduate-Hackathon-2026-Data-AI-Challenge\\data\\synthetic-dataset\\policies.json",
+      "claim": "Structured contract evidence supplied by the source agent; see attributes.",
+      "confidence": 0,
+      "attributes": {
+        "policy_id": "POL-SYN-AUTO-001",
+        "product": "auto-premium",
+        "effective_from": "2026-01-01",
+        "effective_to": "2026-12-31",
+        "coverage": [
+          "collision_damage",
+          "theft",
+          "glass"
+        ],
+        "deductible_eur": 300,
+        "confidence_details": {
+          "basis": "not scored by source agent",
+          "verified_fact_count": 0,
+          "unverified_field_count": 0
+        }
+      }
+    },
+    {
+      "evidence_id": "ev-2d305dc4b7e5426eac011c9132ee67ad",
+      "source_type": "image",
+      "source_ref": "data\\sample-claim\\damage-left-side.svg",
+      "claim": "Illustration synthetique d'un dommage lateral Vehicule vu de cote avec une zone rouge sur la portiere avant gauche. DONNEE SYNTHETIQUE - DOMMAGE LATERAL Zone a analyser : portiere avant gauche",
+      "confidence": 0,
+      "attributes": {
+        "description": "Illustration synthetique d'un dommage lateral Vehicule vu de cote avec une zone rouge sur la portiere avant gauche. DONNEE SYNTHETIQUE - DOMMAGE LATERAL Zone a analyser : portiere avant gauche",
+        "extraction_method": "synthetic_svg_labels",
+        "limitation": "Organizer-provided diagram labels; no visual model inference or verification of real damage.",
+        "confidence_details": {
+          "basis": "not scored by source agent",
+          "verified_fact_count": 0,
+          "unverified_field_count": 0
+        }
+      }
+    }
+  ],
+  "fraud": {
+    "status": "no_indicators_found",
+    "summary": "The claim description, synthetic damage illustration, and repair estimate are consistent with a covered collision event; no contradictions or missing required evidence were identified.",
+    "indicators": [],
+    "checks_needed": [],
+    "applicable_clauses": [
+      {
+        "clause_id": "cl_8fbb0606db3399950db8",
+        "document": "auto-policy-synthetic.md",
+        "page": 1,
+        "quote": "## Clause C-03 - Evidence requirement\n\nThe claimant must provide a description of the incident and reasonable evidence of the damage. Missing evidence does not prove fraud; it requires human review.\n\n",
+        "source_type": "markdown",
+        "section": "## Clause C-03 - Evidence requirement",
+        "contract_clause_id": "C-03",
+        "line_start": 11,
+        "line_end": 14
+      },
+      {
+        "clause_id": "cl_9dbf8bc0dbba4dd7d589",
+        "document": "auto-policy-synthetic.md",
+        "page": 1,
+        "quote": "## Clause C-01 - Collision damage\n\nCollision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.\n\n",
+        "source_type": "markdown",
+        "section": "## Clause C-01 - Collision damage",
+        "contract_clause_id": "C-01",
+        "line_start": 3,
+        "line_end": 6
+      },
+      {
+        "clause_id": "cl_a7e61eb09bdd5217c6a8",
+        "document": "auto-policy-synthetic.md",
+        "page": 1,
+        "quote": "## Clause C-04 - Fraud review\n\nMaterial contradictions between the declared date, the damage description, the repair estimate and available history require a fraud review. A fraud signal is not, by itself, proof of fraud.\n\n",
+        "source_type": "markdown",
+        "section": "## Clause C-04 - Fraud review",
+        "contract_clause_id": "C-04",
+        "line_start": 15,
+        "line_end": 18
+      }
+    ],
+    "score": 0,
+    "signals": []
+  },
+  "consistency": {
+    "status": "inconsistent",
+    "summary": "Contract reasoning asserts that the synthetic illustration satisfies the evidence requirement of Clause C-03 without sufficient support, creating an unsupported evidence claim.",
+    "issues": [
+      "The contract reasoning states that the synthetic image of the damaged door fulfills Clause C-03’s evidence requirement, but the clause only demands \"reasonable evidence\" and does not specify that a synthetic illustration qualifies. The provided image evidence has zero confidence and is unverified, so the claim is not substantiated by the cited clause."
+    ],
+    "findings": [
+      {
+        "type": "unsupported_evidence_claim",
+        "source": "contract_reasoning",
+        "explanation": "The contract reasoning states that the synthetic image of the damaged door fulfills Clause C-03’s evidence requirement, but the clause only demands \"reasonable evidence\" and does not specify that a synthetic illustration qualifies. The provided image evidence has zero confidence and is unverified, so the claim is not substantiated by the cited clause.",
+        "evidence_ids": [
+          "ev-2d305dc4b7e5426eac011c9132ee67ad"
+        ],
+        "clause_ids": [
+          "cl_8fbb0606db3399950db8"
+        ],
+        "recommended_action": "Obtain verified photographic evidence or conduct a human review to confirm that the evidence meets the reasonableness standard of Clause C-03 before concluding coverage."
+      }
+    ]
+  },
+  "input_mode": "organizer_synthetic_svg_and_text",
+  "processing_errors": [
+    {
+      "stage": "intake",
+      "source_ref": "../sample-claim/repair-estimate.txt",
+      "error": "Attachment deliberately removed for perturbation test."
+    }
+  ],
+  "contract_reasoning": {
+    "coverage_status": "covered",
+    "summary": "The claim describes a lateral collision on 2026-11-17, which falls within the policy period (2026-01-01 to 2026-12-31) and is listed under the policy’s \"collision_damage\" coverage. Clause C-01 confirms coverage when the incident date is within the effective period and the damage matches the reported event. The claimant provided a description and a synthetic image of the damaged left‑hand door, satisfying Clause C-03’s evidence requirement. No contradictions are present, and the deductible clause (C-05) only affects the payout amount, not coverage. Hence the loss is covered.",
+    "damage_assessments": [
+      {
+        "damage_type": "collision_damage",
+        "assessment": "covered",
+        "reason": "Incident date is within the policy term and the damage (left‑side door) aligns with the reported lateral impact, meeting Clause C-01. The claimant supplied a description and visual evidence, fulfilling Clause C-03’s evidence requirement. No exclusion applies, and the deductible clause (C-05) only reduces the payable amount.",
+        "evidence_ids": [
+          "ev-8e1d8098f1bb4b3e9b514a8aa910660d",
+          "ev-31b10a5224d045898701464ba43fe690",
+          "ev-2d305dc4b7e5426eac011c9132ee67ad"
+        ],
+        "clause_ids": [
+          "cl_9dbf8bc0dbba4dd7d589",
+          "cl_8fbb0606db3399950db8",
+          "cl_66a6a5f406efa2b78633"
+        ]
+      }
+    ],
+    "confidence": 0.85,
+    "contradiction_evidence_ids": [],
+    "applicable_clauses": [
+      {
+        "clause_id": "cl_9dbf8bc0dbba4dd7d589",
+        "document": "auto-policy-synthetic.md",
+        "page": 1,
+        "quote": "## Clause C-01 - Collision damage\n\nCollision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.\n\n",
+        "source_type": "markdown",
+        "section": "## Clause C-01 - Collision damage",
+        "contract_clause_id": "C-01",
+        "line_start": 3,
+        "line_end": 6
+      },
+      {
+        "clause_id": "cl_8fbb0606db3399950db8",
+        "document": "auto-policy-synthetic.md",
+        "page": 1,
+        "quote": "## Clause C-03 - Evidence requirement\n\nThe claimant must provide a description of the incident and reasonable evidence of the damage. Missing evidence does not prove fraud; it requires human review.\n\n",
+        "source_type": "markdown",
+        "section": "## Clause C-03 - Evidence requirement",
+        "contract_clause_id": "C-03",
+        "line_start": 11,
+        "line_end": 14
+      },
+      {
+        "clause_id": "cl_66a6a5f406efa2b78633",
+        "document": "auto-policy-synthetic.md",
+        "page": 1,
+        "quote": "## Clause C-05 - Deductible\n\nWhen a covered claim is accepted, the deductible stated in the policy is subtracted from the eligible repair amount.",
+        "source_type": "markdown",
+        "section": "## Clause C-05 - Deductible",
+        "contract_clause_id": "C-05",
+        "line_start": 19,
+        "line_end": 21
+      }
+    ]
+  }
+}

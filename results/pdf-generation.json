@@ -1,0 +1,12 @@
+{
+  "stages": [
+    {
+      "stage": "letter",
+      "status": "failed",
+      "seconds": 3.5157
+    }
+  ],
+  "status": "failed",
+  "error": "Groq returned HTTP 429 (rate_limit_exceeded); no new PDF was written.",
+  "seconds": 3.515866999998252
+}

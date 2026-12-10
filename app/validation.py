@@ -19,10 +19,15 @@ import re
 import sys
 
 sys.dont_write_bytecode = True
+APP_DIRECTORY = Path(__file__).resolve().parent
+if str(APP_DIRECTORY) not in sys.path:
+    sys.path.insert(0, str(APP_DIRECTORY))
 try:
     from .orchestrator import orchestrate_claim
+    from .classification import trim_text
 except ImportError:
     from orchestrator import orchestrate_claim
+    from classification import trim_text
 
 ATTACHMENT_TYPES = [
     {"key": "images", "label": "image", "mime": re.compile(r"^image/"),
@@ -117,8 +122,20 @@ class ValidationSession:
         return self.result()
 
     async def validate_claim(self, fields):
+        if not isinstance(fields, dict):
+            raise ValueError("Submit one claim object.")
         self.validation_run += 1
         run = self.validation_run
+        if "incident" in fields:
+            # Accept the supplied claims.json structure as well as browser FormData.
+            parent = APP_DIRECTORY.parent
+            if str(parent) not in sys.path:
+                sys.path.insert(0, str(parent))
+            from EvidenceStore.evidence_store import validate_claim_record
+            validate_claim_record(fields)
+            incident = fields["incident"]
+            fields = {**fields, "policy_id": fields["policy_id"], "incident_date": incident["date"],
+                      "incident_type": incident["type"], "description": incident["description"]}
         form = fields.get("form", fields)
         self.fields = {key: form.get(key, "") for key in FIELD_IDS if key not in {"description", "images", "audio", "documents"}}
         self.fields["description"] = fields.get("description", form.get("description", ""))
@@ -126,7 +143,7 @@ class ValidationSession:
         self.first_invalid_field = None
         self.claim = None
         f = self.fields
-        checks = [("policy_id", "Enter a policy number." if not str(f["policy_id"]).strip() else "")]
+        checks = [("policy_id", "Enter a policy number." if not trim_text(str(f["policy_id"])) else "")]
         incident_date = str(f["incident_date"])
         date_error = "Please fill out this field." if not incident_date else ""
         if incident_date:
@@ -139,9 +156,9 @@ class ValidationSession:
         checks.extend([
             ("incident_date", date_error),
             ("incident_type", "Please select an item in the list." if not f["incident_type"] else ""),
-            ("other_incident_type", "Specify the incident type." if f["incident_type"] == "other" and not str(f["other_incident_type"]).strip() else ""),
+            ("other_incident_type", "Specify the incident type." if f["incident_type"] == "other" and not trim_text(str(f["other_incident_type"])) else ""),
             ("estimated_amount_eur", _amount_error(f["estimated_amount_eur"])),
-            ("description", "Describe what happened." if not str(f["description"]).strip() else ""),
+            ("description", "Describe what happened." if not trim_text(str(f["description"])) else ""),
         ])
         for key, message in checks:
             self.show_field_error(FIELD_IDS[key], message)
@@ -155,11 +172,11 @@ class ValidationSession:
 
     async def check_with_agents(self, run, fields):
         f = self.fields
-        form = {"policy_id": str(f["policy_id"]).strip(), "incident_date": f["incident_date"],
+        form = {"policy_id": trim_text(str(f["policy_id"])), "incident_date": f["incident_date"],
                 "incident_type": f["incident_type"], "estimated_amount_eur": float(f["estimated_amount_eur"])}
         if f["incident_type"] == "other":
-            form["other_incident_type"] = str(f["other_incident_type"]).strip()
-        claim = {"form": form, "description": str(f["description"]).strip(),
+            form["other_incident_type"] = trim_text(str(f["other_incident_type"]))
+        claim = {"form": form, "description": trim_text(str(f["description"])),
                  **{key: list(fields.get(key, [])) for key in ["images", "audio", "documents"]}}
         self.claim = claim
         self.status = "Checking claim inputs…"
@@ -256,7 +273,8 @@ class ValidationHandler(BaseHTTPRequestHandler):
                     payload = part.get_payload(decode=True) or b""
                     if name in {"images", "audio", "documents"} and filename is not None:
                         if filename or payload:
-                            fields[name].append({"name": filename, "size": len(payload), "type": part.get_content_type()})
+                            fields[name].append({"name": filename, "size": len(payload),
+                                                 "type": part.get_content_type() if part.get("Content-Type") else "", "content": payload})
                     elif name in FIELD_IDS:
                         fields[name] = payload.decode(part.get_content_charset() or "utf-8")
             else:

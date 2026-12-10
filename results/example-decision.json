@@ -1,0 +1,21 @@
+{
+  "claim_id": "CLM-SYN-001",
+  "decision": "undetermined",
+  "route": "human_review",
+  "fraud_score": 0,
+  "fraud_risk": "unknown",
+  "fraud_signals": [],
+  "citations": [
+    "ev-06d09b621f9d4fba9163ab9f137bcb72",
+    "ev-ffb0bddab3794e61864b6597aa411155",
+    "ev-9d97ad6f91584a2086a51ea16af42612",
+    "ev-c7e45a5e45f040d48c09d385a00c8fff",
+    "C-01",
+    "C-03",
+    "C-04"
+  ],
+  "confidence": 0.9,
+  "confidence_basis": "Uncalibrated Contract Reasoner evidential confidence; not a payment probability.",
+  "needs_human_review": true,
+  "explanation": "The claim is covered under the collision damage clause, but the fraud analysis flags synthetic, unverified evidence and requires additional verification, so a human review is needed before payout."
+}

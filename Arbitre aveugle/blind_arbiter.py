@@ -19,6 +19,9 @@ import tempfile
 
 ROOT = next(parent for parent in Path(__file__).resolve().parents
             if (parent / "EvidenceStore" / "evidence_store.py").is_file())
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from EvidenceStore.evidence_store import agent_view, merge_analysis
 OUTPUT_KEY = "final_decision"
 ANALYSES = ["contract_reasoning", "fraud_analysis", "coherence_audit"]
 SOURCES = ["evidence", *ANALYSES]
@@ -94,6 +97,7 @@ def load_json(path):
 
 
 def make_context(store):
+    store = agent_view(store)
     if not isinstance(store, dict) or not isinstance(store.get("claim_id"), str) or not store["claim_id"].strip():
         raise ValueError("EvidenceStore needs a claim_id.")
     evidence = store.get("evidence")
@@ -150,10 +154,12 @@ def call_ai(context):
     model = os.environ.get("ARBITER_MODEL") or os.environ.get("GROQ_MODEL") or config.get("ARBITER_MODEL") or config.get("GROQ_MODEL") or "openai/gpt-oss-120b"
     if not key or key == "YOUR_API_KEY_HERE":
         raise ValueError("Set GROQ_API_KEY in the environment or existing .env file.")
+    from app.observability import before_request
+    before_request()
     try:
         with Groq(api_key=key, timeout=120.0, max_retries=1) as client:
             response = client.chat.completions.create(
-                model=model, temperature=0, max_completion_tokens=8192,
+                model=model, temperature=0, max_completion_tokens=4096,
                 messages=[{"role": "system", "content": INSTRUCTIONS},
                           {"role": "user", "content": json.dumps(context, ensure_ascii=False, allow_nan=False)}],
                 response_format={"type": "json_schema", "json_schema": {
@@ -164,6 +170,8 @@ def call_ai(context):
     except (APIConnectionError, APITimeoutError):
         raise ValueError("Groq could not be reached or timed out; EvidenceStore was not changed.") from None
     try:
+        from app.observability import record_usage
+        record_usage(response)
         choice = response.choices[0]
         if choice.finish_reason != "stop":
             raise ValueError("Incomplete response")
@@ -175,6 +183,7 @@ def call_ai(context):
 
 
 def unresolved(store):
+    store = agent_view(store)
     cr, fa, audit = (store.get(key) for key in ANALYSES)
     if any(not isinstance(item, dict) or not item for item in [cr, fa, audit]):
         return True
@@ -197,6 +206,7 @@ def unresolved(store):
 
 
 def validate_decision(result, store, evidence_ids, clause_ids):
+    store = agent_view(store)
     from jsonschema import Draft202012Validator
 
     if list(Draft202012Validator(SCHEMA).iter_errors(result)):
@@ -215,7 +225,7 @@ def validate_decision(result, store, evidence_ids, clause_ids):
         if decision == "approve":
             if cr["coverage_status"] != "covered" or fa["status"] != "no_indicators_found" or result["required_actions"]:
                 raise ValueError("Approval needs supported coverage with no unresolved concerns or actions.")
-        if decision == "reject" and cr["coverage_status"] != "not_covered" and fa["status"] != "suspicious":
+        if decision == "reject" and cr["coverage_status"] != "not_covered":
             raise ValueError("Rejection needs a supported contractual or fraud basis, not a risk score alone.")
         if not any(reason["evidence_ids"] and reason["clause_ids"] and set(reason["sources"]) & set(ANALYSES[:2]) for reason in result["reasons"]):
             raise ValueError("Approval or rejection needs an evidence-backed contractual reason.")
@@ -224,6 +234,7 @@ def validate_decision(result, store, evidence_ids, clause_ids):
 
 def arbitrate(store, inference=None):
     """Read ES in memory; never open source media, run RAG or mutate the input."""
+    store = agent_view(store)
     context, evidence_ids, clause_ids = make_context(store)
     missing = [key for key in ANALYSES if not isinstance(store.get(key), dict) or not store[key]]
     if missing:
@@ -236,6 +247,8 @@ def arbitrate(store, inference=None):
         try:
             return validate_decision(result, store, evidence_ids, clause_ids)
         except ValueError as error:
+            from app.observability import record_validation_error
+            record_validation_error(str(error))
             if attempt == 1:
                 raise
             context["validation_feedback"] = {"error": str(error), "rejected_draft": result}
@@ -255,9 +268,9 @@ def run_arbiter(evidence_store, inference=None):
     try:
         snapshot = path.read_bytes()
         current = load_json(path)
-        if any(current.get(key) != original.get(key) for key in ["claim_id", "evidence", *ANALYSES]):
+        if any(current.get(key) != original.get(key) for key in ["claim_id", "evidence", "evidences", "fraud", "consistency", *ANALYSES]):
             raise ValueError("EvidenceStore analyses changed during arbitration; rerun the arbiter.")
-        current[OUTPUT_KEY] = result
+        merge_analysis(current, OUTPUT_KEY, result)
         content = json.dumps(current, ensure_ascii=False, indent=2, allow_nan=False) + "\n"
         with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, delete=False) as file:
             temporary = Path(file.name)

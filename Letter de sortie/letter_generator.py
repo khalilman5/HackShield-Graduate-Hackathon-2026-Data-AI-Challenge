@@ -25,6 +25,9 @@ from zoneinfo import ZoneInfo
 
 ROOT = next(parent for parent in Path(__file__).resolve().parents
             if (parent / "EvidenceStore" / "evidence_store.py").is_file())
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from EvidenceStore.evidence_store import agent_view
 DEFAULT_OUTPUT = ROOT / "output" / "pdf" / "lettre_de_sortie.pdf"
 REQUIREMENTS = "https://github.com/BendaoudHamza/HackShield-Graduate-Hackathon-2026-Data-AI-Challenge/blob/main/ARCHITECTURE.md"
 STRING = {"type": "string", "minLength": 1}
@@ -108,6 +111,7 @@ def load_json(path):
 
 
 def language_signals(store):
+    store = agent_view(store)
     signals = {"declared_languages": [], "claimant_text": [], "document_quotes": []}
     def walk(value, field=""):
         if isinstance(value, dict):
@@ -133,6 +137,7 @@ def language_signals(store):
 
 
 def make_context(store):
+    store = agent_view(store)
     if not isinstance(store, dict) or not isinstance(store.get("claim_id"), str) or not store["claim_id"].strip():
         raise ValueError("EvidenceStore needs a claim_id.")
     evidence = store.get("evidence")
@@ -157,7 +162,7 @@ def make_context(store):
             identifier = clause.get("clause_id")
             if not isinstance(identifier, str) or not identifier.strip() or not isinstance(clause.get("quote"), str) or not clause["quote"].strip() or type(clause.get("page")) is not int or not isinstance(clause.get("document"), str):
                 raise ValueError("An applicable clause has invalid provenance.")
-            canonical = {field: clause[field] for field in ["clause_id", "document", "page", "quote"]}
+            canonical = {field: clause[field] for field in ["clause_id", "document", "page", "quote", "source_type", "section", "contract_clause_id", "line_start", "line_end"] if field in clause}
             if identifier in clauses and canonical != clauses[identifier]:
                 raise ValueError("Conflicting text for the same clause ID; resolve it before reporting.")
             clauses[identifier] = canonical
@@ -199,6 +204,8 @@ def call_ai(context, evidence_ids, clauses):
     model = os.environ.get("LETTER_MODEL") or os.environ.get("GROQ_MODEL") or config.get("LETTER_MODEL") or config.get("GROQ_MODEL") or "openai/gpt-oss-120b"
     if not key or key == "YOUR_API_KEY_HERE":
         raise ValueError("Set GROQ_API_KEY in the environment or existing .env file.")
+    from app.observability import before_request
+    before_request()
     try:
         with Groq(api_key=key, timeout=120.0, max_retries=1) as client:
             response = client.chat.completions.create(
@@ -208,10 +215,14 @@ def call_ai(context, evidence_ids, clauses):
                     "schema": request_schema(context, evidence_ids, clauses)}},
             )
     except APIStatusError as error:
-        raise ValueError(f"Groq returned HTTP {error.status_code}; no new PDF was written.") from None
+        detail = error.body.get("error", {}) if isinstance(error.body, dict) else {}
+        code = detail.get("code", detail.get("type", "provider_error"))
+        raise ValueError(f"Groq returned HTTP {error.status_code} ({code}); no new PDF was written.") from None
     except (APIConnectionError, APITimeoutError):
         raise ValueError("Groq could not be reached or timed out; no new PDF was written.") from None
     try:
+        from app.observability import record_usage
+        record_usage(response)
         choice = response.choices[0]
         if choice.finish_reason != "stop":
             raise ValueError("Incomplete response")
@@ -248,6 +259,8 @@ def draft_letter(store, inference=None):
         try:
             return validate_draft(draft, store, ids, clauses)
         except ValueError as error:
+            from app.observability import record_validation_error
+            record_validation_error(str(error))
             if attempt:
                 raise
             context["validation_feedback"] = {"error": str(error), "rejected_draft": draft}
@@ -280,6 +293,8 @@ def _font_paths(text):
 
 
 def build_pdf_bytes(store, draft):
+    original_store = store
+    store = agent_view(store)
     from reportlab.lib import colors
     from reportlab.lib.enums import TA_LEFT
     from reportlab.lib.pagesizes import A4
@@ -415,9 +430,10 @@ def build_pdf_bytes(store, draft):
     story.append(paragraph(labels["clauses_title"], "heading"))
     for identifier, clause in clauses.items():
         story.append(paragraph(clause_alias[identifier] + " | " + identifier, "heading"))
-        story.append(paragraph(f"{clause['document']} | p. {clause['page']}", "source"))
+        location = f"L{clause['line_start']}-L{clause['line_end']}" if clause.get("source_type") == "markdown" and "line_start" in clause else f"p. {clause['page']}"
+        story.append(paragraph(f"{clause['document']} | {location}", "source"))
         story.append(paragraph(clause["quote"]))
-    digest = hashlib.sha256(json.dumps(store, ensure_ascii=False, sort_keys=True, allow_nan=False).encode()).hexdigest()
+    digest = hashlib.sha256(json.dumps(original_store, ensure_ascii=False, sort_keys=True, allow_nan=False).encode()).hexdigest()
     story.append(Spacer(1, 5 * mm))
     story.append(paragraph("ES SHA-256: " + digest, "small"))
     buffer = BytesIO()
@@ -443,7 +459,7 @@ def generate_output_pdf(store, output=DEFAULT_OUTPUT, inference=None):
     output = Path(output)
     if output.suffix.lower() != ".pdf":
         raise ValueError("Choose a PDF output path.")
-    sources = {Path(item["source_ref"]).resolve() for item in store.get("evidence", [])
+    sources = {Path(item["source_ref"]).resolve() for item in agent_view(store).get("evidence", [])
                if isinstance(item, dict) and isinstance(item.get("source_ref"), str) and item["source_ref"]}
     if output.resolve() in sources:
         raise ValueError("The output PDF must not overwrite original claim evidence.")

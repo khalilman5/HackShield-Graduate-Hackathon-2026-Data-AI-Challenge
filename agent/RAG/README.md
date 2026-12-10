@@ -2,6 +2,10 @@
 
 This module retrieves candidate contract passages from EvidenceStore facts. It does not decide coverage or fraud. RC and FA receive separate retrieval results from the same contract index. It does not modify EvidenceStore.
 
+The production contract is the repository-root `auto-policy-synthetic.md`. Normal retrieval refreshes the default index from this file when its contents or location change. Its C-01 through C-05 headings are preserved as `contract_clause_id`, with exact source text and Markdown line numbers. The positive `page: 1` coordinate is a logical document unit for compatibility, not a physical PDF page; consumers should cite `line_start`/`line_end` for Markdown.
+
+The pipeline's ES is written using `EvidenceStore/evidence-store.schema.json`: `domain`, `evidences`, `fraud`, and `consistency`. The original agent JSON is retained in each evidence's `attributes`. Final recommendations additionally use the field conventions in `expected-results.json`; those expected labels are never passed to the model. The old fictional PDF is a separate demo fixture, not the production policy.
+
 The default model is [intfloat/multilingual-e5-small](https://huggingface.co/intfloat/multilingual-e5-small): multilingual, 384 dimensions, and practical for local CPU inference. Its required `query:` and `passage:` prefixes are applied automatically. The model is combined with BM25 keyword retrieval using reciprocal rank fusion. No vector database or external inference API is needed for this prototype.
 
 ## Run from the repository root
@@ -10,9 +14,8 @@ Use Python 3.11 or 3.12. Reuse an environment with CPU PyTorch installed when po
 
 ```powershell
 python -m pip install -r agent/RAG/requirements.txt
-python agent/RAG/create_demo_contract.py
 python agent/RAG/rag.py download-model
-python agent/RAG/rag.py index agent/RAG/demo/fictional_motor_contract.pdf
+python agent/RAG/rag.py index auto-policy-synthetic.md
 python agent/RAG/rag.py retrieve EvidenceStore/EvidenceStore.json
 ```
 

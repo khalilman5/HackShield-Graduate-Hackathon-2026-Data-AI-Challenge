@@ -1,5 +1,2 @@
-python-dotenv
-jsonschema
-pdfplumber
-tesserocr==2.13.0
-groq
+# Shared dependencies are maintained at the repository root.
+-r ../../requirements.txt

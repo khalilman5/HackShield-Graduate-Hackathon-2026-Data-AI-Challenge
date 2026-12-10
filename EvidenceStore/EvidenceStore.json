@@ -1,254 +1,267 @@
 {
-  "claim_id": "clm_16e349a00b9948feb9f15ca39dd496cc",
-  "evidence": [
+  "claim_id": "CLM-SYN-001",
+  "domain": "auto",
+  "evidences": [
     {
-      "evidence_id": "ev_29f97508ff744df789b7060bbf42cba1",
-      "source_ref": "C:\\Users\\elgar\\OneDrive\\Desktop\\AXA\\HackShield-Graduate-Hackathon-2026-Data-AI-Challenge\\agent\\Image agent\\3c139c978ec876962fd9.jpg",
-      "data": {
-        "damage_type": "broken glass",
-        "confidence_of_image": 0.541,
-        "box_xyxy_pixels": [
-          503,
-          84,
-          1631,
-          2149
-        ]
+      "evidence_id": "ev-06d09b621f9d4fba9163ab9f137bcb72",
+      "source_type": "form",
+      "source_ref": "C:\\Users\\elgar\\OneDrive\\Desktop\\AXA\\HackShield-Graduate-Hackathon-2026-Data-AI-Challenge\\data\\synthetic-dataset\\claims.json",
+      "claim": "Lateral impact while parking.",
+      "confidence": 0,
+      "attributes": {
+        "claim_id": "CLM-SYN-001",
+        "policy_id": "POL-SYN-AUTO-001",
+        "incident": {
+          "date": "2026-11-17",
+          "type": "collision",
+          "description": "Lateral impact while parking."
+        },
+        "estimated_amount_eur": 1850,
+        "attachments": [
+          "../sample-claim/damage-left-side.svg",
+          "../sample-claim/repair-estimate.txt"
+        ],
+        "reported_by": "policyholder",
+        "confidence_details": {
+          "basis": "not scored by source agent",
+          "verified_fact_count": 0,
+          "unverified_field_count": 0
+        }
       }
     },
     {
-      "evidence_id": "ev_847659302ddf4ac6b8fb0ad50b4a03de",
-      "source_ref": "C:\\Users\\elgar\\OneDrive\\Desktop\\AXA\\HackShield-Graduate-Hackathon-2026-Data-AI-Challenge\\agent\\PDF agent\\accident_report_english_scanned.pdf",
-      "data": {
-        "accident_date": {
-          "value": "7 December 2026",
-          "source_quote": "The accident occurred on 7 December 2026 at 08:45 on Mohammed VI Boulevard in Oujda,"
-        },
-        "accident_time": {
-          "value": "08:45",
-          "source_quote": "The accident occurred on 7 December 2026 at 08:45 on Mohammed VI Boulevard in Oujda,"
-        },
-        "location": null,
-        "collision_description": {
-          "value": "A blue Toyota Corolla driven by Daniel Example struck the rear of a stationary white Ford Fiesta driven by Emma Sample.",
-          "source_quote": "A blue Toyota Corolla driven by Daniel Example struck the rear of a stationary white Ford Fiesta driven by Emma Sample."
-        },
-        "striking_parties": [
-          {
-            "value": "Toyota Corolla driven by Daniel Example",
-            "source_quote": "A blue Toyota Corolla driven by Daniel Example struck the rear of a stationary white Ford Fiesta driven by Emma Sample."
-          }
+      "evidence_id": "ev-c7e45a5e45f040d48c09d385a00c8fff",
+      "source_type": "contract",
+      "source_ref": "C:\\Users\\elgar\\OneDrive\\Desktop\\AXA\\HackShield-Graduate-Hackathon-2026-Data-AI-Challenge\\data\\synthetic-dataset\\policies.json",
+      "claim": "Structured contract evidence supplied by the source agent; see attributes.",
+      "confidence": 0,
+      "attributes": {
+        "policy_id": "POL-SYN-AUTO-001",
+        "product": "auto-premium",
+        "effective_from": "2026-01-01",
+        "effective_to": "2026-12-31",
+        "coverage": [
+          "collision_damage",
+          "theft",
+          "glass"
         ],
-        "struck_parties": [
-          {
-            "value": "Ford Fiesta driven by Emma Sample",
-            "source_quote": "A blue Toyota Corolla driven by Daniel Example struck the rear of a stationary white Ford Fiesta driven by Emma Sample."
-          }
-        ],
-        "people_involved": [],
-        "vehicles_involved": [
-          {
-            "value": "Toyota Corolla (registration TEST-101)",
-            "source_quote": "Daniel Example was the driver of the Toyota Corolla (registration TEST-101)."
-          },
-          {
-            "value": "Ford Fiesta (registration TEST-202)",
-            "source_quote": "Emma Sample was the driver of the Ford Fiesta (registration TEST-202)."
-          }
-        ],
-        "damaged_parts": [],
-        "injuries": [],
-        "witnesses": [
-          {
-            "value": "Noah Test",
-            "source_quote": "Witness Noah Test observed the collision from the pavement."
-          }
-        ],
-        "other_details": [
-          {
-            "value": "road was wet following rainfall, but visibility was good",
-            "source_quote": "The road was wet following rainfall, but visibility was good."
-          },
-          {
-            "value": "Police attended the scene and recorded reference DEMO-POL-047",
-            "source_quote": "Police attended the scene and recorded reference DEMO-POL-047."
-          },
-          {
-            "value": "Both vehicles were removed from the road",
-            "source_quote": "Both vehicles were removed from the road."
-          }
-        ],
-        "unverified_fields": [
-          "location",
-          "people_involved",
-          "damaged_parts",
-          "injuries"
-        ]
+        "deductible_eur": 300,
+        "confidence_details": {
+          "basis": "not scored by source agent",
+          "verified_fact_count": 0,
+          "unverified_field_count": 0
+        }
+      }
+    },
+    {
+      "evidence_id": "ev-ffb0bddab3794e61864b6597aa411155",
+      "source_type": "image",
+      "source_ref": "data\\sample-claim\\damage-left-side.svg",
+      "claim": "Illustration synthetique d'un dommage lateral Vehicule vu de cote avec une zone rouge sur la portiere avant gauche. DONNEE SYNTHETIQUE - DOMMAGE LATERAL Zone a analyser : portiere avant gauche",
+      "confidence": 0,
+      "attributes": {
+        "description": "Illustration synthetique d'un dommage lateral Vehicule vu de cote avec une zone rouge sur la portiere avant gauche. DONNEE SYNTHETIQUE - DOMMAGE LATERAL Zone a analyser : portiere avant gauche",
+        "extraction_method": "synthetic_svg_labels",
+        "limitation": "Organizer-provided diagram labels; no visual model inference or verification of real damage.",
+        "confidence_details": {
+          "basis": "not scored by source agent",
+          "verified_fact_count": 0,
+          "unverified_field_count": 0
+        }
+      }
+    },
+    {
+      "evidence_id": "ev-9d97ad6f91584a2086a51ea16af42612",
+      "source_type": "pdf",
+      "source_ref": "data\\sample-claim\\repair-estimate.txt",
+      "claim": "DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION\nReference: DEV-001\nVehicule: modele fictif VC-01\nZone: aile avant gauche et portiere avant gauche\nMontant total TTC: 1850 EUR\nDate du devis: 2026-11-18\n",
+      "confidence": 0,
+      "attributes": {
+        "text": "DOCUMENT SYNTHETIQUE - DEVIS DE REPARATION\nReference: DEV-001\nVehicule: modele fictif VC-01\nZone: aile avant gauche et portiere avant gauche\nMontant total TTC: 1850 EUR\nDate du devis: 2026-11-18\n",
+        "extraction_method": "synthetic_text_document",
+        "repair_amount_eur": 1850.0,
+        "estimate_date": "2026-11-18",
+        "confidence_details": {
+          "basis": "not scored by source agent",
+          "verified_fact_count": 0,
+          "unverified_field_count": 0
+        }
       }
     }
   ],
+  "fraud": {
+    "status": "needs_review",
+    "summary": "The claim provides a synthetic image and repair estimate consistent with the reported lateral impact, and dates fall within policy coverage. No material contradictions are observed, but the evidence is synthetic and unverified, so a human review is recommended.",
+    "indicators": [],
+    "checks_needed": [
+      "obtain independent photographic evidence of damage",
+      "verify repair estimate with authorized garage"
+    ],
+    "applicable_clauses": [
+      {
+        "clause_id": "cl_8fbb0606db3399950db8",
+        "document": "auto-policy-synthetic.md",
+        "page": 1,
+        "quote": "## Clause C-03 - Evidence requirement\n\nThe claimant must provide a description of the incident and reasonable evidence of the damage. Missing evidence does not prove fraud; it requires human review.\n\n",
+        "source_type": "markdown",
+        "section": "## Clause C-03 - Evidence requirement",
+        "contract_clause_id": "C-03",
+        "line_start": 11,
+        "line_end": 14
+      },
+      {
+        "clause_id": "cl_9dbf8bc0dbba4dd7d589",
+        "document": "auto-policy-synthetic.md",
+        "page": 1,
+        "quote": "## Clause C-01 - Collision damage\n\nCollision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.\n\n",
+        "source_type": "markdown",
+        "section": "## Clause C-01 - Collision damage",
+        "contract_clause_id": "C-01",
+        "line_start": 3,
+        "line_end": 6
+      },
+      {
+        "clause_id": "cl_a7e61eb09bdd5217c6a8",
+        "document": "auto-policy-synthetic.md",
+        "page": 1,
+        "quote": "## Clause C-04 - Fraud review\n\nMaterial contradictions between the declared date, the damage description, the repair estimate and available history require a fraud review. A fraud signal is not, by itself, proof of fraud.\n\n",
+        "source_type": "markdown",
+        "section": "## Clause C-04 - Fraud review",
+        "contract_clause_id": "C-04",
+        "line_start": 15,
+        "line_end": 18
+      },
+      {
+        "clause_id": "cl_66a6a5f406efa2b78633",
+        "document": "auto-policy-synthetic.md",
+        "page": 1,
+        "quote": "## Clause C-05 - Deductible\n\nWhen a covered claim is accepted, the deductible stated in the policy is subtracted from the eligible repair amount.",
+        "source_type": "markdown",
+        "section": "## Clause C-05 - Deductible",
+        "contract_clause_id": "C-05",
+        "line_start": 19,
+        "line_end": 21
+      },
+      {
+        "clause_id": "cl_e7215f3473db786e3c64",
+        "document": "auto-policy-synthetic.md",
+        "page": 1,
+        "quote": "## Clause C-02 - Mechanical failure\n\nMechanical failure without an insured collision is excluded from `collision_damage` coverage.\n\n",
+        "source_type": "markdown",
+        "section": "## Clause C-02 - Mechanical failure",
+        "contract_clause_id": "C-02",
+        "line_start": 7,
+        "line_end": 10
+      }
+    ],
+    "score": 0,
+    "signals": []
+  },
+  "consistency": {
+    "status": "consistent",
+    "summary": "Both the contract reasoning and fraud analysis are internally coherent; their references to evidence and clauses are accurate and no unsupported conclusions are identified.",
+    "issues": [],
+    "findings": []
+  },
+  "input_mode": "organizer_synthetic_svg_and_text",
   "contract_reasoning": {
-    "coverage_status": "needs_review",
-    "summary": "The claim includes an image of broken glass (ev_29f97508ff744df789b7060bbf42cba1) and accident details (ev_847659302ddf4ac6b8fb0ad50b4a03de). Article 3 (cl_8eb53969f7ea33ed4d30) covers accidental breakage of windscreen or side windows but requires the claimant to connect the glass damage to the reported incident. The provided evidence does not establish that the broken glass resulted from the rear‑end collision on 7 December 2026, nor does it identify which glass component broke. Consequently, coverage cannot be confirmed and a review is needed. Relevant clauses on interpretation, exclusions, reporting and supporting documents are also applicable.",
+    "coverage_status": "covered",
+    "summary": "The lateral impact while parking on 2026-11-17 falls within the policy period (2026-01-01 to 2026-12-31) and is a collision event. The reported left‑front‑door damage is consistent with the declared incident and is supported by a description, a synthetic image of the damaged area, and a repair estimate of 1850 EUR. Clause C‑01 confirms coverage for collision damage, Clause C‑03 requires reasonable evidence (provided), and Clause C‑05 specifies a 300 EUR deductible, which does not negate coverage. No contradictory evidence is present, so the claim is covered subject to the deductible.",
+    "confidence": 0.9,
+    "contradiction_evidence_ids": [],
     "damage_assessments": [
       {
-        "damage_type": "broken glass",
+        "damage_type": "collision_damage",
+        "assessment": "covered",
+        "reason": "Incident date is within the effective period, the event is a collision, and the damage (left‑front‑door) matches the described lateral impact. Evidence includes the claim form (ev-06d09b...), a synthetic image of the damaged door (ev-ffb0...), and a repair estimate (ev-9d97...). Clause C‑01 provides coverage, Clause C‑03 satisfies the evidence requirement, and Clause C‑05 applies the deductible, which does not preclude coverage.",
         "evidence_ids": [
-          "ev_29f97508ff744df789b7060bbf42cba1",
-          "ev_847659302ddf4ac6b8fb0ad50b4a03de"
+          "ev-06d09b621f9d4fba9163ab9f137bcb72",
+          "ev-ffb0bddab3794e61864b6597aa411155",
+          "ev-9d97ad6f91584a2086a51ea16af42612"
         ],
-        "assessment": "needs_review",
         "clause_ids": [
-          "cl_8eb53969f7ea33ed4d30",
-          "cl_658aae5ba1fa51e4d81a",
-          "cl_d419cdd71e43886725b7",
-          "cl_e8bcc14588c71cd183d5",
-          "cl_e7acdb46f99d5aa5f4ba"
-        ],
-        "reason": "Image shows broken glass but no evidence links the damage to the accident; Article 3 requires such a connection, so coverage cannot be determined without further proof."
+          "cl_9dbf8bc0dbba4dd7d589",
+          "cl_66a6a5f406efa2b78633",
+          "cl_8fbb0606db3399950db8"
+        ]
       }
     ],
-    "confidence": 0.6,
-    "contradiction_evidence_ids": [],
     "applicable_clauses": [
       {
-        "clause_id": "cl_8eb53969f7ea33ed4d30",
-        "document": "fictional_motor_contract.pdf",
-        "page": 2,
-        "quote": " ARTICLE 3 - Windscreen and glass coverage / Bris de glace                \n                                                                                  \n         Accidental breakage of the insured vehicle's windscreen, rear window or side windows is\n         covered when the damage occurs during the insured period. Stone impact and accidental glass\n                                                                                  \n         cracking are included. Cosmetic marks that do not break the glass are excluded from this glass\n         guarantee. The deductible is EUR 75 per glass incident and the maximum payment is EUR 1000\n         per incident. The claimant must connect the glass damage to the reported incident. The\n                                                                                  \n         exclusions in Article 6 apply.                                           \n                                                                                  \n"
-      },
-      {
-        "clause_id": "cl_658aae5ba1fa51e4d81a",
-        "document": "fictional_motor_contract.pdf",
+        "clause_id": "cl_9dbf8bc0dbba4dd7d589",
+        "document": "auto-policy-synthetic.md",
         "page": 1,
-        "quote": " ARTICLE 2 - Contract interpretation and evidence                         \n                                                                                  \n         Coverage depends on the reported loss, the insured vehicle, the period of cover and all\n                                                                                  \n         applicable exclusions. An image showing damage does not by itself establish when or how the\n         damage occurred. Review the coverage articles together with Articles 6, 7, 8 and 9. The retrieval\n         of a clause is not a decision accepting or rejecting a claim.            \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n        VeriClaim demo | DEMO-MOTOR-001                              Page 1 / 5"
+        "quote": "## Clause C-01 - Collision damage\n\nCollision damage is covered when the incident occurs between the policy effective dates and the reported damage is consistent with the declared event.\n\n",
+        "source_type": "markdown",
+        "section": "## Clause C-01 - Collision damage",
+        "contract_clause_id": "C-01",
+        "line_start": 3,
+        "line_end": 6
       },
       {
-        "clause_id": "cl_d419cdd71e43886725b7",
-        "document": "fictional_motor_contract.pdf",
-        "page": 3,
-        "quote": " ARTICLE 6 - General exclusions / Exclusions generales                    \n                                                                                  \n         Damage deliberately caused by the claimant, pre-existing damage and ordinary wear and tear\n         are excluded. Damage outside the insured dates or territory is excluded. Driving while\n         intoxicated is excluded only when reliable evidence establishes the excluded circumstances. An\n                                                                                  \n         inconsistency or a low-confidence image detection alone is not sufficient to establish intentional\n         conduct or an exclusion.                                                 \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n        VeriClaim demo | DEMO-MOTOR-001                              Page 3 / 5"
+        "clause_id": "cl_66a6a5f406efa2b78633",
+        "document": "auto-policy-synthetic.md",
+        "page": 1,
+        "quote": "## Clause C-05 - Deductible\n\nWhen a covered claim is accepted, the deductible stated in the policy is subtracted from the eligible repair amount.",
+        "source_type": "markdown",
+        "section": "## Clause C-05 - Deductible",
+        "contract_clause_id": "C-05",
+        "line_start": 19,
+        "line_end": 21
       },
       {
-        "clause_id": "cl_e8bcc14588c71cd183d5",
-        "document": "fictional_motor_contract.pdf",
-        "page": 4,
-        "quote": " ARTICLE 7 - Reporting the incident / Declaration du sinistre             \n                                                                                  \n         The claimant must report the incident within five working days after becoming aware of it and\n         provide the policy reference, accident date and place, vehicle identification and a description of\n                                                                                  \n         what happened. When photos and a written report appear to describe different damage, request\n         clarification and additional source evidence before reaching a conclusion. A late report requires\n         review of the circumstances and does not automatically prove fraud.      \n                                                                                  \n                                                                                  \n"
-      },
-      {
-        "clause_id": "cl_e7acdb46f99d5aa5f4ba",
-        "document": "fictional_motor_contract.pdf",
-        "page": 4,
-        "quote": " ARTICLE 8 - Supporting documents / Pieces justificatives                 \n                                                                                  \n         Provide damage photos, a repair estimate or invoice and the accident statement when available.\n         For a collision, include the other vehicle details and a police reference if police attended. Repair\n         amounts must be supported by an estimate or invoice; do not infer costs from an image\n                                                                                  \n         confidence score. Preserve original documents and explain any discrepancies between the\n         invoice, images and reported event.                                      \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n        VeriClaim demo | DEMO-MOTOR-001                              Page 4 / 5"
+        "clause_id": "cl_8fbb0606db3399950db8",
+        "document": "auto-policy-synthetic.md",
+        "page": 1,
+        "quote": "## Clause C-03 - Evidence requirement\n\nThe claimant must provide a description of the incident and reasonable evidence of the damage. Missing evidence does not prove fraud; it requires human review.\n\n",
+        "source_type": "markdown",
+        "section": "## Clause C-03 - Evidence requirement",
+        "contract_clause_id": "C-03",
+        "line_start": 11,
+        "line_end": 14
       }
     ]
   },
-  "fraud_analysis": {
-    "status": "suspicious",
-    "summary": "The claim shows a mismatch between the broken‑glass photo and the rear‑end collision description, and the accident location is missing, both of which require clarification under the contract reporting and documentation duties.",
-    "risk_fraud": 0.4,
-    "indicators": [
-      {
-        "indicator": "damage_description_mismatch",
-        "explanation": "The image evidence (ev_29f97508ff744df789b7060bbf42cba1) shows broken glass, while the accident narrative (ev_847659302ddf4ac6b8fb0ad50b4a03de) describes a rear‑end impact with no mention of glass damage, creating an inconsistency that must be clarified per the reporting clause.",
-        "evidence_ids": [
-          "ev_29f97508ff744df789b7060bbf42cba1",
-          "ev_847659302ddf4ac6b8fb0ad50b4a03de"
-        ],
-        "clause_ids": [
-          "cl_e8bcc14588c71cd183d5"
-        ]
-      },
-      {
-        "indicator": "missing_location_information",
-        "explanation": "The accident location field is null (unverified) in the structured data (ev_847659302ddf4ac6b8fb0ad50b4a03de), but the contract requires the place of the incident to be reported (Article 7).",
-        "evidence_ids": [
-          "ev_847659302ddf4ac6b8fb0ad50b4a03de"
-        ],
-        "clause_ids": [
-          "cl_e8bcc14588c71cd183d5"
-        ]
-      }
-    ],
-    "checks_needed": [
-      "Request clarification on how the broken‑glass damage relates to the reported rear‑end collision",
-      "Obtain and record the precise accident location as required by the reporting obligations"
-    ],
-    "applicable_clauses": [
-      {
-        "clause_id": "cl_e8bcc14588c71cd183d5",
-        "document": "fictional_motor_contract.pdf",
-        "page": 4,
-        "quote": " ARTICLE 7 - Reporting the incident / Declaration du sinistre             \n                                                                                  \n         The claimant must report the incident within five working days after becoming aware of it and\n         provide the policy reference, accident date and place, vehicle identification and a description of\n                                                                                  \n         what happened. When photos and a written report appear to describe different damage, request\n         clarification and additional source evidence before reaching a conclusion. A late report requires\n         review of the circumstances and does not automatically prove fraud.      \n                                                                                  \n                                                                                  \n"
-      }
-    ]
-  },
-  "coherence_audit": {
-    "status": "inconsistent",
-    "summary": "Fraud analysis labels reporting deficiencies as fraud indicators, which is unsupported by the contract clauses; these should be treated as clarification requests.",
-    "issues": [
-      {
-        "type": "unsupported_fraud_indicator",
-        "source": "fraud_analysis",
-        "explanation": "The fraud analysis flags a damage description mismatch as a fraud indicator, but Article 7 only requires clarification when photos and report differ; it does not define this as fraud.",
-        "evidence_ids": [
-          "ev_29f97508ff744df789b7060bbf42cba1",
-          "ev_847659302ddf4ac6b8fb0ad50b4a03de"
-        ],
-        "clause_ids": [
-          "cl_e8bcc14588c71cd183d5"
-        ],
-        "recommended_action": "Treat the mismatch as a reporting discrepancy and request additional evidence rather than labeling it as fraud."
-      },
-      {
-        "type": "unsupported_fraud_indicator",
-        "source": "fraud_analysis",
-        "explanation": "The fraud analysis treats the missing accident location as a fraud indicator, yet Article 7 mandates reporting the location but does not equate its absence with fraud.",
-        "evidence_ids": [
-          "ev_847659302ddf4ac6b8fb0ad50b4a03de"
-        ],
-        "clause_ids": [
-          "cl_e8bcc14588c71cd183d5"
-        ],
-        "recommended_action": "Record the missing location as a reporting deficiency and request the precise location; do not categorize it as fraud."
-      }
-    ]
-  },
+  "processing_errors": [],
   "final_decision": {
     "decision": "human_review",
-    "summary": "Coverage for the broken‑glass damage cannot be confirmed because the claim does not link the glass breakage to the reported rear‑end collision, and the accident report lacks the required location information. Clarification and additional supporting documents are needed before a payout decision can be made.",
+    "summary": "The claim is covered under the collision damage clause, but the fraud analysis flags synthetic, unverified evidence and requires additional verification, so a human review is needed before payout.",
     "reasons": [
       {
-        "clause_ids": [
-          "cl_8eb53969f7ea33ed4d30",
-          "cl_658aae5ba1fa51e4d81a"
+        "reason": "Contract reasoning shows coverage under Clause C-01, yet Fraud Analysis (needs_review) indicates the synthetic image and repair estimate are unverified and that Clause C-03 requires reasonable evidence; therefore further verification is required.",
+        "sources": [
+          "contract_reasoning",
+          "fraud",
+          "evidences"
         ],
         "evidence_ids": [
-          "ev_29f97508ff744df789b7060bbf42cba1",
-          "ev_847659302ddf4ac6b8fb0ad50b4a03de"
+          "ev-06d09b621f9d4fba9163ab9f137bcb72",
+          "ev-ffb0bddab3794e61864b6597aa411155",
+          "ev-9d97ad6f91584a2086a51ea16af42612",
+          "ev-c7e45a5e45f040d48c09d385a00c8fff"
         ],
-        "reason": "Article 3 (cl_8eb53969f7ea33ed4d30) covers accidental breakage of windscreen or side windows only when the claimant connects the glass damage to the reported incident. The provided image of broken glass (ev_29f97508ff744df789b7060bbf42cba1) is not linked to the rear‑end collision described in ev_847659302ddf4ac6b8fb0ad50b4a03de, so coverage remains undetermined and requires review.",
-        "sources": [
-          "contract_reasoning"
-        ]
-      },
-      {
         "clause_ids": [
-          "cl_e8bcc14588c71cd183d5"
-        ],
-        "evidence_ids": [
-          "ev_29f97508ff744df789b7060bbf42cba1",
-          "ev_847659302ddf4ac6b8fb0ad50b4a03de"
-        ],
-        "reason": "Article 7 (cl_e8bcc14588c71cd183d5) obliges the claimant to report the accident location and to ensure that photos and the written report describe the same damage. The claim lacks a verified location and shows a mismatch between the broken‑glass photo and the collision description, which the coherence audit flags as a reporting discrepancy requiring clarification, not fraud.",
-        "sources": [
-          "coherence_audit"
+          "cl_9dbf8bc0dbba4dd7d589",
+          "cl_8fbb0606db3399950db8",
+          "cl_a7e61eb09bdd5217c6a8"
         ]
       }
     ],
     "required_actions": [
-      "Provide evidence linking the broken glass damage to the rear‑end collision (e.g., police report, repair estimate specifying glass damage).",
-      "Supply the precise accident location as required by Article 7.",
-      "Submit supporting documents such as a repair estimate or invoice for the glass damage."
-    ]
+      "Obtain independent photographic evidence of the damage",
+      "Verify repair estimate with an authorized garage"
+    ],
+    "claim_id": "CLM-SYN-001",
+    "coverage_decision": "undetermined",
+    "route": "human_review",
+    "fraud_risk": "unknown",
+    "required_citations": [
+      "C-01",
+      "C-03",
+      "C-04"
+    ],
+    "confidence": 0.9,
+    "confidence_basis": "Uncalibrated Contract Reasoner evidential confidence; not a payment probability.",
+    "amount_status": "needs_review"
   }
 }

@@ -18,6 +18,9 @@ import tempfile
 
 ROOT = next(parent for parent in Path(__file__).resolve().parents
             if (parent / "agent" / "RAG" / "rag.py").is_file())
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from EvidenceStore.evidence_store import agent_view, merge_analysis
 OUTPUT_KEY = "coherence_audit"
 SOURCES = ["contract_reasoning", "fraud_analysis", "both"]
 STRING = {"type": "string", "minLength": 1}
@@ -92,6 +95,7 @@ def load_json(path):
 
 
 def make_context(store):
+    store = agent_view(store)
     if not isinstance(store, dict) or not isinstance(store.get("claim_id"), str) or not store["claim_id"].strip():
         raise ValueError("EvidenceStore needs a claim_id.")
     evidence = store.get("evidence")
@@ -155,10 +159,12 @@ def call_ai(context):
     model = os.environ.get("AUDITOR_MODEL") or os.environ.get("GROQ_MODEL") or config.get("AUDITOR_MODEL") or config.get("GROQ_MODEL") or "openai/gpt-oss-120b"
     if not key or key == "YOUR_API_KEY_HERE":
         raise ValueError("Set GROQ_API_KEY in the environment or the existing .env file.")
+    from app.observability import before_request
+    before_request()
     try:
         with Groq(api_key=key, timeout=120.0, max_retries=1) as client:
             response = client.chat.completions.create(
-                model=model, temperature=0, max_completion_tokens=8192,
+                model=model, temperature=0, max_completion_tokens=4096,
                 messages=[{"role": "system", "content": INSTRUCTIONS},
                           {"role": "user", "content": json.dumps(context, ensure_ascii=False, allow_nan=False)}],
                 response_format={"type": "json_schema", "json_schema": {
@@ -169,6 +175,8 @@ def call_ai(context):
     except (APIConnectionError, APITimeoutError):
         raise ValueError("Groq could not be reached or timed out; EvidenceStore was not changed.") from None
     try:
+        from app.observability import record_usage
+        record_usage(response)
         choice = response.choices[0]
         if choice.finish_reason != "stop":
             raise ValueError("Incomplete response")
@@ -198,6 +206,7 @@ def validate_audit(result, evidence_ids, clause_ids):
 
 def audit_coherence(store, inference=None):
     """Return an audit in memory; leave the supplied ES, CR and FA untouched."""
+    store = agent_view(store)
     context, evidence_ids, clause_ids = make_context(store)
     missing = [key for key in SOURCES[:2] if not isinstance(store.get(key), dict) or not store[key]]
     if missing:
@@ -211,6 +220,8 @@ def audit_coherence(store, inference=None):
             try:
                 return validate_audit(result, evidence_ids, clause_ids)
             except ValueError as error:
+            from app.observability import record_validation_error
+            record_validation_error(str(error))
                 if attempt == 1:
                     raise
                 context["validation_feedback"] = {"error": str(error), "rejected_draft": result}
@@ -231,9 +242,9 @@ def run_auditor(evidence_store, inference=None):
     try:
         snapshot = path.read_bytes()
         current = load_json(path)
-        if any(current.get(key) != original.get(key) for key in ["claim_id", "evidence", "contract_reasoning", "fraud_analysis"]):
+        if any(current.get(key) != original.get(key) for key in ["claim_id", "evidence", "evidences", "contract_reasoning", "fraud_analysis", "fraud"]):
             raise ValueError("Evidence, CR or FA changed during the audit; rerun the auditor.")
-        current[OUTPUT_KEY] = result
+        merge_analysis(current, OUTPUT_KEY, result)
         content = json.dumps(current, ensure_ascii=False, indent=2, allow_nan=False) + "\n"
         with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, delete=False) as file:
             temporary = Path(file.name)
@@ -353,7 +364,7 @@ def main():
         raise SystemExit(0 if self_test() else 1)
     try:
         store = run_auditor(args.evidence_store)
-        print(json.dumps(store[OUTPUT_KEY], ensure_ascii=True, indent=2))
+        print(json.dumps(store.get(OUTPUT_KEY, store.get("consistency")), ensure_ascii=True, indent=2))
         print(f"Updated {args.evidence_store} with {OUTPUT_KEY}.", file=sys.stderr)
     except (OSError, ValueError, TypeError, KeyError, ImportError) as error:
         parser.exit(1, f"Coherence auditor failed: {error}\n")
