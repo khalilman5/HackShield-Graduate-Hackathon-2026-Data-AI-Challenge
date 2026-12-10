@@ -181,5 +181,36 @@
         "quote": " ARTICLE 7 - Reporting the incident / Declaration du sinistre             \n                                                                                  \n         The claimant must report the incident within five working days after becoming aware of it and\n         provide the policy reference, accident date and place, vehicle identification and a description of\n                                                                                  \n         what happened. When photos and a written report appear to describe different damage, request\n         clarification and additional source evidence before reaching a conclusion. A late report requires\n         review of the circumstances and does not automatically prove fraud.      \n                                                                                  \n                                                                                  \n"
       }
     ]
+  },
+  "coherence_audit": {
+    "status": "inconsistent",
+    "summary": "Fraud analysis labels reporting deficiencies as fraud indicators, which is unsupported by the contract clauses; these should be treated as clarification requests.",
+    "issues": [
+      {
+        "type": "unsupported_fraud_indicator",
+        "source": "fraud_analysis",
+        "explanation": "The fraud analysis flags a damage description mismatch as a fraud indicator, but Article 7 only requires clarification when photos and report differ; it does not define this as fraud.",
+        "evidence_ids": [
+          "ev_29f97508ff744df789b7060bbf42cba1",
+          "ev_847659302ddf4ac6b8fb0ad50b4a03de"
+        ],
+        "clause_ids": [
+          "cl_e8bcc14588c71cd183d5"
+        ],
+        "recommended_action": "Treat the mismatch as a reporting discrepancy and request additional evidence rather than labeling it as fraud."
+      },
+      {
+        "type": "unsupported_fraud_indicator",
+        "source": "fraud_analysis",
+        "explanation": "The fraud analysis treats the missing accident location as a fraud indicator, yet Article 7 mandates reporting the location but does not equate its absence with fraud.",
+        "evidence_ids": [
+          "ev_847659302ddf4ac6b8fb0ad50b4a03de"
+        ],
+        "clause_ids": [
+          "cl_e8bcc14588c71cd183d5"
+        ],
+        "recommended_action": "Record the missing location as a reporting deficiency and request the precise location; do not categorize it as fraud."
+      }
+    ]
   }
 }

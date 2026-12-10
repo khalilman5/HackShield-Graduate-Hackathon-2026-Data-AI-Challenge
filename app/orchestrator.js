@@ -135,7 +135,7 @@ async function runRealClaim({ image, pdf }) {
   }
 
   // Keep every intermediate result in one Python process. Only the fully merged
-  // EvidenceStore is saved, after image, PDF, shared RAG, CR and FA all succeed.
+  // EvidenceStore is saved after extraction, shared RAG, CR, FA and audit succeed.
   const pipelineCode = `
 import contextlib, json, runpy, sys
 from pathlib import Path
@@ -150,6 +150,7 @@ with contextlib.redirect_stdout(sys.stderr):
     builder = runpy.run_path(str(root / 'EvidenceStore' / 'evidence_store.py'))
     cr = runpy.run_path(str(root / 'Raisonneur contrat' / 'contract_reasoner.py'))
     fa = runpy.run_path(str(root / 'Fraud aggrigator' / 'fraud_agent.py'))
+    auditor = runpy.run_path(str(root / 'Auditeur de coherence' / 'coherence_auditor.py'))
     print('Running image agent...', file=sys.stderr, flush=True)
     image_result = DamageDetector().predict_image(image_path)
     print('Running PDF agent...', file=sys.stderr, flush=True)
@@ -168,6 +169,8 @@ with contextlib.redirect_stdout(sys.stderr):
     store['contract_reasoning'] = cr['assess_contract'](store, retrieval)
     print('Running Fraud Agent...', file=sys.stderr, flush=True)
     store['fraud_analysis'] = fa['assess_fraud'](store, retrieval)
+    print('Running coherence auditor...', file=sys.stderr, flush=True)
+    store['coherence_audit'] = auditor['audit_coherence'](store)
     builder['save_evidence_store'](store, root / 'EvidenceStore' / 'EvidenceStore.json')
 print(json.dumps(store, ensure_ascii=True, allow_nan=False))
 `;
