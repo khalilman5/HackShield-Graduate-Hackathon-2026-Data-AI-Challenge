@@ -53,6 +53,7 @@ class PipelineResult:
     warnings: list[str] = field(default_factory=list)
     error_states: list[str] = field(default_factory=list)
     citations: CitationReport = field(default_factory=CitationReport)
+    readers: dict[str, str] = field(default_factory=dict)
     elapsed_ms: float = 0.0
 
 
@@ -142,6 +143,7 @@ def run_claim(
         has_image=has_image,
         has_document=has_document,
         inconsistent=audit.consistency.status.value == "inconsistent",
+        has_evidence_gap=bool(audit.gaps),
         policy_document=policy_document,
     )
     draft.evidences.extend(contract_result.evidences)
@@ -173,6 +175,8 @@ def run_claim(
 
     error_states = _error_states(draft, audit, decision, issues, validation, decision.citation_report)
 
+    readers = _readers(text_result, document_result, image_result, audio_result)
+
     return PipelineResult(
         store=draft,
         validation=validation,
@@ -181,8 +185,30 @@ def run_claim(
         warnings=list(validation.warnings),
         error_states=error_states,
         citations=decision.citation_report,
+        readers=readers,
         elapsed_ms=round((time.perf_counter() - started) * 1000, 2),
     )
+
+
+def _readers(text_result, document_result, image_result, audio_result) -> dict[str, str]:
+    """Which backend actually produced each modality's evidence, for display."""
+    readers: dict[str, str] = {"form": "rules"}
+    if text_result.evidences:
+        readers["text"] = "rules"
+    if document_result.evidences or document_result.page_status:
+        readers["pdf"] = (
+            "ocr+" + document_result.used
+            if any(":ocr" in item for item in document_result.page_status)
+            else document_result.used
+        )
+    if image_result.used:
+        readers["image"] = ", ".join(
+            sorted({item.rsplit(":", 1)[-1] for item in image_result.used})
+        )
+    if audio_result.evidences:
+        source = audio_result.evidences[0].attributes.get("transcript_source", "audio")
+        readers["audio"] = "speech_model" if source == "speech_model" else "transcript"
+    return readers
 
 
 def _dedupe(evidences: list[Evidence]) -> list[Evidence]:

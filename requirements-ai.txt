@@ -1,0 +1,9 @@
+# Optional perception/extraction readers.
+# The deterministic pipeline and the blind arbiter never need these packages;
+# without them the rule readers take over and the UI reports the capability off.
+torch>=2.2
+ultralytics>=8.3
+groq>=1.0
+pdfplumber>=0.11
+tesserocr>=2.7
+transformers>=4.45

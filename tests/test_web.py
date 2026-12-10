@@ -1,72 +1,65 @@
-"""The review portal renders for every claim and stays read only."""
+"""The single-page app shell, its assets, and its audit language."""
 
 from __future__ import annotations
 
 from fastapi.testclient import TestClient
 
-from app.web import app
+from app.api import app
 
 client = TestClient(app)
 
 
-def test_health_lists_the_claims():
-    response = client.get("/health")
-    assert response.status_code == 200
-    assert response.json()["status"] == "ok"
-    assert response.json()["claims"] >= 14
-
-
-def test_queue_lists_every_claim():
+def test_app_shell_is_served_at_the_root():
     page = client.get("/")
     assert page.status_code == 200
-    for claim_id in ("CLM-SYN-001", "CLM-HOL-001"):
-        assert claim_id in page.text
+    assert "VeriClaim" in page.text
+    assert "EvidenceStore" in page.text
+    assert 'data-theme="light"' in page.text
+    for view in ("intake", "cases", "results"):
+        assert f'id="view-{view}"' in page.text
 
 
-def test_claim_page_shows_decision_route_and_citation():
-    page = client.get("/claim/CLM-SYN-001")
-    assert page.status_code == 200
-    text = page.text
-    assert "covered" in text
-    assert "Automatic" in text
-    assert "C-01" in text
-    assert "C-05" in text
-    assert "1 550 EUR" in text
-    assert "not a proof of fraud" not in text  # French disclaimer, see next assert
-    assert "pas une preuve de fraude" in text
+def test_static_assets_are_served_from_the_same_app():
+    css = client.get("/static/app.css")
+    js = client.get("/static/app.js")
+    assert css.status_code == 200
+    assert js.status_code == 200
+    assert "--sidebar" in css.text
+    assert "/api/cases" in js.text
 
 
-def test_claim_page_shows_evidence_rows_with_ids():
-    page = client.get("/claim/CLM-SYN-001")
-    assert 'id="ev-pdf-estimate-amount"' in page.text
-    assert 'id="ev-form-incident-date"' in page.text
+def test_case_library_carries_the_organiser_expectation():
+    published = client.get("/api/cases").json()["published"]
+    assert len(published) == 4
+    first = published[0]
+    assert first["expected"]["coverage_decision"] == "covered"
+    assert first["expected"]["required_citations"] == ["C-01", "C-05"]
+    assert {"C-01", "C-05"}.issubset(set(first["citations"]))
 
 
-def test_fraud_case_page_warns_and_does_not_accuse():
-    page = client.get("/claim/CLM-SYN-003")
-    text = page.text
-    assert "Fraud review" in text
-    assert "pas une preuve de fraude" in text
-    # The portal must never state a fraud verdict as a decision.
-    assert ">fraude<" not in text.replace("de fraude", "")
+def test_dossier_keeps_the_verdict_auditable():
+    body = client.get("/api/claims/CLM-SYN-001").json()
+    text = body["decision"]["explanation"]
+    assert body["decision"]["decision"] == "covered"
+    assert body["decision"]["route"] == "automatic"
+    assert body["decision"]["eligible_amount_eur"] == 1550
+    assert "1550 EUR" in text
+    assert {"C-01", "C-05"}.issubset(set(body["decision"]["citations"]))
+    assert body["citation_report"]["valid"] is True
 
 
-def test_decision_api_matches_the_cli():
-    from app.orchestrator import run_claim
-    from app.web import SYNTHETIC
-
-    payload = client.get("/api/decision/CLM-SYN-003").json()
-    direct = run_claim(SYNTHETIC, claim_id="CLM-SYN-003").decision
-    assert payload["decision"]["decision"] == direct.decision
-    assert payload["decision"]["route"] == direct.route
-
-
-def test_unknown_claim_is_a_404():
-    assert client.get("/claim/CLM-NOPE-999").status_code == 404
+def test_fraud_review_warns_and_never_states_a_fraud_verdict():
+    body = client.get("/api/claims/CLM-SYN-003").json()
+    assert body["decision"]["decision"] == "undetermined"
+    assert body["decision"]["route"] == "fraud_review"
+    assert body["decision"]["fraud_risk"] == "high"
+    assert any("pas une preuve de fraude" in item for item in body["decision"]["fraud_signals"])
+    assert body["decision"]["decision"] != "fraud"
 
 
-def test_portal_has_no_write_route():
+def test_the_app_has_no_write_or_send_route():
     paths = {route.path for route in app.routes}
     for path in paths:
         assert not path.startswith("/send")
         assert not path.startswith("/approve")
+    assert "/api/claims" in paths

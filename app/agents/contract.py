@@ -42,6 +42,7 @@ def extract(
     has_image: bool,
     has_document: bool,
     inconsistent: bool = False,
+    has_evidence_gap: bool = False,
     policy_document: Path | None = None,
 ) -> ContractResult:
     result = ContractResult()
@@ -61,6 +62,7 @@ def extract(
         has_image=has_image,
         has_document=has_document,
         inconsistent=inconsistent,
+        has_evidence_gap=has_evidence_gap,
         declared_amount_eur=claim.incident.estimated_amount_eur,
     )
 

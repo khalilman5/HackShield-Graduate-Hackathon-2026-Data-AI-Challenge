@@ -21,8 +21,11 @@ python -m venv .venv
 $env:PYTHONPATH="."
 ```
 
-Aucune cle API, aucun compte et aucun acces reseau ne sont necessaires. La chaine
-est entierement locale et deterministe.
+L'interface et le pipeline tournent en local. Les lecteurs IA sont optionnels : sans
+`torch`/`ultralytics`, sans Tesseract ou sans `GROQ_API_KEY`, les lecteurs
+déterministes prennent le relais et l'interface signale la capacité désactivée.
+Le coeur de décision (orchestrateur, EvidenceStore, arbitre) reste entièrement
+déterministe et ne dépend d'aucun modèle.
 
 ## Executer
 
@@ -37,12 +40,61 @@ est entierement locale et deterministe.
 # metriques sur les cas notes et sur les cas de validation
 .venv/Scripts/python.exe scripts/evaluate.py
 
-# portail de revue local, sur http://127.0.0.1:8000
-.venv/Scripts/python.exe -m uvicorn app.web:app --port 8000
+# interface + API, sur http://127.0.0.1:8000
+.venv/Scripts/python.exe -m uvicorn app.api:app --port 8000
 
 # tests
 .venv/Scripts/python.exe -m pytest
 ```
+
+Les lecteurs IA s'activent quand leurs dépendances sont présentes. Pour le
+lecteur PDF/audio Groq, exporter la clé dans le processus courant :
+
+```powershell
+$env:GROQ_API_KEY = "votre-cle"
+.venv/Scripts/python.exe -m uvicorn app.api:app --port 8000
+```
+
+Ne jamais écrire la clé dans le dépôt. `GET /api/health` indique en direct quels
+lecteurs sont disponibles, et l'interface reprend ce diagnostic dans la barre
+latérale.
+
+## Interface
+
+`app/api.py` sert une application unique, sans étape de build front-end :
+
+- **Intake** : dépôt de photos, PDF, texte et audio, formulaire de sinistre,
+  détails de police, puis exécution du pipeline complet.
+- **Cases** : les quatre cas publiés par les organisateurs, avec le résultat
+  attendu, le résultat réel et les citations requises ; le jeu de validation est
+  replié en second plan.
+- **Decision** : verdict, route, montant éligible, preuves groupées par source,
+  citations acceptées, signaux de fraude, lecteurs utilisés et export JSON de
+  l'EvidenceStore.
+
+L'interface est monochrome, en thème clair ou sombre, avec une navigation en
+dynamic island. Les fichiers acceptés sont PDF, TXT, MD, SVG, PNG, JPG, JPEG,
+WEBP, WAV, MP3, M4A et OGG (20 Mo par fichier, 60 Mo au total).
+
+### Lecteurs IA optionnels
+
+Le socle ne dépend que de `requirements.txt`. Pour activer tous les lecteurs de
+la démo :
+
+```powershell
+.venv/Scripts/python.exe -m pip install -r requirements-ai.txt
+```
+
+| Capacité | Dépendances | Repli |
+| --- | --- | --- |
+| Vision YOLO | `torch`, `ultralytics`, poids `agent/Image agent/.../claimlens_best.pt` | SVG lu par texte, photo signalée non lue |
+| OCR | `tesserocr` + binaire Tesseract + `tessdata` | couche texte uniquement |
+| PDF Groq | `GROQ_API_KEY`, `groq`, `pdfplumber` | lecteur de règles |
+| Audio Groq | `GROQ_API_KEY`, `groq` | transcript sidecar |
+| Clauses e5 | `transformers` + modèle et index locaux | récupération par mots-clés |
+
+Un lecteur indisponible n'est jamais silencieux : `/api/health` donne la raison
+exacte, et l'interface affiche `ready` ou `off` pour chaque capacité.
 
 ## Resultats
 
@@ -53,10 +105,12 @@ est entierement locale et deterministe.
 
 ![Portail de revue](results/screenshot-claim-001.png)
 
-Le portail affiche le verdict, la route, le montant eligible, chaque clause citee
-avec la raison de sa recuperation, chaque signal de fraude avec son poids, et
-toutes les lignes de l'EvidenceStore avec leur identifiant. Il est en lecture
-seule : aucun envoi de lettre, aucune ecriture de decision.
+L'interface présente le verdict, la route, le montant éligible, chaque clause citée
+avec la raison de sa récupération, chaque signal de fraude avec son poids, et
+toutes les lignes de l'EvidenceStore avec leur identifiant. La couche de décision
+reste en lecture seule : aucun envoi de lettre, aucune écriture de décision. Les
+lecteurs peuvent proposer des faits, mais seuls la validation, l'arbitre et les
+citations décident.
 
 | Cas note | Decision | Routage | Risque | Montant eligible |
 | --- | --- | --- | --- | ---: |
@@ -65,8 +119,10 @@ seule : aucun envoi de lettre, aucune ecriture de decision.
 | `CLM-SYN-003` | `undetermined` | `fraud_review` | eleve | aucun |
 | `CLM-SYN-004` | `not_covered` | `automatic` | bas | aucun |
 
-Latence moyenne : **2 a 3 ms** par dossier. Cout : **0 EUR**, aucun appel a un
-modele d'inference.
+Latence de la chaîne déterministe : **quelques millisecondes** par dossier fourni.
+Les lecteurs IA ajoutent leur propre latence (chargement YOLO au premier appel,
+OCR des pages scannées, appel Groq pour un PDF ou un audio). Coût : **0 EUR** sans
+clé Groq ; avec Groq, seuls les appels de perception/extraction sont facturés.
 
 Les details, y compris ce que le jeu de validation a corrige, sont dans
 [HOLDOUT_NOTES.md](HOLDOUT_NOTES.md) et [DECISIONS.md](DECISIONS.md).
@@ -114,8 +170,8 @@ Trois regles tenues par construction, pas par discipline :
 | Formulaire | `app/agents/form.py` | equipe STAR |
 | Texte | `app/agents/text.py` | equipe STAR |
 | Audio | `app/agents/audio.py` | equipe STAR |
-| PDF | `app/agents/document.py` | collaborateur |
-| Image | `app/agents/image.py` | collaborateur |
+| PDF | `app/readers/pdf_reader.py` | collaborateur + equipe STAR |
+| Image | `app/readers/image_reader.py` | collaborateur + equipe STAR |
 | Contrat | `app/agents/contract.py` | equipe STAR |
 | Fraude | `app/agents/fraud.py` | equipe STAR |
 | Coherence | `app/agents/consistency.py` | equipe STAR |
@@ -127,11 +183,15 @@ les expressions regulieres du devis. Les deux lecteurs produisent les memes
 
 ## Limites assumees
 
-- **Images** : l'agent image lit le texte des SVG synthetiques. Il ne lit pas de
-  photos raster. Un modele de vision est un bonus mesure, pas une dependance.
-- **PDF** : seuls les devis texte sont lus. Aucun OCR, donc aucun scan.
-- **Audio** : aucun modele de transcription n'est inclus. L'agent accepte un
-  transcript fourni et refuse d'inventer. Voir `audio.transcribe`.
+- **Images** : les SVG synthetiques sont lus par leur texte ; les photos raster
+  passent par le checkpoint YOLO `claimlens_best.pt`. Si les poids ou les
+  dependances manquent, le lecteur le declare au lieu d'inventer un dommage.
+- **PDF** : pdfplumber lit la couche texte ; Tesseract lit les pages scannees ;
+  Groq peut structurer les faits, mais chaque citation doit citer un extrait
+  present dans le document. Sans cle, un lecteur de regles produit les memes
+  `evidence_id`.
+- **Audio** : Groq whisper transcrit si la cle est presente ; sinon l'agent
+  accepte un transcript fourni et refuse d'inventer. Voir `audio.transcribe`.
 - **Fraude** : les seuils sont explicites et discutes, pas appris. Aucun cas de
   fraude confirme n'est disponible, donc precision et rappel ne sont pas calcules.
 - **Validation** : les dix cas de validation ont ete ecrits par la meme equipe que

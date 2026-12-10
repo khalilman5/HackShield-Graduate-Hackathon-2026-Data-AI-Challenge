@@ -232,6 +232,7 @@ def build_topics(
     has_image: bool,
     has_document: bool,
     inconsistent: bool,
+    has_evidence_gap: bool = False,
     declared_amount_eur: float | None,
 ) -> tuple[Topic, ...]:
     """Turn observed claim facts into retrieval topics.
@@ -284,12 +285,14 @@ def build_topics(
             )
         )
 
-    if not has_document or not has_image:
+    if not has_document or not has_image or has_evidence_gap:
         missing = []
         if not has_document:
             missing.append("no repair document")
         if not has_image:
             missing.append("no damage photo")
+        if has_evidence_gap and not missing:
+            missing.append("an attachment could not be read")
         topics.append(
             Topic(
                 name="missing_evidence",
