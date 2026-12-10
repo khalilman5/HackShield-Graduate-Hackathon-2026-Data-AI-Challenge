@@ -1,0 +1,41 @@
+{
+  "model": {
+    "model_id": "intfloat/multilingual-e5-small",
+    "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3"
+  },
+  "checks": {
+    "glass_coverage_retrieved_for_RC": true,
+    "collision_coverage_retrieved_for_RC": true,
+    "exclusions_retrieved_for_RC": true,
+    "claim_duties_retrieved_for_FA": true,
+    "supporting_documents_retrieved_for_FA": true,
+    "fraud_clause_retrieved_for_FA": true,
+    "french_glass_query_retrieves_glass_clause": true,
+    "evidence_store_unchanged": true,
+    "source_PDF_hash_matches_index": true
+  },
+  "RC_sections": [
+    "ARTICLE 4 - Accidental collision / Dommages collision",
+    "ARTICLE 3 - Windscreen and glass coverage / Bris de glace",
+    "ARTICLE 1 - Fictional policy and insured vehicle",
+    "ARTICLE 8 - Supporting documents / Pieces justificatives",
+    "ARTICLE 2 - Contract interpretation and evidence",
+    "ARTICLE 5 - Injury and third-party losses",
+    "ARTICLE 6 - General exclusions / Exclusions generales",
+    "ARTICLE 7 - Reporting the incident / Declaration du sinistre",
+    "ARTICLE 10 - Duplicate payments and recoveries",
+    "ARTICLE 9 - False declarations and fabricated evidence / Fausses declarations"
+  ],
+  "FA_sections": [
+    "ARTICLE 7 - Reporting the incident / Declaration du sinistre",
+    "ARTICLE 9 - False declarations and fabricated evidence / Fausses declarations",
+    "ARTICLE 8 - Supporting documents / Pieces justificatives",
+    "ARTICLE 6 - General exclusions / Exclusions generales",
+    "ARTICLE 2 - Contract interpretation and evidence",
+    "ARTICLE 4 - Accidental collision / Dommages collision",
+    "ARTICLE 1 - Fictional policy and insured vehicle",
+    "ARTICLE 10 - Duplicate payments and recoveries",
+    "ARTICLE 5 - Injury and third-party losses",
+    "ARTICLE 3 - Windscreen and glass coverage / Bris de glace"
+  ]
+}

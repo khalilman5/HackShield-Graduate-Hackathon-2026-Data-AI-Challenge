@@ -1,0 +1,618 @@
+{
+  "claim_id": "clm_8a83f325e63745248fb85f7ae8279066",
+  "model": {
+    "model_id": "intfloat/multilingual-e5-small",
+    "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3"
+  },
+  "documents": [
+    {
+      "document_id": "doc_7470f528a28088e21e7d",
+      "document": "fictional_motor_contract.pdf",
+      "source_path": "C:\\Users\\elgar\\OneDrive\\Desktop\\AXA\\HackShield-Graduate-Hackathon-2026-Data-AI-Challenge\\agent\\RAG\\demo\\fictional_motor_contract.pdf",
+      "sha256": "7470f528a28088e21e7ddf6cf484b0a1eff5b7a4f027fb057138dc60c264004c"
+    }
+  ],
+  "warnings": [],
+  "score_note": "Ranking scores are retrieval signals, not coverage or fraud confidence. Empty results do not prove a clause is absent.",
+  "results": {
+    "RC": {
+      "status": "retrieved",
+      "queries": [
+        {
+          "query_id": "rc_q1",
+          "text": "Motor insurance coverage for the reported damage and accident. Garanties dommages collision bris de glace. Reported facts: damage type: broken glass; ",
+          "evidence_ids": [
+            "ev_3cb18bec598744038be2b75ee25ed912"
+          ]
+        },
+        {
+          "query_id": "rc_q2",
+          "text": "Motor insurance coverage for the reported damage and accident. Garanties dommages collision bris de glace. Reported facts: accident date value: 7 December 2026; accident time value: 08:45; location value: Mohammed VI Boulevard in Oujda, Morocco; collision description value: A blue Toyota Corolla driven by Daniel Example struck the rear of a stationary white Ford Fiesta driven by Emma Sample.; striking parties value: Toyota Corolla driven by Daniel Example; struck parties value: Ford Fiesta driven by Emma Sample; vehicles involved value: Toyota Corolla (registration TEST-101); vehicles involved value: Ford Fiesta (registration TEST-202); injuries value: Emma Sample reported mild neck pain; injuries value: Olivia Demo reported no injuries; witnesses value: Noah Test; other details value: road was wet following rainfall, but visibility was good; other details value: Police attended the scene and recorded reference DEMO-POL-047; ",
+          "evidence_ids": [
+            "ev_79706d3f4e384fafa50021653a61341f"
+          ]
+        },
+        {
+          "query_id": "rc_q3",
+          "text": "Motor insurance coverage for the reported damage and accident. Garanties dommages collision bris de glace.",
+          "evidence_ids": []
+        },
+        {
+          "query_id": "rc_q4",
+          "text": "What are the general exclusions from motor insurance cover? Exclusions generales: dommages intentionnels, dommages preexistants, usure, alcool, dates et territoire.",
+          "evidence_ids": []
+        },
+        {
+          "query_id": "rc_q5",
+          "text": "Policy schedule, insured vehicle, period of cover, deductible and compensation limits. Conditions particulieres franchise plafonds garanties.",
+          "evidence_ids": []
+        }
+      ],
+      "candidate_count": 15,
+      "clauses": [
+        {
+          "clause_id": "cl_98e31f4dcaa2750be8c0",
+          "document_id": "doc_7470f528a28088e21e7d",
+          "document": "fictional_motor_contract.pdf",
+          "page": 2,
+          "extraction_status": "ok",
+          "quote": " ARTICLE 4 - Accidental collision / Dommages collision                    \n                                                                                  \n         Physical damage to the insured vehicle caused by an accidental collision with another vehicle or\n         a fixed object is covered, including a rear-end impact while the insured vehicle is stationary.\n                                                                                  \n         Covered physical parts may include the bumper, boot lid, body panels and lights. The deductible\n         is EUR 250 and the maximum payment is EUR 10000 per collision. General exclusions and the\n         policy schedule remain applicable.                                       \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n        VeriClaim demo | DEMO-MOTOR-001                              Page 2 / 5",
+          "char_start": 2166,
+          "char_end": 5308,
+          "is_continuation": false,
+          "continues": false,
+          "section": "ARTICLE 4 - Accidental collision / Dommages collision",
+          "retrieval_score": 0.158506,
+          "semantic_similarity": 0.879844,
+          "keyword_score": 12.756727,
+          "matched_query_ids": [
+            "rc_q1",
+            "rc_q2",
+            "rc_q3",
+            "rc_q4",
+            "rc_q5"
+          ],
+          "related_evidence_ids": [
+            "ev_3cb18bec598744038be2b75ee25ed912",
+            "ev_79706d3f4e384fafa50021653a61341f"
+          ]
+        },
+        {
+          "clause_id": "cl_8eb53969f7ea33ed4d30",
+          "document_id": "doc_7470f528a28088e21e7d",
+          "document": "fictional_motor_contract.pdf",
+          "page": 2,
+          "extraction_status": "ok",
+          "quote": " ARTICLE 3 - Windscreen and glass coverage / Bris de glace                \n                                                                                  \n         Accidental breakage of the insured vehicle's windscreen, rear window or side windows is\n         covered when the damage occurs during the insured period. Stone impact and accidental glass\n                                                                                  \n         cracking are included. Cosmetic marks that do not break the glass are excluded from this glass\n         guarantee. The deductible is EUR 75 per glass incident and the maximum payment is EUR 1000\n         per incident. The claimant must connect the glass damage to the reported incident. The\n                                                                                  \n         exclusions in Article 6 apply.                                           \n                                                                                  \n",
+          "char_start": 1170,
+          "char_end": 2158,
+          "is_continuation": false,
+          "continues": false,
+          "section": "ARTICLE 3 - Windscreen and glass coverage / Bris de glace",
+          "retrieval_score": 0.157199,
+          "semantic_similarity": 0.880789,
+          "keyword_score": 13.205127,
+          "matched_query_ids": [
+            "rc_q1",
+            "rc_q2",
+            "rc_q3",
+            "rc_q4",
+            "rc_q5"
+          ],
+          "related_evidence_ids": [
+            "ev_3cb18bec598744038be2b75ee25ed912",
+            "ev_79706d3f4e384fafa50021653a61341f"
+          ]
+        },
+        {
+          "clause_id": "cl_7c1efc3d1eb3bc10ff2c",
+          "document_id": "doc_7470f528a28088e21e7d",
+          "document": "fictional_motor_contract.pdf",
+          "page": 1,
+          "extraction_status": "ok",
+          "quote": " ARTICLE 1 - Fictional policy and insured vehicle                         \n                                                                                  \n         This is a fictional test contract, reference DEMO-MOTOR-001. It creates no insurance rights. For\n         this test only, the insured vehicle is a white Ford Fiesta, registration TEST-202. Coverage applies\n                                                                                  \n         from 1 December 2026 through 31 December 2026 inclusive, in Morocco. A different vehicle,\n         date or territory requires verification against the applicable policy schedule.\n                                                                                  \n",
+          "char_start": 1170,
+          "char_end": 1897,
+          "is_continuation": false,
+          "continues": false,
+          "section": "ARTICLE 1 - Fictional policy and insured vehicle",
+          "retrieval_score": 0.150971,
+          "semantic_similarity": 0.886378,
+          "keyword_score": 32.572405,
+          "matched_query_ids": [
+            "rc_q1",
+            "rc_q2",
+            "rc_q3",
+            "rc_q4",
+            "rc_q5"
+          ],
+          "related_evidence_ids": [
+            "ev_3cb18bec598744038be2b75ee25ed912",
+            "ev_79706d3f4e384fafa50021653a61341f"
+          ]
+        },
+        {
+          "clause_id": "cl_e7acdb46f99d5aa5f4ba",
+          "document_id": "doc_7470f528a28088e21e7d",
+          "document": "fictional_motor_contract.pdf",
+          "page": 4,
+          "extraction_status": "ok",
+          "quote": " ARTICLE 8 - Supporting documents / Pieces justificatives                 \n                                                                                  \n         Provide damage photos, a repair estimate or invoice and the accident statement when available.\n         For a collision, include the other vehicle details and a police reference if police attended. Repair\n         amounts must be supported by an estimate or invoice; do not infer costs from an image\n                                                                                  \n         confidence score. Preserve original documents and explain any discrepancies between the\n         invoice, images and reported event.                                      \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n        VeriClaim demo | DEMO-MOTOR-001                              Page 4 / 5",
+          "char_start": 2088,
+          "char_end": 5304,
+          "is_continuation": false,
+          "continues": false,
+          "section": "ARTICLE 8 - Supporting documents / Pieces justificatives",
+          "retrieval_score": 0.1488,
+          "semantic_similarity": 0.855095,
+          "keyword_score": 20.541863,
+          "matched_query_ids": [
+            "rc_q1",
+            "rc_q2",
+            "rc_q3",
+            "rc_q4",
+            "rc_q5"
+          ],
+          "related_evidence_ids": [
+            "ev_3cb18bec598744038be2b75ee25ed912",
+            "ev_79706d3f4e384fafa50021653a61341f"
+          ]
+        },
+        {
+          "clause_id": "cl_658aae5ba1fa51e4d81a",
+          "document_id": "doc_7470f528a28088e21e7d",
+          "document": "fictional_motor_contract.pdf",
+          "page": 1,
+          "extraction_status": "ok",
+          "quote": " ARTICLE 2 - Contract interpretation and evidence                         \n                                                                                  \n         Coverage depends on the reported loss, the insured vehicle, the period of cover and all\n                                                                                  \n         applicable exclusions. An image showing damage does not by itself establish when or how the\n         damage occurred. Review the coverage articles together with Articles 6, 7, 8 and 9. The retrieval\n         of a clause is not a decision accepting or rejecting a claim.            \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n        VeriClaim demo | DEMO-MOTOR-001                              Page 1 / 5",
+          "char_start": 1905,
+          "char_end": 5269,
+          "is_continuation": false,
+          "continues": false,
+          "section": "ARTICLE 2 - Contract interpretation and evidence",
+          "retrieval_score": 0.145516,
+          "semantic_similarity": 0.839114,
+          "keyword_score": 10.881938,
+          "matched_query_ids": [
+            "rc_q1",
+            "rc_q2",
+            "rc_q3",
+            "rc_q4",
+            "rc_q5"
+          ],
+          "related_evidence_ids": [
+            "ev_3cb18bec598744038be2b75ee25ed912",
+            "ev_79706d3f4e384fafa50021653a61341f"
+          ]
+        },
+        {
+          "clause_id": "cl_000c1c824b9b9497e780",
+          "document_id": "doc_7470f528a28088e21e7d",
+          "document": "fictional_motor_contract.pdf",
+          "page": 3,
+          "extraction_status": "ok",
+          "quote": " ARTICLE 5 - Injury and third-party losses                                \n                                                                                  \n         The own-damage benefits in Articles 3 and 4 do not pay medical expenses, personal injury\n         compensation or damage to a third party's vehicle. An injury report must be assessed under a\n                                                                                  \n         separately purchased liability or personal accident guarantee; no such guarantee is included in\n         this fictional contract. A report of neck pain alone does not establish a covered own-vehicle\n         repair cost.                                                             \n                                                                                  \n                                                                                  \n",
+          "char_start": 1170,
+          "char_end": 2068,
+          "is_continuation": false,
+          "continues": false,
+          "section": "ARTICLE 5 - Injury and third-party losses",
+          "retrieval_score": 0.144287,
+          "semantic_similarity": 0.851534,
+          "keyword_score": 11.420427,
+          "matched_query_ids": [
+            "rc_q1",
+            "rc_q2",
+            "rc_q3",
+            "rc_q4",
+            "rc_q5"
+          ],
+          "related_evidence_ids": [
+            "ev_3cb18bec598744038be2b75ee25ed912",
+            "ev_79706d3f4e384fafa50021653a61341f"
+          ]
+        },
+        {
+          "clause_id": "cl_d419cdd71e43886725b7",
+          "document_id": "doc_7470f528a28088e21e7d",
+          "document": "fictional_motor_contract.pdf",
+          "page": 3,
+          "extraction_status": "ok",
+          "quote": " ARTICLE 6 - General exclusions / Exclusions generales                    \n                                                                                  \n         Damage deliberately caused by the claimant, pre-existing damage and ordinary wear and tear\n         are excluded. Damage outside the insured dates or territory is excluded. Driving while\n         intoxicated is excluded only when reliable evidence establishes the excluded circumstances. An\n                                                                                  \n         inconsistency or a low-confidence image detection alone is not sufficient to establish intentional\n         conduct or an exclusion.                                                 \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n        VeriClaim demo | DEMO-MOTOR-001                              Page 3 / 5",
+          "char_start": 2076,
+          "char_end": 5294,
+          "is_continuation": false,
+          "continues": false,
+          "section": "ARTICLE 6 - General exclusions / Exclusions generales",
+          "retrieval_score": 0.143359,
+          "semantic_similarity": 0.901518,
+          "keyword_score": 9.553897,
+          "matched_query_ids": [
+            "rc_q1",
+            "rc_q2",
+            "rc_q3",
+            "rc_q4",
+            "rc_q5"
+          ],
+          "related_evidence_ids": [
+            "ev_3cb18bec598744038be2b75ee25ed912",
+            "ev_79706d3f4e384fafa50021653a61341f"
+          ]
+        },
+        {
+          "clause_id": "cl_e8bcc14588c71cd183d5",
+          "document_id": "doc_7470f528a28088e21e7d",
+          "document": "fictional_motor_contract.pdf",
+          "page": 4,
+          "extraction_status": "ok",
+          "quote": " ARTICLE 7 - Reporting the incident / Declaration du sinistre             \n                                                                                  \n         The claimant must report the incident within five working days after becoming aware of it and\n         provide the policy reference, accident date and place, vehicle identification and a description of\n                                                                                  \n         what happened. When photos and a written report appear to describe different damage, request\n         clarification and additional source evidence before reaching a conclusion. A late report requires\n         review of the circumstances and does not automatically prove fraud.      \n                                                                                  \n                                                                                  \n",
+          "char_start": 1170,
+          "char_end": 2080,
+          "is_continuation": false,
+          "continues": false,
+          "section": "ARTICLE 7 - Reporting the incident / Declaration du sinistre",
+          "retrieval_score": 0.141794,
+          "semantic_similarity": 0.82947,
+          "keyword_score": 12.194522,
+          "matched_query_ids": [
+            "rc_q1",
+            "rc_q2",
+            "rc_q3",
+            "rc_q4",
+            "rc_q5"
+          ],
+          "related_evidence_ids": [
+            "ev_3cb18bec598744038be2b75ee25ed912",
+            "ev_79706d3f4e384fafa50021653a61341f"
+          ]
+        },
+        {
+          "clause_id": "cl_eed6ed877a420ee3ceb2",
+          "document_id": "doc_7470f528a28088e21e7d",
+          "document": "fictional_motor_contract.pdf",
+          "page": 5,
+          "extraction_status": "ok",
+          "quote": " ARTICLE 10 - Duplicate payments and recoveries                           \n                                                                                  \n         The same repair expense must not be paid twice. Compare invoice numbers, vehicle identity,\n         loss dates and previous payments when available. A shared damage category or similar\n                                                                                  \n         photograph alone does not establish a duplicate claim. Unconfirmed duplication must remain a\n         review concern until supported by records.                               \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n        VeriClaim demo | DEMO-MOTOR-001                              Page 5 / 5",
+          "char_start": 2188,
+          "char_end": 5294,
+          "is_continuation": false,
+          "continues": false,
+          "section": "ARTICLE 10 - Duplicate payments and recoveries",
+          "retrieval_score": 0.13553,
+          "semantic_similarity": 0.816526,
+          "keyword_score": 4.809536,
+          "matched_query_ids": [
+            "rc_q1",
+            "rc_q2",
+            "rc_q3",
+            "rc_q4",
+            "rc_q5"
+          ],
+          "related_evidence_ids": [
+            "ev_3cb18bec598744038be2b75ee25ed912",
+            "ev_79706d3f4e384fafa50021653a61341f"
+          ]
+        },
+        {
+          "clause_id": "cl_598b38172d06c16ad836",
+          "document_id": "doc_7470f528a28088e21e7d",
+          "document": "fictional_motor_contract.pdf",
+          "page": 5,
+          "extraction_status": "ok",
+          "quote": " ARTICLE 9 - False declarations and fabricated evidence / Fausses declarations\n                                                                                  \n         A knowingly false material statement, a fabricated repair invoice, a manipulated photo submitted\n         to misrepresent the incident or an intentional duplicate claim must be referred for investigation. A\n                                                                                  \n         fraud finding requires supporting evidence of deliberate deception. Missing information, OCR\n         mistakes, conflicting accounts or different damage types alone must not be treated as\n         established fraud. Link every concern to the original evidence items and give the claimant an\n                                                                                  \n         opportunity to clarify.                                                  \n                                                                                  \n",
+          "char_start": 1170,
+          "char_end": 2180,
+          "is_continuation": false,
+          "continues": false,
+          "section": "ARTICLE 9 - False declarations and fabricated evidence / Fausses declarations",
+          "retrieval_score": 0.135376,
+          "semantic_similarity": 0.807943,
+          "keyword_score": 4.516361,
+          "matched_query_ids": [
+            "rc_q1",
+            "rc_q2",
+            "rc_q3",
+            "rc_q4",
+            "rc_q5"
+          ],
+          "related_evidence_ids": [
+            "ev_3cb18bec598744038be2b75ee25ed912",
+            "ev_79706d3f4e384fafa50021653a61341f"
+          ]
+        }
+      ]
+    },
+    "FA": {
+      "status": "retrieved",
+      "queries": [
+        {
+          "query_id": "fa_q1",
+          "text": "Claim declaration duties, supporting evidence, invoices and accident statements. Obligations declaration justificatifs sinistre. Reported facts: damage type: broken glass; ",
+          "evidence_ids": [
+            "ev_3cb18bec598744038be2b75ee25ed912"
+          ]
+        },
+        {
+          "query_id": "fa_q2",
+          "text": "Claim declaration duties, supporting evidence, invoices and accident statements. Obligations declaration justificatifs sinistre. Reported facts: accident date value: 7 December 2026; accident time value: 08:45; location value: Mohammed VI Boulevard in Oujda, Morocco; collision description value: A blue Toyota Corolla driven by Daniel Example struck the rear of a stationary white Ford Fiesta driven by Emma Sample.; striking parties value: Toyota Corolla driven by Daniel Example; struck parties value: Ford Fiesta driven by Emma Sample; vehicles involved value: Toyota Corolla (registration TEST-101); vehicles involved value: Ford Fiesta (registration TEST-202); injuries value: Emma Sample reported mild neck pain; injuries value: Olivia Demo reported no injuries; witnesses value: Noah Test; other details value: road was wet following rainfall, but visibility was good; other details value: Police attended the scene and recorded reference DEMO-POL-047; ",
+          "evidence_ids": [
+            "ev_79706d3f4e384fafa50021653a61341f"
+          ]
+        },
+        {
+          "query_id": "fa_q3",
+          "text": "Claim declaration duties, supporting evidence, invoices and accident statements. Obligations declaration justificatifs sinistre.",
+          "evidence_ids": []
+        },
+        {
+          "query_id": "fa_q4",
+          "text": "Fraud intentional misrepresentation fabricated evidence duplicate claims and false declarations. Fraude fausse declaration preuves falsifiees.",
+          "evidence_ids": []
+        }
+      ],
+      "candidate_count": 15,
+      "clauses": [
+        {
+          "clause_id": "cl_e8bcc14588c71cd183d5",
+          "document_id": "doc_7470f528a28088e21e7d",
+          "document": "fictional_motor_contract.pdf",
+          "page": 4,
+          "extraction_status": "ok",
+          "quote": " ARTICLE 7 - Reporting the incident / Declaration du sinistre             \n                                                                                  \n         The claimant must report the incident within five working days after becoming aware of it and\n         provide the policy reference, accident date and place, vehicle identification and a description of\n                                                                                  \n         what happened. When photos and a written report appear to describe different damage, request\n         clarification and additional source evidence before reaching a conclusion. A late report requires\n         review of the circumstances and does not automatically prove fraud.      \n                                                                                  \n                                                                                  \n",
+          "char_start": 1170,
+          "char_end": 2080,
+          "is_continuation": false,
+          "continues": false,
+          "section": "ARTICLE 7 - Reporting the incident / Declaration du sinistre",
+          "retrieval_score": 0.126023,
+          "semantic_similarity": 0.852639,
+          "keyword_score": 16.518515,
+          "matched_query_ids": [
+            "fa_q1",
+            "fa_q2",
+            "fa_q3",
+            "fa_q4"
+          ],
+          "related_evidence_ids": [
+            "ev_3cb18bec598744038be2b75ee25ed912",
+            "ev_79706d3f4e384fafa50021653a61341f"
+          ]
+        },
+        {
+          "clause_id": "cl_598b38172d06c16ad836",
+          "document_id": "doc_7470f528a28088e21e7d",
+          "document": "fictional_motor_contract.pdf",
+          "page": 5,
+          "extraction_status": "ok",
+          "quote": " ARTICLE 9 - False declarations and fabricated evidence / Fausses declarations\n                                                                                  \n         A knowingly false material statement, a fabricated repair invoice, a manipulated photo submitted\n         to misrepresent the incident or an intentional duplicate claim must be referred for investigation. A\n                                                                                  \n         fraud finding requires supporting evidence of deliberate deception. Missing information, OCR\n         mistakes, conflicting accounts or different damage types alone must not be treated as\n         established fraud. Link every concern to the original evidence items and give the claimant an\n                                                                                  \n         opportunity to clarify.                                                  \n                                                                                  \n",
+          "char_start": 1170,
+          "char_end": 2180,
+          "is_continuation": false,
+          "continues": false,
+          "section": "ARTICLE 9 - False declarations and fabricated evidence / Fausses declarations",
+          "retrieval_score": 0.124691,
+          "semantic_similarity": 0.89784,
+          "keyword_score": 16.237307,
+          "matched_query_ids": [
+            "fa_q1",
+            "fa_q2",
+            "fa_q3",
+            "fa_q4"
+          ],
+          "related_evidence_ids": [
+            "ev_3cb18bec598744038be2b75ee25ed912",
+            "ev_79706d3f4e384fafa50021653a61341f"
+          ]
+        },
+        {
+          "clause_id": "cl_e7acdb46f99d5aa5f4ba",
+          "document_id": "doc_7470f528a28088e21e7d",
+          "document": "fictional_motor_contract.pdf",
+          "page": 4,
+          "extraction_status": "ok",
+          "quote": " ARTICLE 8 - Supporting documents / Pieces justificatives                 \n                                                                                  \n         Provide damage photos, a repair estimate or invoice and the accident statement when available.\n         For a collision, include the other vehicle details and a police reference if police attended. Repair\n         amounts must be supported by an estimate or invoice; do not infer costs from an image\n                                                                                  \n         confidence score. Preserve original documents and explain any discrepancies between the\n         invoice, images and reported event.                                      \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n        VeriClaim demo | DEMO-MOTOR-001                              Page 4 / 5",
+          "char_start": 2088,
+          "char_end": 5304,
+          "is_continuation": false,
+          "continues": false,
+          "section": "ARTICLE 8 - Supporting documents / Pieces justificatives",
+          "retrieval_score": 0.12427,
+          "semantic_similarity": 0.864259,
+          "keyword_score": 20.190479,
+          "matched_query_ids": [
+            "fa_q1",
+            "fa_q2",
+            "fa_q3",
+            "fa_q4"
+          ],
+          "related_evidence_ids": [
+            "ev_3cb18bec598744038be2b75ee25ed912",
+            "ev_79706d3f4e384fafa50021653a61341f"
+          ]
+        },
+        {
+          "clause_id": "cl_d419cdd71e43886725b7",
+          "document_id": "doc_7470f528a28088e21e7d",
+          "document": "fictional_motor_contract.pdf",
+          "page": 3,
+          "extraction_status": "ok",
+          "quote": " ARTICLE 6 - General exclusions / Exclusions generales                    \n                                                                                  \n         Damage deliberately caused by the claimant, pre-existing damage and ordinary wear and tear\n         are excluded. Damage outside the insured dates or territory is excluded. Driving while\n         intoxicated is excluded only when reliable evidence establishes the excluded circumstances. An\n                                                                                  \n         inconsistency or a low-confidence image detection alone is not sufficient to establish intentional\n         conduct or an exclusion.                                                 \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n        VeriClaim demo | DEMO-MOTOR-001                              Page 3 / 5",
+          "char_start": 2076,
+          "char_end": 5294,
+          "is_continuation": false,
+          "continues": false,
+          "section": "ARTICLE 6 - General exclusions / Exclusions generales",
+          "retrieval_score": 0.118397,
+          "semantic_similarity": 0.835718,
+          "keyword_score": 4.87684,
+          "matched_query_ids": [
+            "fa_q1",
+            "fa_q2",
+            "fa_q3",
+            "fa_q4"
+          ],
+          "related_evidence_ids": [
+            "ev_3cb18bec598744038be2b75ee25ed912",
+            "ev_79706d3f4e384fafa50021653a61341f"
+          ]
+        },
+        {
+          "clause_id": "cl_658aae5ba1fa51e4d81a",
+          "document_id": "doc_7470f528a28088e21e7d",
+          "document": "fictional_motor_contract.pdf",
+          "page": 1,
+          "extraction_status": "ok",
+          "quote": " ARTICLE 2 - Contract interpretation and evidence                         \n                                                                                  \n         Coverage depends on the reported loss, the insured vehicle, the period of cover and all\n                                                                                  \n         applicable exclusions. An image showing damage does not by itself establish when or how the\n         damage occurred. Review the coverage articles together with Articles 6, 7, 8 and 9. The retrieval\n         of a clause is not a decision accepting or rejecting a claim.            \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n        VeriClaim demo | DEMO-MOTOR-001                              Page 1 / 5",
+          "char_start": 1905,
+          "char_end": 5269,
+          "is_continuation": false,
+          "continues": false,
+          "section": "ARTICLE 2 - Contract interpretation and evidence",
+          "retrieval_score": 0.117385,
+          "semantic_similarity": 0.834536,
+          "keyword_score": 10.880471,
+          "matched_query_ids": [
+            "fa_q1",
+            "fa_q2",
+            "fa_q3",
+            "fa_q4"
+          ],
+          "related_evidence_ids": [
+            "ev_3cb18bec598744038be2b75ee25ed912",
+            "ev_79706d3f4e384fafa50021653a61341f"
+          ]
+        },
+        {
+          "clause_id": "cl_98e31f4dcaa2750be8c0",
+          "document_id": "doc_7470f528a28088e21e7d",
+          "document": "fictional_motor_contract.pdf",
+          "page": 2,
+          "extraction_status": "ok",
+          "quote": " ARTICLE 4 - Accidental collision / Dommages collision                    \n                                                                                  \n         Physical damage to the insured vehicle caused by an accidental collision with another vehicle or\n         a fixed object is covered, including a rear-end impact while the insured vehicle is stationary.\n                                                                                  \n         Covered physical parts may include the bumper, boot lid, body panels and lights. The deductible\n         is EUR 250 and the maximum payment is EUR 10000 per collision. General exclusions and the\n         policy schedule remain applicable.                                       \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n        VeriClaim demo | DEMO-MOTOR-001                              Page 2 / 5",
+          "char_start": 2166,
+          "char_end": 5308,
+          "is_continuation": false,
+          "continues": false,
+          "section": "ARTICLE 4 - Accidental collision / Dommages collision",
+          "retrieval_score": 0.117206,
+          "semantic_similarity": 0.857966,
+          "keyword_score": 10.609026,
+          "matched_query_ids": [
+            "fa_q1",
+            "fa_q2",
+            "fa_q3",
+            "fa_q4"
+          ],
+          "related_evidence_ids": [
+            "ev_3cb18bec598744038be2b75ee25ed912",
+            "ev_79706d3f4e384fafa50021653a61341f"
+          ]
+        },
+        {
+          "clause_id": "cl_7c1efc3d1eb3bc10ff2c",
+          "document_id": "doc_7470f528a28088e21e7d",
+          "document": "fictional_motor_contract.pdf",
+          "page": 1,
+          "extraction_status": "ok",
+          "quote": " ARTICLE 1 - Fictional policy and insured vehicle                         \n                                                                                  \n         This is a fictional test contract, reference DEMO-MOTOR-001. It creates no insurance rights. For\n         this test only, the insured vehicle is a white Ford Fiesta, registration TEST-202. Coverage applies\n                                                                                  \n         from 1 December 2026 through 31 December 2026 inclusive, in Morocco. A different vehicle,\n         date or territory requires verification against the applicable policy schedule.\n                                                                                  \n",
+          "char_start": 1170,
+          "char_end": 1897,
+          "is_continuation": false,
+          "continues": false,
+          "section": "ARTICLE 1 - Fictional policy and insured vehicle",
+          "retrieval_score": 0.114829,
+          "semantic_similarity": 0.878398,
+          "keyword_score": 29.013718,
+          "matched_query_ids": [
+            "fa_q1",
+            "fa_q2",
+            "fa_q3",
+            "fa_q4"
+          ],
+          "related_evidence_ids": [
+            "ev_3cb18bec598744038be2b75ee25ed912",
+            "ev_79706d3f4e384fafa50021653a61341f"
+          ]
+        },
+        {
+          "clause_id": "cl_eed6ed877a420ee3ceb2",
+          "document_id": "doc_7470f528a28088e21e7d",
+          "document": "fictional_motor_contract.pdf",
+          "page": 5,
+          "extraction_status": "ok",
+          "quote": " ARTICLE 10 - Duplicate payments and recoveries                           \n                                                                                  \n         The same repair expense must not be paid twice. Compare invoice numbers, vehicle identity,\n         loss dates and previous payments when available. A shared damage category or similar\n                                                                                  \n         photograph alone does not establish a duplicate claim. Unconfirmed duplication must remain a\n         review concern until supported by records.                               \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n                                                                                  \n        VeriClaim demo | DEMO-MOTOR-001                              Page 5 / 5",
+          "char_start": 2188,
+          "char_end": 5294,
+          "is_continuation": false,
+          "continues": false,
+          "section": "ARTICLE 10 - Duplicate payments and recoveries",
+          "retrieval_score": 0.11475,
+          "semantic_similarity": 0.818203,
+          "keyword_score": 5.302837,
+          "matched_query_ids": [
+            "fa_q1",
+            "fa_q2",
+            "fa_q3",
+            "fa_q4"
+          ],
+          "related_evidence_ids": [
+            "ev_3cb18bec598744038be2b75ee25ed912",
+            "ev_79706d3f4e384fafa50021653a61341f"
+          ]
+        },
+        {
+          "clause_id": "cl_000c1c824b9b9497e780",
+          "document_id": "doc_7470f528a28088e21e7d",
+          "document": "fictional_motor_contract.pdf",
+          "page": 3,
+          "extraction_status": "ok",
+          "quote": " ARTICLE 5 - Injury and third-party losses                                \n                                                                                  \n         The own-damage benefits in Articles 3 and 4 do not pay medical expenses, personal injury\n         compensation or damage to a third party's vehicle. An injury report must be assessed under a\n                                                                                  \n         separately purchased liability or personal accident guarantee; no such guarantee is included in\n         this fictional contract. A report of neck pain alone does not establish a covered own-vehicle\n         repair cost.                                                             \n                                                                                  \n                                                                                  \n",
+          "char_start": 1170,
+          "char_end": 2068,
+          "is_continuation": false,
+          "continues": false,
+          "section": "ARTICLE 5 - Injury and third-party losses",
+          "retrieval_score": 0.114488,
+          "semantic_similarity": 0.823343,
+          "keyword_score": 10.873213,
+          "matched_query_ids": [
+            "fa_q1",
+            "fa_q2",
+            "fa_q3",
+            "fa_q4"
+          ],
+          "related_evidence_ids": [
+            "ev_3cb18bec598744038be2b75ee25ed912",
+            "ev_79706d3f4e384fafa50021653a61341f"
+          ]
+        },
+        {
+          "clause_id": "cl_8eb53969f7ea33ed4d30",
+          "document_id": "doc_7470f528a28088e21e7d",
+          "document": "fictional_motor_contract.pdf",
+          "page": 2,
+          "extraction_status": "ok",
+          "quote": " ARTICLE 3 - Windscreen and glass coverage / Bris de glace                \n                                                                                  \n         Accidental breakage of the insured vehicle's windscreen, rear window or side windows is\n         covered when the damage occurs during the insured period. Stone impact and accidental glass\n                                                                                  \n         cracking are included. Cosmetic marks that do not break the glass are excluded from this glass\n         guarantee. The deductible is EUR 75 per glass incident and the maximum payment is EUR 1000\n         per incident. The claimant must connect the glass damage to the reported incident. The\n                                                                                  \n         exclusions in Article 6 apply.                                           \n                                                                                  \n",
+          "char_start": 1170,
+          "char_end": 2158,
+          "is_continuation": false,
+          "continues": false,
+          "section": "ARTICLE 3 - Windscreen and glass coverage / Bris de glace",
+          "retrieval_score": 0.114449,
+          "semantic_similarity": 0.843968,
+          "keyword_score": 6.624652,
+          "matched_query_ids": [
+            "fa_q1",
+            "fa_q2",
+            "fa_q3",
+            "fa_q4"
+          ],
+          "related_evidence_ids": [
+            "ev_3cb18bec598744038be2b75ee25ed912",
+            "ev_79706d3f4e384fafa50021653a61341f"
+          ]
+        }
+      ]
+    }
+  }
+}

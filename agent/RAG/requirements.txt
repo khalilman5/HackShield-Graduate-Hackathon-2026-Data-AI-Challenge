@@ -1,0 +1,7 @@
+torch>=2.6,<3
+transformers==4.49.0
+sentencepiece==0.2.1
+numpy>=1.26,<3
+pdfplumber>=0.11.5,<0.12
+tesserocr==2.13.0
+reportlab>=4,<6
