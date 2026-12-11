@@ -2,12 +2,17 @@
 
 from __future__ import annotations
 
+import sys
 from pathlib import Path
 
-from app.orchestrator import run_claim
+REPO_ROOT = Path(__file__).resolve().parents[1]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+from app.orchestrator import run_claim  # noqa: E402
 
 
-CLAIMS = Path("data/synthetic-dataset/claims.json")
+CLAIMS = REPO_ROOT / "data" / "synthetic-dataset" / "claims.json"
 CASE_IDS = ["CLM-SYN-001", "CLM-SYN-002", "CLM-SYN-003", "CLM-SYN-004"]
 
 

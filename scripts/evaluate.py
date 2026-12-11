@@ -15,12 +15,15 @@ from __future__ import annotations
 import json
 import statistics
 import time
+import sys
 from pathlib import Path
 
-from app.agents.fraud import SIGNAL_WEIGHTS
-from app.orchestrator import run_claim
-
 REPO_ROOT = Path(__file__).resolve().parents[1]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+from app.agents.fraud import SIGNAL_WEIGHTS  # noqa: E402
+from app.orchestrator import run_claim  # noqa: E402
 LABELLED = REPO_ROOT / "data" / "synthetic-dataset" / "claims.json"
 LABELLED_EXPECTED = REPO_ROOT / "data" / "synthetic-dataset" / "expected-results.json"
 HOLDOUT = REPO_ROOT / "data" / "holdout" / "claims.json"
@@ -131,11 +134,11 @@ def main() -> int:
         "holdout": {"metrics": holdout_metrics, "rows": holdout_rows},
         "signal_weights": SIGNAL_WEIGHTS,
         "unmeasured": [
-            "no real-world claims: every case is synthetic",
-            "no false-positive or false-negative fraud rate: the held-out set has no confirmed fraud labels",
-            "no LLM cost or token count: the pipeline makes no model call",
-            "the PDF agent handles the synthetic text estimate only, not scanned documents",
-            "the image agent reads SVG text, not raster photos",
+            "aucun sinistre réel : tous les cas sont synthétiques",
+            "aucun taux de faux positifs ou faux négatifs de fraude : le jeu de validation n'a pas de fraude confirmée",
+            "aucun coût ni nombre de jetons de modèle : le pipeline n'appelle aucun modèle",
+            "le lecteur PDF lit texte et scans, mais une mise en page très dégradée reste hors périmètre",
+            "le lecteur image dépend du checkpoint YOLO fourni ; sans poids, il lit le texte SVG au lieu d'inventer un dommage",
         ],
     }
 
@@ -150,38 +153,38 @@ def main() -> int:
 
 
 def _markdown(report: dict) -> str:
-    lines = ["# Evaluation report", "", "All cases are synthetic and run offline.", ""]
-    for section, title in (("labelled", "Labelled cases"), ("holdout", "Held-out cases")):
+    lines = ["# Rapport d'évaluation", "", "Tous les cas sont synthétiques et exécutés hors ligne.", ""]
+    for section, title in (("labelled", "Cas étiquetés"), ("holdout", "Cas de validation")):
         metrics = report[section]["metrics"]
         rows = report[section]["rows"]
         lines.append(f"## {title}")
         lines.append("")
-        lines.append("| Metric | Value |")
+        lines.append("| Mesure | Valeur |")
         lines.append("| --- | ---: |")
-        lines.append(f"| Cases | {metrics['cases']} |")
-        lines.append(f"| Decision accuracy | {_pct(metrics['decision_accuracy'])} |")
-        lines.append(f"| Route accuracy | {_pct(metrics['route_accuracy'])} |")
-        lines.append(f"| Fraud level accuracy | {_pct(metrics['fraud_level_accuracy'])} |")
+        lines.append(f"| Cas | {metrics['cases']} |")
+        lines.append(f"| Exactitude de décision | {_pct(metrics['decision_accuracy'])} |")
+        lines.append(f"| Exactitude de routage | {_pct(metrics['route_accuracy'])} |")
+        lines.append(f"| Exactitude du risque | {_pct(metrics['fraud_level_accuracy'])} |")
         if metrics.get("amount_accuracy") is not None:
             lines.append(
-                f"| Eligible amount accuracy | {_pct(metrics['amount_accuracy'])} "
-                f"({metrics['amount_cases']} labelled) |"
+                f"| Exactitude du montant éligible | {_pct(metrics['amount_accuracy'])} "
+                f"({metrics['amount_cases']} étiquetés) |"
             )
         lines.append(
-            f"| Required citations present | {_pct(metrics['required_citations_present'])} |"
+            f"| Citations requises présentes | {_pct(metrics['required_citations_present'])} |"
         )
-        lines.append(f"| Citation validity rate | {_pct(metrics['citation_validity_rate'])} |")
-        lines.append(f"| Human review rate | {_pct(metrics['human_review_rate'])} |")
-        lines.append(f"| Mean latency | {metrics['mean_latency_ms']} ms |")
-        lines.append(f"| p95 latency | {metrics['p95_latency_ms']} ms |")
+        lines.append(f"| Taux de citations valides | {_pct(metrics['citation_validity_rate'])} |")
+        lines.append(f"| Taux de revue humaine | {_pct(metrics['human_review_rate'])} |")
+        lines.append(f"| Latence moyenne | {metrics['mean_latency_ms']} ms |")
+        lines.append(f"| Latence p95 | {metrics['p95_latency_ms']} ms |")
         lines.append("")
-        lines.append("| Case | Decision | Route | Fraud | Eligible | Confidence |")
+        lines.append("| Cas | Décision | Routage | Risque | Éligible | Confiance |")
         lines.append("| --- | --- | --- | --- | ---: | ---: |")
         for row in rows:
             amount = (
                 f"{row['actual_amount_eur']:.0f} EUR"
                 if row["actual_amount_eur"] is not None
-                else "none"
+                else "aucun"
             )
             lines.append(
                 f"| {row['claim_id']} | {row['actual_decision']} | {row['actual_route']} "
@@ -189,14 +192,14 @@ def _markdown(report: dict) -> str:
             )
         lines.append("")
 
-    lines.append("## Fraud signal weights")
+    lines.append("## Poids des signaux de fraude")
     lines.append("")
-    lines.append("| Signal | Weight |")
+    lines.append("| Signal | Poids |")
     lines.append("| --- | ---: |")
     for code, weight in report["signal_weights"].items():
         lines.append(f"| {code} | {weight:.2f} |")
     lines.append("")
-    lines.append("## Not measured")
+    lines.append("## Non mesuré")
     lines.append("")
     for item in report["unmeasured"]:
         lines.append(f"- {item}")
