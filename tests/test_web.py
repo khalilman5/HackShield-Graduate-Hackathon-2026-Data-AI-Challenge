@@ -24,7 +24,8 @@ def test_static_assets_are_served_from_the_same_app():
     js = client.get("/static/app.js")
     assert css.status_code == 200
     assert js.status_code == 200
-    assert "--sidebar" in css.text
+    assert ":root" in css.text
+    assert '[data-theme="light"]' in css.text
     assert "/api/cases" in js.text
 
 

@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark light">
   <title>VeriClaim — Revue de sinistres par preuves</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b0b09'/%3E%3Cpath d='M16 7 9 10v4.5c0 3.4 2.4 6.4 7 8.5 4.6-2.1 7-5.1 7-8.5V10l-7-3Z' fill='none' stroke='%23fbfaf6' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cpath d='m12.6 14 3.4 5 3.4-5' fill='none' stroke='%23fbfaf6' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="/static/app.css">
   <script>
     (() => {
@@ -18,6 +19,8 @@
   </script>
 </head>
 <body>
+  <a class="skip-link" href="#stage">Aller au contenu</a>
+
   <svg class="sprite" aria-hidden="true">
     <symbol id="i-mark" viewBox="0 0 32 32">
       <path d="M16 3.5 4.5 8.2v7.1c0 6.1 4.4 10.9 11.5 13.2 7.1-2.3 11.5-7.1 11.5-13.2V8.2L16 3.5Z"/>
@@ -43,252 +46,198 @@
     <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/></symbol>
     <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
     <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6 18 18M18 6 6 18"/></symbol>
-    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></symbol>
-    <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 3 1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7L12 3Z"/><path d="m19 16 .7 2.3L22 19l-2.3.7L19 22l-.7-2.3L16 19l2.3-.7L19 16Z"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 3 1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7L12 3Z"/></symbol>
     <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V13M12 16v.5"/></symbol>
     <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.4 2.9 8.4 7 10 4.1-1.6 7-5.6 7-10V6l-7-3Z"/><path d="m9 12 2.2 2.2L15.5 10"/></symbol>
     <symbol id="i-paperclip" viewBox="0 0 24 24"><path d="m9 12.5 5.7-5.7a3 3 0 0 1 4.2 4.2l-7.8 7.8a5 5 0 0 1-7.1-7.1l7.2-7.2"/></symbol>
     <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
   </svg>
 
-  <div class="app-shell">
-    <aside class="sidebar">
-      <div class="sidebar-head">
-        <a class="brand" href="#new" data-view="intake" aria-label="Accueil VeriClaim">
-          <span class="brand-mark"><svg><use href="#i-mark"></use></svg></span>
-          <span class="brand-word">VeriClaim</span>
-        </a>
-        <span class="brand-tag">bureau</span>
+  <header class="site-head">
+    <a class="brand" href="#new" data-view="intake" aria-label="VeriClaim, nouvelle déclaration">
+      <span class="brand-mark"><svg><use href="#i-mark"></use></svg></span>
+      <span class="brand-word">VeriClaim</span>
+    </a>
+
+    <nav class="island" id="island" aria-label="Navigation principale">
+      <span class="island-thumb" aria-hidden="true"></span>
+      <button type="button" data-view="intake" aria-current="page">Dépôt</button>
+      <button type="button" data-view="cases">Cas</button>
+      <button type="button" data-view="results">Décision</button>
+    </nav>
+
+    <div class="head-tools">
+      <button class="status-chip" id="modelChip" type="button" title="État des lecteurs">
+        <span class="pulse"></span><span id="modelChipText">Vérification</span>
+      </button>
+      <button class="icon-button" id="themeToggle" type="button" aria-label="Changer de thème">
+        <svg class="theme-moon"><use href="#i-moon"></use></svg>
+        <svg class="theme-sun"><use href="#i-sun"></use></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="stage" id="stage">
+    <section class="view intake-view is-active" id="view-intake" aria-labelledby="intakeTitle">
+      <div class="hero">
+        <h1 id="intakeTitle">Chaque fait<br>à sa source.</h1>
+        <p class="lede">Déposez les pièces. VeriClaim lit, cite et décide.</p>
       </div>
 
-      <nav class="side-nav" aria-label="Espace de travail">
-        <button class="side-link" data-view="intake" type="button">
-          <span class="side-icon"><svg><use href="#i-plus"></use></svg></span>
-          <span>Nouveau sinistre</span>
-          <span class="side-key">N</span>
-        </button>
-        <button class="side-link" data-view="cases" type="button">
-          <span class="side-icon"><svg><use href="#i-cases"></use></svg></span>
-          <span>Dossiers</span>
-          <span class="side-count" id="sideCaseCount">4</span>
-        </button>
-        <button class="side-link" data-view="results" type="button">
-          <span class="side-icon"><svg><use href="#i-scale"></use></svg></span>
-          <span>Décisions</span>
-        </button>
-      </nav>
-
-      <div class="side-block">
-        <div class="side-label">Cas publiés <span>organisateurs</span></div>
-        <div class="side-cases" id="sideCases">
-          <div class="side-skeleton"></div>
-          <div class="side-skeleton"></div>
-          <div class="side-skeleton"></div>
-          <div class="side-skeleton"></div>
-        </div>
-      </div>
-
-      <div class="side-block side-section">
-        <div class="side-label">Couche de confiance</div>
-        <div class="trust-row"><span class="trust-dot" id="dotVision"></span><span>Modèle vision</span><em id="capVision">vérification</em></div>
-        <div class="trust-row"><span class="trust-dot" id="dotOcr"></span><span>OCR</span><em id="capOcr">vérification</em></div>
-        <div class="trust-row"><span class="trust-dot" id="dotLlm"></span><span>Lecteur Groq</span><em id="capLlm">vérification</em></div>
-        <div class="trust-row"><span class="trust-dot" id="dotRag"></span><span>Index des clauses</span><em id="capRag">vérification</em></div>
-      </div>
-
-      <div class="sidebar-foot">
-        <div class="workspace-pill">
-          <span class="avatar">V</span>
-          <span><strong>Espace local</strong><small>Données de sinistre privées</small></span>
-          <svg class="tiny"><use href="#i-dots"></use></svg>
-        </div>
-      </div>
-    </aside>
-
-    <div class="workspace">
-      <header class="topbar">
-        <div class="top-status">
-          <span class="online-dot"></span>
-          <span>Bureau sinistres</span>
-          <span class="slash">/</span>
-          <span id="topContext">Nouvelle déclaration</span>
+      <form class="composer" id="claimForm" novalidate>
+        <div class="composer-head">
+          <span class="composer-title">Nouvelle déclaration</span>
+          <span class="quiet-chip"><span class="dot"></span>Extraction IA</span>
         </div>
 
-        <div class="dynamic-island" id="island" role="tablist" aria-label="Vues de l'espace">
-          <span class="island-thumb" aria-hidden="true"></span>
-          <button type="button" role="tab" data-view="results" aria-selected="false">
-            <svg><use href="#i-scale"></use></svg><span>Décision</span>
-          </button>
-          <button type="button" role="tab" data-view="intake" aria-selected="true" class="active">
-            <svg><use href="#i-plus"></use></svg><span>Dépôt</span>
-          </button>
-          <button type="button" role="tab" data-view="cases" aria-selected="false">
-            <svg><use href="#i-cases"></use></svg><span>Cas</span>
-          </button>
+        <label class="desc" for="description">
+          <span class="sr-only">Description du sinistre</span>
+          <textarea id="description" name="description" rows="3" placeholder="Décrivez le sinistre…" required aria-describedby="formError"></textarea>
+        </label>
+
+        <div class="voice" id="voicePanel" data-state="recording" hidden>
+          <span class="voice-signal" aria-hidden="true"></span>
+          <span class="voice-time" id="micTime">0:00</span>
+          <div class="voice-meter" id="micMeter" aria-hidden="true"></div>
+          <span class="voice-status" id="micStatus" role="status" aria-live="polite">Enregistrement</span>
+          <button type="button" class="voice-action" id="micStop">Arrêter</button>
+          <button type="button" class="voice-cancel" id="micCancel">Annuler</button>
         </div>
 
-        <div class="top-actions">
-          <button class="model-chip" id="modelChip" type="button" title="État des lecteurs en direct">
-            <span class="pulse"></span><span id="modelChipText">Vérification IA</span>
+        <div class="drop-zone" id="dropZone" tabindex="0" role="button" aria-label="Déposer des pièces ou parcourir l'ordinateur">
+          <span class="drop-icon"><svg><use href="#i-upload"></use></svg></span>
+          <span class="drop-copy">
+            <strong>Glissez vos pièces ici</strong>
+            <small>ou parcourez · photo, PDF, audio</small>
+          </span>
+          <span class="drop-types" aria-hidden="true">
+            <span><svg><use href="#i-image"></use></svg></span>
+            <span><svg><use href="#i-doc"></use></svg></span>
+            <span><svg><use href="#i-audio"></use></svg></span>
+          </span>
+          <input id="fileInput" class="file-input" type="file" multiple accept=".pdf,.txt,.md,.svg,.png,.jpg,.jpeg,.webp,.wav,.mp3,.m4a,.ogg">
+        </div>
+
+        <div class="file-list" id="fileList" aria-live="polite"></div>
+
+        <div class="quick-add">
+          <span class="quick-label">Ajout rapide</span>
+          <button type="button" class="quick-chip" data-accept="image/*,.svg">Photo</button>
+          <button type="button" class="quick-chip" data-accept=".pdf,.txt,.md">Devis</button>
+          <button type="button" class="quick-chip" data-accept="audio/*">Déclaration</button>
+        </div>
+
+        <div class="meta-grid">
+          <label><span>Date du sinistre</span><input required type="date" id="incidentDate" name="incident_date"></label>
+          <label><span>Montant réclamé</span><span class="eur"><input required min="0" step="0.01" type="number" id="amount" name="estimated_amount_eur" placeholder="1 850"><em>€</em></span></label>
+          <label><span>Type de sinistre</span>
+            <select id="incidentType" name="incident_type">
+              <option value="collision">Collision</option>
+              <option value="mechanical_failure">Panne mécanique</option>
+              <option value="theft">Vol</option>
+              <option value="other">Autre</option>
+            </select>
+          </label>
+          <label><span>Garantie</span>
+            <select id="coverage" name="coverage">
+              <option value="collision_damage">Dommages collision</option>
+              <option value="collision_damage,theft,glass">Collision + vol + vitrage</option>
+              <option value="third_party_liability">Responsabilité civile</option>
+            </select>
+          </label>
+        </div>
+
+        <details class="policy-box">
+          <summary>
+            <span><svg><use href="#i-shield"></use></svg>Détails de la police</span>
+            <em>Franchise et validité</em>
+            <svg class="policy-chevron"><use href="#i-chevron"></use></svg>
+          </summary>
+          <div class="meta-grid policy-fields">
+            <label><span>Référence</span><input type="text" id="policyId" name="policy_id" value="POL-SYN-AUTO-001"></label>
+            <label><span>Franchise</span><span class="eur"><input min="0" step="0.01" type="number" id="deductible" name="deductible_eur" value="300"><em>€</em></span></label>
+            <label><span>Valide du</span><input type="date" id="validFrom" name="effective_from" value="2026-01-01"></label>
+            <label><span>Valide au</span><input type="date" id="validTo" name="effective_to" value="2026-12-31"></label>
+            <label class="wide"><span>Lieu <em>facultatif</em></span><input type="text" id="location" name="location" placeholder="Ville, parking, route…"></label>
+          </div>
+        </details>
+
+        <div class="form-error" id="formError" role="alert" aria-live="assertive"></div>
+
+        <div class="composer-foot">
+          <button type="button" class="mic-button" id="micButton" aria-pressed="false" title="Dicter la déclaration">
+            <svg><use href="#i-audio"></use></svg><span>Dicter</span>
           </button>
-          <button class="round-button" id="themeToggle" type="button" aria-label="Changer de thème">
-            <svg class="theme-moon"><use href="#i-moon"></use></svg>
-            <svg class="theme-sun"><use href="#i-sun"></use></svg>
+          <span class="privacy"><svg><use href="#i-shield"></use></svg>Traitement local</span>
+          <button class="run-button" id="runButton" type="submit">
+            <span>Lancer la revue</span>
+            <svg><use href="#i-arrow-up"></use></svg>
           </button>
+        </div>
+      </form>
+
+      <section class="published" aria-labelledby="publishedTitle">
+        <div class="published-head">
+          <h2 id="publishedTitle">Dossiers publiés</h2>
+          <button type="button" class="text-link" data-view="cases">Tout voir</button>
+        </div>
+        <div class="sample-cases" id="sampleCases"></div>
+      </section>
+    </section>
+
+    <section class="view cases-view" id="view-cases" aria-labelledby="casesTitle" hidden>
+      <header class="page-head">
+        <div>
+          <p class="kicker">Jeu publié</p>
+          <h1 id="casesTitle">Les dossiers</h1>
+          <p class="lede">Résultats attendus et décisions rendues.</p>
+        </div>
+        <div class="stat">
+          <strong id="caseMatchStat">—</strong>
+          <span>décisions<br>conformes</span>
         </div>
       </header>
+      <div class="case-table" id="caseTable">
+        <div class="case-loading"><span></span><span></span><span></span></div>
+      </div>
+      <details class="holdout" id="holdoutBox">
+        <summary><span>Jeu de validation</span><em>10 cas de contrôle</em><svg><use href="#i-chevron"></use></svg></summary>
+        <div class="holdout-list" id="holdoutList"></div>
+      </details>
+    </section>
 
-      <main class="stage" id="stage">
-        <section class="view intake-view is-active" id="view-intake" aria-labelledby="intakeTitle">
-          <div class="intake-hero">
-            <p class="eyebrow"><span class="eyebrow-line"></span> Revue de sinistres par preuves</p>
-            <h1 class="wordmark" id="intakeTitle">VERI<span>CLAIM</span></h1>
-            <p class="hero-line">Déposez le dossier. Chaque fait est rattaché à sa source.</p>
-          </div>
+    <section class="view results-view" id="view-results" aria-labelledby="resultsTitle" hidden>
+      <div class="results-empty" id="resultsEmpty">
+        <h1 id="resultsTitle">Aucune décision ouverte</h1>
+        <p class="lede">Choisissez un dossier publié ou lancez une revue.</p>
+        <button type="button" class="ghost-button" data-view="cases">Voir les dossiers <svg><use href="#i-arrow"></use></svg></button>
+      </div>
+      <div id="resultRoot" hidden></div>
+    </section>
+  </main>
 
-          <form class="composer" id="claimForm" novalidate>
-            <div class="composer-head">
-              <label class="upload-orb" for="fileInput" title="Ajouter des pièces au sinistre">
-                <input id="fileInput" type="file" multiple accept=".pdf,.txt,.md,.svg,.png,.jpg,.jpeg,.webp,.wav,.mp3,.m4a,.ogg">
-                <svg><use href="#i-plus"></use></svg>
-                <span class="sr-only">Ajouter des pièces au sinistre</span>
-              </label>
-              <div class="composer-heading">
-                <strong>Démarrer une revue de sinistre</strong>
-                <span>Photo, devis, rapport ou déclaration audio</span>
-              </div>
-              <span class="mode-chip"><span class="mode-dot"></span> Extraction IA</span>
-            </div>
-
-            <div class="drop-zone" id="dropZone" tabindex="0" role="button" aria-label="Déposez les pièces ici ou parcourez">
-              <div class="drop-icon"><svg><use href="#i-upload"></use></svg></div>
-              <div class="drop-copy">
-                <strong>Déposez les pièces ici</strong>
-                <span>ou <u>parcourez cet ordinateur</u> · 20 Mo max par fichier</span>
-              </div>
-              <div class="drop-types">
-                <span><svg><use href="#i-image"></use></svg> photo</span>
-                <span><svg><use href="#i-doc"></use></svg> PDF / texte</span>
-                <span><svg><use href="#i-audio"></use></svg> audio</span>
-              </div>
-            </div>
-
-            <div class="file-list" id="fileList" aria-live="polite"></div>
-
-            <label class="description-wrap" for="description">
-              <span class="sr-only">Description du sinistre</span>
-              <textarea id="description" name="description" rows="3" placeholder="Décrivez le sinistre, ou laissez les documents parler d'eux-mêmes." required></textarea>
-            </label>
-
-            <div class="quick-add">
-              <span class="quick-label">Ajout rapide</span>
-              <button type="button" class="quick-chip" data-accept="image/*,.svg"><svg><use href="#i-image"></use></svg>Photo</button>
-              <button type="button" class="quick-chip" data-accept=".pdf,.txt,.md"><svg><use href="#i-doc"></use></svg>Devis
-              </button>
-              <button type="button" class="quick-chip" data-accept="audio/*"><svg><use href="#i-audio"></use></svg>Déclaration</button>
-            </div>
-
-            <div class="claim-fields">
-              <label><span>Date du sinistre</span><input required type="date" id="incidentDate" name="incident_date"></label>
-              <label><span>Montant réclamé</span><span class="input-eur"><input required min="0" step="0.01" type="number" id="amount" name="estimated_amount_eur" placeholder="1850"><em>EUR</em></span></label>
-              <label><span>Type de sinistre</span>
-                <select id="incidentType" name="incident_type">
-                  <option value="collision">Collision</option>
-                  <option value="mechanical_failure">Panne mécanique</option>
-                  <option value="theft">Vol</option>
-                  <option value="other">Autre</option>
-                </select>
-              </label>
-              <label class="policy-select"><span>Garantie</span>
-                <select id="coverage" name="coverage">
-                  <option value="collision_damage">Dommages collision</option>
-                  <option value="collision_damage,theft,glass">Collision + vol + vitrage</option>
-                  <option value="third_party_liability">Responsabilité civile</option>
-                </select>
-              </label>
-            </div>
-
-            <details class="policy-box">
-              <summary>
-                <span><svg><use href="#i-shield"></use></svg> Détails de la police</span>
-                <em>Franchise et période de validité</em>
-                <svg class="policy-chevron"><use href="#i-chevron"></use></svg>
-              </summary>
-              <div class="claim-fields policy-fields">
-                <label><span>Référence de police</span><input type="text" id="policyId" name="policy_id" value="POL-SYN-AUTO-001"></label>
-                <label><span>Franchise</span><span class="input-eur"><input min="0" step="0.01" type="number" id="deductible" name="deductible_eur" value="300"><em>EUR</em></span></label>
-                <label><span>Valide du</span><input type="date" id="validFrom" name="effective_from" value="2026-01-01"></label>
-                <label><span>Valide au</span><input type="date" id="validTo" name="effective_to" value="2026-12-31"></label>
-                <label class="wide"><span>Lieu <em>facultatif</em></span><input type="text" id="location" name="location" placeholder="Ville, parking, route…"></label>
-              </div>
-            </details>
-
-            <div class="form-error" id="formError" role="alert"></div>
-
-            <div class="composer-foot">
-              <span class="privacy-line"><svg><use href="#i-shield"></use></svg> Traitement local. Rien n'est envoyé sauf si un modèle est configuré.</span>
-              <button class="run-button" id="runButton" type="submit">
-                <span>Lancer la revue</span>
-                <svg><use href="#i-arrow-up"></use></svg>
-              </button>
-            </div>
-          </form>
-
-          <div class="under-composer">
-            <div class="format-note">
-              <span class="format-pill"><svg><use href="#i-spark"></use></svg> Étapes suivantes</span>
-              <p>Les fichiers sont lus par les modèles image et document, validés dans un EvidenceStore, puis transmis à un arbitre aveugle. Chaque réponse est citée.</p>
-            </div>
-            <div class="sample-cases" id="sampleCases"></div>
-          </div>
-        </section>
-
-        <section class="view cases-view" id="view-cases" aria-labelledby="casesTitle" hidden>
-          <header class="page-header">
-            <div>
-              <p class="eyebrow"><span class="eyebrow-line"></span> Quatre exemples publiés</p>
-              <h1 id="casesTitle">Les dossiers</h1>
-              <p>Résultats attendus par les organisateurs, à côté de ceux produits par notre chaîne.</p>
-            </div>
-            <div class="page-stat">
-              <span class="stat-number" id="caseMatchStat">—</span>
-              <span class="stat-label">décisions conformes<br>aux résultats attendus</span>
-            </div>
-          </header>
-          <div class="case-table" id="caseTable">
-            <div class="case-loading"><span></span><span></span><span></span></div>
-          </div>
-          <details class="holdout-box" id="holdoutBox">
-            <summary><span>Jeu de validation</span><em>10 cas de contrôle, écrits après les règles</em><svg><use href="#i-chevron"></use></svg></summary>
-            <div class="holdout-list" id="holdoutList"></div>
-          </details>
-        </section>
-
-        <section class="view results-view" id="view-results" aria-labelledby="resultsTitle" hidden>
-          <div class="results-empty" id="resultsEmpty">
-            <div class="empty-glyph"><svg><use href="#i-scale"></use></svg></div>
-            <h1 id="resultsTitle">Aucune décision ouverte</h1>
-            <p>Choisissez l'un des quatre cas publiés, ou lancez un nouveau sinistre depuis le dépôt.</p>
-            <button type="button" class="empty-action" data-view="cases">Parcourir les dossiers <svg><use href="#i-arrow"></use></svg></button>
-          </div>
-          <div id="resultRoot" hidden></div>
-        </section>
-      </main>
+  <footer class="site-foot">
+    <div class="capability-chips" aria-label="Lecteurs disponibles">
+      <span class="cap-chip"><span class="trust-dot" id="dotVision"></span>Vision<em id="capVision">—</em></span>
+      <span class="cap-chip"><span class="trust-dot" id="dotOcr"></span>OCR<em id="capOcr">—</em></span>
+      <span class="cap-chip"><span class="trust-dot" id="dotLlm"></span>Texte<em id="capLlm">—</em></span>
+      <span class="cap-chip"><span class="trust-dot" id="dotRag"></span>Clauses<em id="capRag">—</em></span>
     </div>
-  </div>
+    <span class="foot-note">Espace local · données privées</span>
+  </footer>
 
-  <div class="processing" id="processing" hidden aria-live="polite">
-    <div class="processing-card">
+  <div class="processing" id="processing" hidden>
+    <div class="processing-card" role="status" aria-live="polite">
       <div class="processing-head">
-        <span class="spinner"></span>
-        <div><strong>Lecture du sinistre</strong><span id="processingSub">Validation des pièces et exécution de la chaîne de modèles</span></div>
+        <span class="spinner" aria-hidden="true"></span>
+        <div><strong>Lecture du sinistre</strong><span id="processingSub">Pièces et formulaire</span></div>
       </div>
-      <div class="process-steps">
-        <div class="process-step is-running" id="processRead"><span>1</span><div><strong>Lire</strong><em>Formulaire, documents et photos</em></div></div>
-        <div class="process-step" id="processStore"><span>2</span><div><strong>Structurer</strong><em>Valider l'EvidenceStore</em></div></div>
-        <div class="process-step" id="processDecide"><span>3</span><div><strong>Décider</strong><em>Arbitre aveugle et citations</em></div></div>
-      </div>
-      <p class="process-note">Le modèle vision peut être plus lent au premier lancement, le temps de se charger.</p>
+      <ol class="process-steps">
+        <li class="process-step is-running" id="processRead"><span></span><div><strong>Lire</strong><em>Pièces et formulaire</em></div></li>
+        <li class="process-step" id="processStore"><span></span><div><strong>Structurer</strong><em>EvidenceStore</em></div></li>
+        <li class="process-step" id="processDecide"><span></span><div><strong>Décider</strong><em>Arbitre et citations</em></div></li>
+      </ol>
+      <p class="process-note">Le premier chargement peut prendre un instant.</p>
     </div>
   </div>
 
