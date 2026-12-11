@@ -1,8 +1,13 @@
-# Measured development results
+# Résultats de développement mesurés
 
-Measured on 10 December 2026. Public development fixtures; not held-out accuracy.
+> Archive du premier passage avec appel de modèle (Groq), conservée telle quelle.
+> Les résultats courants, pipeline déterministe, sont dans
+> [results/eval-report.md](../results/eval-report.md).
 
-| Case | Run status | Decision | Route | Risk | Expected checks |
+Mesurés le 10 décembre 2026. Fixtures publiques de développement ; pas une précision
+sur jeu tenu à l'écart.
+
+| Cas | Statut d'exécution | Décision | Route | Risque | Contrôles attendus |
 |---|---|---|---|---|---|
 | CLM-SYN-001 | completed | undetermined | human_review | unknown | decision=false, route=false, fraud_risk=false, citations=false |
 | CLM-SYN-002 | completed | undetermined | fraud_review | high | decision=true, route=false, fraud_risk=false, citations=true |
@@ -10,7 +15,7 @@ Measured on 10 December 2026. Public development fixtures; not held-out accuracy
 | CLM-SYN-004 | completed | undetermined | human_review | unknown | decision=false, route=false, fraud_risk=false, citations=true |
 | CLM-SYN-001-missing-attachment | completed | undetermined | human_review | low | safe_review=true |
 
-## Measurements
+## Mesures
 
 ```json
 {
@@ -67,16 +72,34 @@ Measured on 10 December 2026. Public development fixtures; not held-out accuracy
 }
 ```
 
-## Interpretation and limitations
+## Interprétation et limites
 
-107 local regression checks passed (32 app/submission, 13 RAG, 14 CR, 13 FA, 12 auditor, 13 arbiter and 10 letter). These are controlled implementation checks, not live accuracy.
+107 contrôles de régression locaux ont réussi (32 application/soumission, 13 RAG,
+14 CR, 13 FA, 12 auditeur, 13 arbitre et 10 lettre). Ce sont des contrôles
+d'implémentation contrôlés, pas une précision en direct.
 
-The initial evaluation hit Groq HTTP 429 during the auditor/arbiter stages. The resumed invocation reused validated earlier outputs and paced requests. Its latencies include deliberate quota waiting; the initial report is retained separately. Costs combine recorded successful calls from both reports, not unreported retries.
+L'évaluation initiale a rencontré un HTTP 429 de Groq pendant les étapes
+auditeur/arbitre. L'invocation reprise a réutilisé les sorties antérieures validées
+et cadencé les requêtes. Ses latences incluent une attente délibérée de quota ; le
+rapport initial est conservé séparément. Les coûts combinent les appels réussis
+enregistrés des deux rapports, pas les nouvelles tentatives non rapportées.
 
-The runner's older version counted a failed PDF request as a failed case even when the merged decision had already been saved. The derived summary separates those outcomes and retains the original report unchanged.
+L'ancienne version de l'exécuteur comptait une requête PDF échouée comme un cas
+échoué même lorsque la décision fusionnée avait déjà été enregistrée. Le résumé
+dérivé sépare ces issues et conserve le rapport original inchangé.
 
-Case 001 was sent to review because FA requested independent verification of synthetic evidence. This is an observed false review against the public target, not corrected by substituting the expected answer. Check the remaining cases and all recorded mismatches in the table.
+Le cas 001 a été envoyé en revue parce que la FA a demandé une vérification
+indépendante des preuves synthétiques. C'est une revue erronée observée face à la
+cible publique, non corrigée en substituant la réponse attendue. Vérifier les cas
+restants et tous les écarts enregistrés dans le tableau.
 
-A separate PDF retry is recorded in results/pdf-generation.json when attempted. No semantic citation-support labels, held-out split, calibrated fraud probabilities or real-image extraction benchmark were available. No claim of those measurements is made.
+Une nouvelle tentative PDF distincte est enregistrée dans results/pdf-generation.json
+lorsqu'elle est tentée. Aucune étiquette de soutien sémantique des citations, aucune
+partition tenue à l'écart, aucune probabilité de fraude calibrée ni aucun banc
+d'extraction sur images réelles n'étaient disponibles. Aucune affirmation de ces
+mesures n'est faite.
 
-Cost rates: 0.33 USD/million uncached input tokens and 0.71 USD/million output tokens for GPT OSS 120B, checked on 10 December 2026 at [Groq](https://console.groq.com/docs/model/openai/gpt-oss-120b). This is a rate-based estimate, not a billing statement.
+Tarifs : 0,33 USD par million de tokens d'entrée non cachés et 0,71 USD par million
+de tokens de sortie pour GPT OSS 120B, vérifiés le 10 décembre 2026 sur
+[Groq](https://console.groq.com/docs/model/openai/gpt-oss-120b). C'est une
+estimation fondée sur des tarifs, pas un relevé de facturation.

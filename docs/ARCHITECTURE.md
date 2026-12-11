@@ -1,6 +1,6 @@
-# Implementation and decision controls
+# Implémentation et contrôles de décision
 
-## Flow
+## Flux
 
 ```mermaid
 flowchart TD
@@ -20,69 +20,81 @@ flowchart TD
   OUT --> L[Language-aware PDF letter and report]
 ```
 
-The synthetic intake substitutes the organizer's SVG labels and text estimate for
-real media extraction. It then uses the same analysis functions. Its results must
-not be reported as YOLO or OCR accuracy.
+L'accueil synthétique substitue les étiquettes SVG et le devis texte de
+l'organisateur à l'extraction média réelle. Il utilise ensuite les mêmes fonctions
+d'analyse. Ses résultats ne doivent pas être présentés comme une précision YOLO ou
+OCR.
 
-## Deterministic versus model behavior
+## Comportement déterministe versus comportement de modèle
 
-Python validates form fields, JSON schemas, allowed status values, identifier
-references, policy dates, policy matching and money arithmetic. Contract passages
-retain source quotes and line references; the RAG checks source text offsets and
-the CR checks the indexed document hash. E5 embeddings plus BM25 and reciprocal
-rank fusion select passages. Groq supplies coverage reasoning, fraud signals,
-coherence findings, arbitration and letter prose. Model outputs are probabilistic,
-even with temperature zero.
+Python valide les champs de formulaire, les schémas JSON, les valeurs de statut
+autorisées, les références d'identifiant, les dates de police, la correspondance de
+police et l'arithmétique monétaire. Les passages de contrat conservent les citations
+sources et les références de ligne ; le RAG vérifie les décalages dans le texte
+source et le CR vérifie le hash du document indexé. Les embeddings E5 plus BM25 et
+la fusion de rangs réciproque sélectionnent les passages. Groq fournit le
+raisonnement de couverture, les signaux de fraude, les constats de cohérence,
+l'arbitrage et la prose de la lettre. Les sorties de modèle sont probabilistes,
+même à température zéro.
 
-The arbiter receives structured ES facts and prior analyses. It has no tools to
-open attachments, and its context drops evidence source paths. A unit test checks
-that blindness boundary. It does receive textual claim facts already extracted
-into ES; blindness does not mean ignoring the claim.
+L'arbitre reçoit des faits ES structurés et des analyses préalables. Il n'a aucun
+outil pour ouvrir des pièces jointes, et son contexte supprime les chemins sources
+des preuves. Un test unitaire vérifie cette frontière d'aveuglement. Il reçoit bien
+les faits textuels du sinistre déjà extraits dans l'ES ; l'aveuglement ne signifie
+pas ignorer le sinistre.
 
-## Contracts and citations
+## Contrats et citations
 
-The persisted core follows `EvidenceStore/evidence-store.schema.json`, copied
-from the organizer's contract. Extensions contain `contract_reasoning` and
-`final_decision`. FA is merged into `fraud`; the auditor into `consistency`.
-Private compatibility views support existing agent functions without changing
-the persisted schema. `evidence_ids` reference observations; `clause_ids`
-reference canonical contract passages. Original C-01 through C-05 identifiers
-are exposed in the final `required_citations` list.
+Le cœur persisté suit `EvidenceStore/evidence-store.schema.json`, copié du contrat
+de l'organisateur. Les extensions contiennent `contract_reasoning` et
+`final_decision`. FA est fusionné dans `fraud` ; l'auditeur dans `consistency`. Des
+vues de compatibilité privées prennent en charge les fonctions d'agent existantes
+sans modifier le schéma persisté. Les `evidence_ids` référencent des observations ;
+les `clause_ids` référencent des passages de contrat canoniques. Les identifiants
+C-01 à C-05 d'origine sont exposés dans la liste finale `required_citations`.
 
-Validators reject unknown evidence/clauses and invalid statuses. Citation
-existence is checked automatically; whether a passage substantively supports a
-conclusion still needs semantic evaluation. Existence alone is not correctness.
+Les validateurs rejettent les preuves/clauses inconnues et les statuts invalides.
+L'existence d'une citation est vérifiée automatiquement ; savoir si un passage
+soutient réellement une conclusion nécessite encore une évaluation sémantique.
+L'existence seule n'est pas la justesse.
 
-## Review and failure behavior
+## Comportement de revue et d'échec
 
-Missing or unreadable attachments are recorded as `processing_errors`. If an
-analysis fails, the pipeline preserves completed stages and saves a deterministic
-human-review fallback marked `pipeline_status: failed_requires_human_review`.
-It raises the error and does not generate a success letter. Evaluation retains
-that error and the partial ES, rather than counting it as a successful decision.
-Errors before any usable evidence are rejected explicitly.
+Les pièces jointes manquantes ou illisibles sont enregistrées comme
+`processing_errors`. Si une analyse échoue, le pipeline préserve les étapes
+terminées et enregistre un repli déterministe vers la revue humaine marqué
+`pipeline_status: failed_requires_human_review`. Il lève l'erreur et ne génère pas
+de lettre de succès. L'évaluation conserve cette erreur et l'ES partiel, plutôt que
+de le compter comme une décision réussie. Les erreurs survenant avant toute preuve
+utilisable sont rejetées explicitement.
 
-Unresolved CR, FA or auditor findings prevent automatic decisions. A high fraud
-score is not proof of fraud and cannot alone justify rejection. Supported
-suspicion routes to investigation. Rejection needs the CR's supported exclusion.
+Les constats non résolus du CR, de la FA ou de l'auditeur empêchent les décisions
+automatiques. Un score de fraude élevé n'est pas une preuve de fraude et ne peut à
+lui seul justifier un rejet. Une suspicion étayée oriente vers une investigation.
+Le rejet exige l'exclusion étayée du CR.
 
-Before an approval is saved, settlement checks require one matching policy,
-in-force dates, collision coverage, one repair estimate consistent with the form,
-a nonnegative deductible and cited C-05. Amounts use decimal arithmetic:
-`max(0, repair_amount_eur - deductible_eur)`. Missing or conflicting inputs force
-review. This settlement implementation intentionally supports the supplied
-collision product; other products require additional explicit rules.
+Avant qu'une approbation ne soit enregistrée, les contrôles de règlement exigent une
+police correspondante unique, des dates en vigueur, une couverture collision, un
+devis de réparation cohérent avec le formulaire, une franchise non négative et C-05
+cité. Les montants utilisent une arithmétique décimale :
+`max(0, repair_amount_eur - deductible_eur)`. Des entrées manquantes ou
+contradictoires forcent la revue. Cette implémentation du règlement prend
+intentionnellement en charge le produit collision fourni ; d'autres produits
+exigent des règles explicites supplémentaires.
 
-## Operational limits
+## Limites opérationnelles
 
-The intake web page validates submissions; full processing is currently a CLI.
-Human review is a recommendation, not a staffed case-management portal. No
-payment or notification is executed. Stages run sequentially; parallel execution,
-a persistent job queue and distributed locking are not implemented. Groq quota
-can interrupt a run; `GROQ_REQUEST_INTERVAL_SECONDS` can pace sequential requests.
-The evaluation runner provides explicit resumption for unchanged local fixtures.
+La page web d'accueil valide les soumissions ; le traitement complet est
+actuellement une CLI. La revue humaine est une recommandation, pas un portail de
+gestion de dossiers doté en personnel. Aucun paiement ni aucune notification n'est
+exécuté. Les étapes s'exécutent séquentiellement ; l'exécution parallèle, une file
+de tâches persistante et un verrouillage distribué ne sont pas implémentés. Le
+quota Groq peut interrompre une exécution ; `GROQ_REQUEST_INTERVAL_SECONDS` permet
+de cadencer les requêtes séquentielles. L'exécuteur d'évaluation fournit une reprise
+explicite pour les fixtures locales inchangées.
 
-Confidence is the CR's uncalibrated evidential assessment, labeled as such in
-the final output. Fraud scores are also uncalibrated. Neither is a payout or
-fraud probability. Source-agent confidence zero can mean "not scored"; see its
-`confidence_details`, not an inferred probability that the evidence is false.
+La confiance est l'évaluation évidentielle non calibrée du CR, étiquetée comme
+telle dans la sortie finale. Les scores de fraude sont aussi non calibrés. Ni l'un
+ni l'autre n'est une probabilité de paiement ou de fraude. Une confiance d'agent
+source à zéro peut signifier « non scoré » ; voir ses `confidence_details`, et non
+une probabilité inférée que la preuve soit fausse.

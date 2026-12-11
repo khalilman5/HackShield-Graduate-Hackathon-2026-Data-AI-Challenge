@@ -68,7 +68,7 @@ def extract(attachments: list[ResolvedAttachment]) -> PdfReaderResult:
             )
         except Exception as exc:  # noqa: BLE001 - a broken PDF is a gap, not a crash
             result.issues.append(
-                f"extraction_failed: cannot open {attachment.path.name} ({exc})"
+                f"extraction_failed : impossible d'ouvrir {attachment.path.name} ({exc})"
             )
             continue
 
@@ -80,7 +80,7 @@ def extract(attachments: list[ResolvedAttachment]) -> PdfReaderResult:
         text = "\n".join(page.get("text") or "" for page in pages).strip()
         if not text:
             result.issues.append(
-                f"extraction_failed: no readable text in {attachment.path.name}"
+                f"extraction_failed : aucun texte lisible dans {attachment.path.name}"
             )
             continue
 
@@ -88,7 +88,7 @@ def extract(attachments: list[ResolvedAttachment]) -> PdfReaderResult:
         reader = "rules"
         if probe()["pdf_llm"].available:
             try:
-                from claim_agent import ClaimExtractionError, extract_claim  # type: ignore[import-not-found]
+                from claim_agent import extract_claim  # type: ignore[import-not-found]
 
                 facts = extract_claim(pages)
                 reader = "llm"
@@ -154,7 +154,7 @@ def facts_from_text(text: str) -> dict[str, Any]:
     """Deterministic fallback when the language model is unavailable.
 
     It deliberately reads the "circonstances" section for the accident date so a
-    report date such as "document etabli le 10 decembre" cannot be mistaken for
+    report date such as "document établi le 10 décembre" cannot be mistaken for
     the date of loss.
     """
     facts: dict[str, Any] = {}

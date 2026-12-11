@@ -17,7 +17,7 @@ from __future__ import annotations
 import math
 import re
 import unicodedata
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 
 _HEADING_RE = re.compile(r"^##\s+Clause\s+(?P<id>C-\d+)\s*[-:]\s*(?P<title>.+?)\s*$", re.M)
@@ -120,7 +120,9 @@ def load_clauses(path: Path) -> dict[str, Clause]:
     try:
         raw = path.read_text(encoding="utf-8")
     except OSError as exc:
-        raise ClauseRegistryError(f"cannot read policy file {path}: {exc}") from exc
+        raise ClauseRegistryError(
+            f"impossible de lire le fichier de police {path} : {exc}"
+        ) from exc
 
     headings = list(_HEADING_RE.finditer(raw))
     if not headings:
@@ -155,15 +157,6 @@ def _idf(clauses: dict[str, Clause]) -> dict[str, float]:
         for token in clause.tokens:
             seen[token] = seen.get(token, 0) + 1
     return {token: math.log((total + 1) / (count + 0.5)) for token, count in seen.items()}
-
-
-def _query_terms(topics: tuple[Topic, ...]) -> list[str]:
-    terms: list[str] = []
-    for topic in topics:
-        for term in topic.terms:
-            terms.extend(tokenise(term))
-    # Preserve order, drop duplicates.
-    return list(dict.fromkeys(terms))
 
 
 def retrieve(
@@ -262,7 +255,7 @@ def build_topics(
             Topic(
                 name="mechanical_failure",
                 terms=("mechanical failure", "excluded", "coverage", "engine"),
-                reason="the declared incident is a mechanical failure, not a collision",
+                reason="le sinistre déclaré est une panne mécanique, pas une collision",
             )
         )
     elif collision:
@@ -270,7 +263,7 @@ def build_topics(
             Topic(
                 name="collision_damage",
                 terms=("collision", "damage", "covered", "declared event"),
-                reason="the declared incident is a collision",
+                reason="le sinistre déclaré est une collision",
             )
         )
 
@@ -280,7 +273,7 @@ def build_topics(
                 name="coverage_mismatch",
                 terms=("coverage", "excluded", "third party liability"),
                 reason=(
-                    "the policy coverage list does not include collision damage"
+                    "la liste des garanties de la police n'inclut pas les dommages collision"
                 ),
             )
         )
@@ -288,16 +281,16 @@ def build_topics(
     if not has_document or not has_image or has_evidence_gap:
         missing = []
         if not has_document:
-            missing.append("no repair document")
+            missing.append("aucun document de réparation")
         if not has_image:
-            missing.append("no damage photo")
+            missing.append("aucune photo de dommage")
         if has_evidence_gap and not missing:
-            missing.append("an attachment could not be read")
+            missing.append("une pièce n'a pas pu être lue")
         topics.append(
             Topic(
                 name="missing_evidence",
                 terms=("missing evidence", "reasonable evidence", "repair estimate", "description"),
-                reason="the dossier has an evidence gap: " + ", ".join(missing),
+                reason="le dossier présente une preuve manquante : " + ", ".join(missing),
             )
         )
 
@@ -306,7 +299,7 @@ def build_topics(
             Topic(
                 name="contradiction",
                 terms=("contradiction", "declared date", "repair estimate", "fraud review"),
-                reason="the dossier contains a material contradiction",
+                reason="le dossier contient une contradiction matérielle",
             )
         )
 
@@ -317,7 +310,7 @@ def build_topics(
             Topic(
                 name="deductible",
                 terms=("deductible", "eligible repair amount", "covered claim"),
-                reason="a potentially covered claim carries a policy deductible",
+                reason="un sinistre potentiellement couvert comporte une franchise",
             )
         )
 

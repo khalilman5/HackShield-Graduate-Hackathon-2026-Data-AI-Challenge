@@ -114,7 +114,7 @@ def validate_citations(
                         clause_id=clause_id,
                         accepted=False,
                         reason=NOT_IN_STORE,
-                        detail="the store has no clause evidence with this id",
+                        detail="aucune preuve de clause avec cet identifiant dans le dossier",
                         clause=clauses[clause_id],
                     )
                 )
@@ -125,7 +125,7 @@ def validate_citations(
                     clause_id=clause_id,
                     accepted=True,
                     reason=OK,
-                    detail="clause exists and has evidence in the store",
+                    detail="la clause existe et possède une preuve dans le dossier",
                     clause=clauses[clause_id],
                 )
             )
@@ -137,7 +137,7 @@ def validate_citations(
                     clause_id=clause_id,
                     accepted=True,
                     reason=OK,
-                    detail="evidence id exists in the store",
+                    detail="l'identifiant de preuve existe dans le dossier",
                 )
             )
             continue
@@ -147,7 +147,7 @@ def validate_citations(
                 clause_id=clause_id,
                 accepted=False,
                 reason=UNKNOWN_CLAUSE,
-                detail="id is neither a policy clause nor a stored evidence id",
+                detail="l'identifiant n'est ni une clause de la police ni une preuve du dossier",
             )
         )
 

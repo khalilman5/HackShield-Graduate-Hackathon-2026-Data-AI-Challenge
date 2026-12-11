@@ -39,7 +39,7 @@ def extract(attachments: list[ResolvedAttachment]) -> DocumentResult:
         text = _read_text(attachment.path)
         if text is None or not text.strip():
             result.issues.append(
-                f"extraction_failed: no readable text in {attachment.path.name}"
+                f"extraction_failed : aucun texte lisible dans {attachment.path.name}"
             )
             continue
 
@@ -52,7 +52,7 @@ def extract(attachments: list[ResolvedAttachment]) -> DocumentResult:
                     source_type=SourceType.PDF,
                     source_ref=f"{attachment.path.name}#Montant total TTC",
                     claim=(
-                        "Le devis de reparation indique un montant de "
+                        "Le devis de réparation indique un montant de "
                         f"{amount:.0f} EUR TTC."
                     ),
                     confidence=0.99,
@@ -61,7 +61,7 @@ def extract(attachments: list[ResolvedAttachment]) -> DocumentResult:
             )
         else:
             result.issues.append(
-                f"extraction_failed: no amount found in {attachment.path.name}"
+                f"extraction_failed : aucun montant trouvé dans {attachment.path.name}"
             )
 
         estimate_date = _parse_date(text)
@@ -72,7 +72,7 @@ def extract(attachments: list[ResolvedAttachment]) -> DocumentResult:
                     source_type=SourceType.PDF,
                     source_ref=f"{attachment.path.name}#Date du devis",
                     claim=(
-                        "Le devis de reparation est date du "
+                        "Le devis de réparation est daté du "
                         f"{estimate_date}."
                     ),
                     confidence=0.98,
@@ -88,7 +88,7 @@ def extract(attachments: list[ResolvedAttachment]) -> DocumentResult:
                     source_type=SourceType.PDF,
                     source_ref=f"{attachment.path.name}#Zone",
                     claim=(
-                        "Le devis de reparation couvre la zone : "
+                        "Le devis de réparation couvre la zone : "
                         f"{zone}."
                     ),
                     confidence=0.95,

@@ -56,6 +56,3 @@ def normalize(labels: list[str] | str | None) -> list[str]:
         tokens.append(_MAPPING.get(key, key.replace(" ", "_")))
     return list(dict.fromkeys(tokens))
 
-
-def has_collision(coverage: list[str] | str | None) -> bool:
-    return COLLISION_DAMAGE in normalize(coverage)

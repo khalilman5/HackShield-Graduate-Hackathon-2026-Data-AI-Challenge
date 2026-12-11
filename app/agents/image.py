@@ -78,7 +78,7 @@ def extract(attachments: list[ResolvedAttachment]) -> ImageResult:
         finding = _classify(folded)
         if finding is None:
             result.issues.append(
-                f"extraction_failed: cannot classify {attachment.path.name}"
+                f"extraction_failed : impossible de classer {attachment.path.name}"
             )
             continue
 
@@ -88,12 +88,12 @@ def extract(attachments: list[ResolvedAttachment]) -> ImageResult:
 
         if finding == "clear":
             claim = (
-                "L'image synthetique ne montre pas de dommage notable "
+                "L'image synthétique ne montre pas de dommage notable "
                 f"({zone})."
             )
             confidence = 0.86
         else:
-            claim = f"L'image synthetique montre un dommage sur {zone}."
+            claim = f"L'image synthétique montre un dommage sur {zone}."
             confidence = 0.90
 
         result.evidences.append(

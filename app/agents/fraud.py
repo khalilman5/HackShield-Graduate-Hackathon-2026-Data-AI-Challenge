@@ -98,7 +98,7 @@ def assess(store: EvidenceStore, audit: AuditResult) -> FraudResult:
             assessment=FraudAssessment(
                 score=0.0,
                 signals=[
-                    "Dossier deja exclu par la clause C-02: aucun enjeu financier.",
+                    "Dossier déjà exclu par la clause C-02 : aucun enjeu financier.",
                     DISCLAIMER,
                 ],
             ),

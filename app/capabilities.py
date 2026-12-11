@@ -58,43 +58,43 @@ def probe() -> dict[str, Capability]:
             detail=(
                 "YOLO claimlens_best.pt, CPU"
                 if _module("torch") and _module("ultralytics") and IMAGE_WEIGHTS.is_file()
-                else "install torch and ultralytics, and keep the weights file"
+                else "installez torch et ultralytics, et conservez le fichier de poids"
             ),
         ),
         "pdf_llm": Capability(
             name="pdf_llm",
             available=has_key and _module("groq") and _module("pdfplumber"),
             detail=(
-                "Groq extracts quoted fields from PDF text"
+                "Groq extrait les champs cités du texte PDF"
                 if has_key and _module("groq") and _module("pdfplumber")
-                else "set GROQ_API_KEY to enable the language-model PDF reader"
+                else "définissez GROQ_API_KEY pour activer le lecteur PDF par modèle de langage"
             ),
         ),
         "ocr": Capability(
             name="ocr",
             available=_module("tesserocr") and OCR_MODELS.is_dir(),
             detail=(
-                "Tesseract fra+eng for scanned pages"
+                "Tesseract fra+eng pour les pages scannées"
                 if _module("tesserocr") and OCR_MODELS.is_dir()
-                else "install tesserocr and the Tesseract binary to read scans"
+                else "installez tesserocr et le binaire Tesseract pour lire les scans"
             ),
         ),
         "audio": Capability(
             name="audio",
             available=has_key and _module("groq"),
             detail=(
-                "Groq whisper-large-v3-turbo transcribes audio"
+                "Groq whisper-large-v3-turbo transcrit l'audio"
                 if has_key and _module("groq")
-                else "set GROQ_API_KEY, or attach a sidecar transcript"
+                else "définissez GROQ_API_KEY, ou joignez un transcript"
             ),
         ),
         "rag": Capability(
             name="rag",
             available=_module("transformers") and RAG_MODEL.is_dir() and RAG_INDEX.is_file(),
             detail=(
-                "e5 embeddings plus BM25 retrieve clauses"
+                "les embeddings e5 et BM25 retrouvent les clauses"
                 if _module("transformers") and RAG_MODEL.is_dir() and RAG_INDEX.is_file()
-                else "run the RAG download and index steps; keyword retrieval is used meanwhile"
+                else "lancez le téléchargement et l'indexation RAG ; la recherche par mots-clés est utilisée en attendant"
             ),
         ),
     }
@@ -115,8 +115,3 @@ def require(name: str) -> None:
     if not item.available:
         raise RuntimeError(f"{name}_unavailable: {item.detail}")
 
-
-def reader_path(name: str) -> Path:
-    """Resolve the collaborator's package directory without hard-coding it twice."""
-    del name
-    return REPO_ROOT / "agent" / "Image agent"

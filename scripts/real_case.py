@@ -33,7 +33,7 @@ from app.models import (  # noqa: E402
     FraudAssessment,
 )
 from app.agents import arbiter, consistency, contract, fraud  # noqa: E402
-from app.contracts import load_clauses  # noqa: E402
+
 
 PDF_AGENT_DIR = REPO_ROOT / "agent" / "PDF agent"
 IMAGE_AGENT_DIR = REPO_ROOT / "agent" / "Image agent"

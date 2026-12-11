@@ -148,8 +148,8 @@ def audit(store: EvidenceStore) -> AuditResult:
                     kind=INCONSISTENT,
                     severity="high",
                     message=(
-                        "Le montant declare ({:.0f} EUR) est {:.1f} fois le devis "
-                        "({:.0f} EUR): contradiction materielle."
+                        "Le montant déclaré ({:.0f} EUR) est {:.1f} fois le devis "
+                        "({:.0f} EUR) : contradiction matérielle."
                     ).format(declared, ratio, estimate),
                     evidence_ids=tuple(
                         item for item in (declared_id, estimate_id) if item
@@ -168,8 +168,8 @@ def audit(store: EvidenceStore) -> AuditResult:
                     kind=INCONSISTENT,
                     severity="high",
                     message=(
-                        "Le devis est date du {} soit {} jour(s) avant le sinistre "
-                        "du {}: chronologie impossible."
+                        "Le devis est daté du {} soit {} jour(s) avant le sinistre "
+                        "du {} : chronologie impossible."
                     ).format(estimate_date.isoformat(), days, incident.isoformat()),
                     evidence_ids=tuple(
                         item
@@ -198,7 +198,7 @@ def audit(store: EvidenceStore) -> AuditResult:
                     kind=COVERAGE,
                     severity="high",
                     message=(
-                        "Le sinistre du {} sort de la periode de couverture "
+                        "Le sinistre du {} sort de la période de couverture "
                         "({} - {})."
                     ).format(
                         incident.isoformat(),
@@ -234,8 +234,8 @@ def audit(store: EvidenceStore) -> AuditResult:
                     kind=INCONSISTENT,
                     severity="medium",
                     message=(
-                        "La zone du devis ({}) ne correspond a aucune zone "
-                        "endommagee sur les photos."
+                        "La zone du devis ({}) ne correspond à aucune zone "
+                        "endommagée sur les photos."
                     ).format(estimate_zone),
                     evidence_ids=tuple(
                         [zone_evidence.evidence_id]
@@ -258,7 +258,7 @@ def audit(store: EvidenceStore) -> AuditResult:
                 kind=GAP,
                 severity="medium",
                 message=(
-                    "Aucun devis ou document de reparation exploitable: preuve "
+                    "Aucun devis ou document de réparation exploitable : preuve "
                     "raisonnable insuffisante (C-03)."
                 ),
                 evidence_ids=(),
@@ -271,8 +271,8 @@ def audit(store: EvidenceStore) -> AuditResult:
                 kind=GAP,
                 severity="medium",
                 message=(
-                    "Un document est present mais aucun montant de reparation n'en "
-                    "est extrait: le montant eligible reste a etablir (C-03)."
+                    "Un document est présent mais aucun montant de réparation n'en "
+                    "est extrait : le montant éligible reste à établir (C-03)."
                 ),
                 evidence_ids=(),
             )

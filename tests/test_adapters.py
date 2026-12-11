@@ -86,13 +86,13 @@ def test_missing_amount_with_expectation_is_an_issue():
         expect_estimate=True,
     )
 
-    assert any("no estimate amount found" in issue for issue in result.issues)
+    assert any("aucun montant de devis trouvé" in issue for issue in result.issues)
 
 
 def test_missing_accident_date_with_expectation_is_an_issue():
     result = from_pdf_facts({}, expect_accident=True)
 
-    assert any("no accident date found" in issue for issue in result.issues)
+    assert any("aucune date de sinistre trouvée" in issue for issue in result.issues)
 
 
 def test_detection_becomes_a_damage_row_with_its_confidence():

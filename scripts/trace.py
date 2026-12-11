@@ -12,14 +12,17 @@ import json
 import sys
 from pathlib import Path
 
-from app.agents import arbiter, consistency, contract, document, form, fraud, image, text
-from app.citations import validate_citations
-from app.loader import load_claims, load_policies, resolve_policy
-from app.models import Consistency, ConsistencyStatus, EvidenceStore, FraudAssessment
-from app.orchestrator import run_claim
-from app.validation import validate_claim
-
 REPO_ROOT = Path(__file__).resolve().parents[1]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+from app.agents import arbiter, consistency, contract, document, form, fraud, image, text  # noqa: E402
+from app.citations import validate_citations  # noqa: E402
+from app.loader import load_claims, load_policies, resolve_policy  # noqa: E402
+from app.models import Consistency, ConsistencyStatus, EvidenceStore, FraudAssessment  # noqa: E402
+from app.orchestrator import run_claim  # noqa: E402
+from app.validation import validate_claim  # noqa: E402
+
 CLAIMS = REPO_ROOT / "data" / "synthetic-dataset" / "claims.json"
 
 
