@@ -102,71 +102,194 @@ def arbitrate(store, *, clauses=None, thresholds=None):
             if item.get("clause_id"):
                 cited_clauses.add(item["clause_id"])
 
+    # Find confirmed exclusions whose supporting evidence is undisputed.
+    decisive_exclusions = []
+
+    if valid:
+        disputed_pairs = list(audit["critical_contradictions"])
+
+        if risk_score is not None and risk_score > thresholds.risk_review:
+            disputed_pairs.extend(
+                pair for pair in fraud.get("comparisons", [])
+                if pair.get("status") == "assessed"
+                and (
+                    pair.get("risk_score", pair.get("contradiction_score"))
+                    or 0
+                ) > 0
+            )
+
+        disputed_ids = {
+            evidence_id
+            for pair in disputed_pairs
+            for evidence_id in pair.get("evidence_ids", [])
+        }
+
+        decisive_exclusions = [
+            exclusion
+            for exclusion in audit["applicable_exclusions"]
+            if exclusion.get("evidence_ids")
+            and set(exclusion["evidence_ids"]).issubset(known_ids)
+            and exclusion.get("clause_id") in clauses
+            and not disputed_ids.intersection(exclusion["evidence_ids"])
+        ]
+
+    # First: the analysis must be valid.
     if not valid:
         decision = "human_review"
         codes = ["INVALID_ANALYSIS"]
-    elif audit["critical_contradictions"] or (risk_score is not None and risk_score > thresholds.risk_review):
-        decision = "fraud_review"
+
+    # Second: an independently supported exclusion settles coverage.
+    elif decisive_exclusions:
+        decision = "not_covered"
+        codes = ["APPLICABLE_EXCLUSION"]
+        cite(decisive_exclusions)
+
+        compensation = {
+            "repair_amount": None,
+            "deductible": None,
+            "final_amount": 0,
+            "currency": "EUR",
+        }
+
+        # Keep unrelated fraud concerns visible for investigation.
         if audit["critical_contradictions"]:
             codes.append("CRITICAL_CONTRADICTION")
             cite(audit["critical_contradictions"])
+            cited_clauses.add("C-04")
+
+        if risk_score is not None and risk_score > thresholds.risk_review:
+            codes.append("RISK_ABOVE_THRESHOLD")
+            cite(disputed_pairs)
+            cited_clauses.add("C-04")
+
+    # Third: investigate contradictions when no exclusion settles coverage.
+    elif audit["critical_contradictions"] or (
+        risk_score is not None and risk_score > thresholds.risk_review
+    ):
+        decision = "fraud_review"
+
+        if audit["critical_contradictions"]:
+            codes.append("CRITICAL_CONTRADICTION")
+            cite(audit["critical_contradictions"])
+
         if risk_score is not None and risk_score > thresholds.risk_review:
             codes.append("RISK_ABOVE_THRESHOLD")
             if not cited_evidence:
-                cite(item for item in fraud.get("comparisons", []) if item["status"] == "assessed")
+                cite(
+                    item for item in fraud.get("comparisons", [])
+                    if item["status"] == "assessed"
+                )
+
         disputed_ids = set(cited_evidence)
-        cite(item for item in contract.get("assessments", []) if item["status"] != "irrelevant"
-             and disputed_ids.intersection(item["evidence_ids"]))
+        cite(
+            item for item in contract.get("assessments", [])
+            if item["status"] != "irrelevant"
+            and disputed_ids.intersection(item["evidence_ids"])
+        )
+
         if audit["applicable_exclusions"]:
             codes.append("EXCLUSION_PENDING_INVESTIGATION")
             cite(audit["applicable_exclusions"])
+
         cited_clauses.add("C-04")
+
     elif audit["violated_mandatory_conditions"] or audit["applicable_exclusions"]:
         decision = "not_covered"
+
         if audit["violated_mandatory_conditions"]:
             codes.append("VIOLATED_MANDATORY_CONDITION")
             cite(audit["violated_mandatory_conditions"])
+
         if audit["applicable_exclusions"]:
             codes.append("APPLICABLE_EXCLUSION")
             cite(audit["applicable_exclusions"])
-        compensation = {"repair_amount": None, "deductible": None, "final_amount": 0, "currency": "EUR"}
+
+        compensation = {
+            "repair_amount": None,
+            "deductible": None,
+            "final_amount": 0,
+            "currency": "EUR",
+        }
+
     else:
         decision = "human_review"
+
         if audit["missing_essential_evidence"]:
             codes.append("MISSING_ESSENTIAL_EVIDENCE")
             cite(audit["missing_essential_evidence"])
+
         if audit["unresolved_conditions"]:
             codes.append("UNRESOLVED_MANDATORY_CONDITION")
             cite(audit["unresolved_conditions"])
+
         if coverage_score is None or risk_score is None:
             codes.append("REQUIRED_SCORE_UNAVAILABLE")
-        if cr_sufficiency is None or cr_sufficiency < thresholds.cr_sufficiency_acceptance:
+
+        if (
+            cr_sufficiency is None
+            or cr_sufficiency < thresholds.cr_sufficiency_acceptance
+        ):
             codes.append("INSUFFICIENT_CONTRACT_EVALUATION")
-        if fa_sufficiency is None or fa_sufficiency < thresholds.fa_sufficiency_acceptance:
+
+        if (
+            fa_sufficiency is None
+            or fa_sufficiency < thresholds.fa_sufficiency_acceptance
+        ):
             codes.append("INSUFFICIENT_INDEPENDENT_COMPARISONS")
+
         if not codes:
-            if coverage_score >= thresholds.conformity_acceptance and risk_score < thresholds.risk_review:
+            if (
+                coverage_score >= thresholds.conformity_acceptance
+                and risk_score < thresholds.risk_review
+            ):
                 compensation = _settlement(policy, estimate)
                 cited_evidence.update(evidence_ids(policy, estimate))
                 cited_clauses.add("C-05")
+
                 if compensation is not None:
                     decision = "covered"
-                    codes = ["MANDATORY_CONDITIONS_SATISFIED", "NO_APPLICABLE_EXCLUSION", "LOW_CONTRADICTION_RISK"]
-                    cite(item for item in contract.get("assessments", []) if item["status"] == "assessed")
+                    codes = [
+                        "MANDATORY_CONDITIONS_SATISFIED",
+                        "NO_APPLICABLE_EXCLUSION",
+                        "LOW_CONTRADICTION_RISK",
+                    ]
+                    cite(
+                        item for item in contract.get("assessments", [])
+                        if item["status"] == "assessed"
+                    )
                 else:
                     codes = ["INVALID_SETTLEMENT_INPUTS"]
+
             elif coverage_score < thresholds.conformity_acceptance:
                 codes = ["CONFORMITY_BELOW_THRESHOLD"]
                 cite(contract.get("assessments", []))
+
             else:
                 codes = ["REVIEW_REQUIRED"]
+
     if not cited_evidence and known_ids:
-        cited_evidence.add("ev-form-incident-description" if "ev-form-incident-description" in known_ids else min(known_ids))
+        cited_evidence.add(
+            "ev-form-incident-description"
+            if "ev-form-incident-description" in known_ids
+            else min(known_ids)
+        )
+
     return {
-        "decision": decision, "conformity_score": coverage_score, "risk_score": risk_score, "analysis_valid": valid,
-        "cr_sufficiency": cr_sufficiency, "fa_sufficiency": fa_sufficiency,
-        "compensation": compensation, "reason_codes": codes, "evidence_ids": sorted(cited_evidence & known_ids),
-        "clause_ids": sorted(cited_clauses & clauses.keys()), "required_actions": [ACTIONS[code] for code in codes if code in ACTIONS],
+        "decision": decision,
+        "conformity_score": coverage_score,
+        "risk_score": risk_score,
+        "analysis_valid": valid,
+        "cr_sufficiency": cr_sufficiency,
+        "fa_sufficiency": fa_sufficiency,
+        "compensation": compensation,
+        "reason_codes": codes,
+        "evidence_ids": sorted(cited_evidence & known_ids),
+        "clause_ids": sorted(cited_clauses & clauses.keys()),
+        "required_actions": [
+            ACTIONS[code]
+            for code in codes
+            if code in ACTIONS
+        ],
     }
 
 
