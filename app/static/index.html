@@ -33,7 +33,6 @@
     <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5"/><path d="M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></symbol>
     <symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="m4.5 17 5-5 4 4 3-3 3 4"/></symbol>
     <symbol id="i-doc" viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7V3Z"/><path d="M14 3v4h4M10 12h5M10 16h5"/></symbol>
-    <symbol id="i-audio" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6"/></symbol>
     <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-5-5 5 5-5 5"/></symbol>
     <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 19V5m-6 6 6-6 6 6"/></symbol>
     <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.2 4.2L19 7"/></symbol>
@@ -134,13 +133,12 @@
               <span class="agent-badge" data-agent="text_llm" data-name="Text" title="Checking Text agent"><svg aria-hidden="true"><use href="#i-doc"></use></svg>Text<i class="agent-light" aria-hidden="true"></i></span>
               <span class="agent-badge" data-agent="vision" data-name="Image" title="Checking Image agent"><svg aria-hidden="true"><use href="#i-image"></use></svg>Image<i class="agent-light" aria-hidden="true"></i></span>
               <span class="agent-badge" data-agent="pdf_llm" data-name="PDF" title="Checking PDF agent"><svg aria-hidden="true"><use href="#i-doc"></use></svg>PDF<i class="agent-light" aria-hidden="true"></i></span>
-              <span class="agent-badge" data-agent="audio" data-name="Audio" title="Checking Audio agent"><svg aria-hidden="true"><use href="#i-audio"></use></svg>Audio<i class="agent-light" aria-hidden="true"></i></span>
             </div>
             <p class="hero-line">Drop the file. We trace every fact back to its source.</p>
           </div>
 
           <form class="composer" id="claimForm" novalidate>
-            <input id="fileInput" type="file" multiple hidden accept=".pdf,.txt,.md,.svg,.png,.jpg,.jpeg,.webp,.wav,.mp3,.m4a,.ogg">
+            <input id="fileInput" type="file" multiple hidden accept=".pdf,.txt,.md,.svg,.png,.jpg,.jpeg,.webp">
 
             <div class="drop-zone" id="dropZone" tabindex="0" role="button" aria-label="Drop claim files here or browse">
               <div class="drop-icon"><svg><use href="#i-upload"></use></svg></div>
@@ -151,7 +149,6 @@
               <div class="drop-types">
                 <span><svg><use href="#i-image"></use></svg> photo</span>
                 <span><svg><use href="#i-doc"></use></svg> PDF / text</span>
-                <span><svg><use href="#i-audio"></use></svg> audio</span>
               </div>
             </div>
 
@@ -167,7 +164,6 @@
               <button type="button" class="quick-chip" data-accept="image/*,.svg"><svg><use href="#i-image"></use></svg>Photo</button>
               <button type="button" class="quick-chip" data-accept=".pdf,.txt,.md"><svg><use href="#i-doc"></use></svg>Estimate
               </button>
-              <button type="button" class="quick-chip" data-accept="audio/*"><svg><use href="#i-audio"></use></svg>Statement</button>
             </div>
 
             <div class="claim-fields">

@@ -9,7 +9,7 @@
 | CLM-SYN-003 | Fraud review | Fraud review |
 | CLM-SYN-004 | Not covered | Not covered |
 
-All four test cases ran successfully and included every required citation. Case 004 triggers investigation because its repair estimate creates material contradictions and the current decision order checks those before exclusions.
+All four decisions matched the expected results and included every required citation. Case 004 was excluded under C-02. Its fraud risk score and all three critical contradictions were retained in the report.
 
 ## Reproduce
 

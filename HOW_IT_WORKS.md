@@ -11,7 +11,7 @@
 7. **Blind Arbiter** applies the configured decision order and calculates compensation from the documented repair amount and policy deductible, subject to any applicable limit.
 8. **Results** show the decision, evidence, citations, and available damage previews. The downloadable dossier includes the full EvidenceStore. The separate Metrics view reads a published benchmark snapshot.
 
-The arbiter prioritizes invalid analysis, then material contradictions, then confirmed exclusions or violations. With sufficient supporting evidence and policy conformity it can return automatic coverage. Other cases go to human review. The score thresholds are in [the reasoning configuration](app/reasoning_config.json).
+The arbiter checks analysis validity, then confirmed contractual exclusions. A contradiction that challenges the exclusion can still send the claim to fraud review. The report retains fraud findings for every outcome. With sufficient supporting evidence and policy conformity, the arbiter can grant automatic coverage. The score thresholds are in [the reasoning configuration](app/reasoning_config.json).
 
 ## Reproduce an organizer case
 

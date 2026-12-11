@@ -65,13 +65,13 @@
     ]
   },
   "fa": {
-    "precision": 0.5,
+    "precision": 1.0,
     "recall": 1.0,
-    "f1": 0.6666666666666666,
+    "f1": 1.0,
     "tp": 1,
-    "fp": 1,
+    "fp": 0,
     "fn": 0,
-    "tn": 2,
+    "tn": 3,
     "review_threshold": 0.7,
     "critical_threshold": 0.8
   },
@@ -112,7 +112,7 @@
     {
       "claim_id": "CLM-SYN-004",
       "expected": "not_covered",
-      "actual": "fraud_review",
+      "actual": "not_covered",
       "conformity": 0.5,
       "risk": 0.7475474902821588,
       "cr_sufficiency": 1.0,

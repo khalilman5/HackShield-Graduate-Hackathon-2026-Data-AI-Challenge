@@ -93,15 +93,14 @@ the numerator and denominator for each sufficiency ratio.
 | CLM-SYN-001 | 8/8 | 3/3 | Covered | Covered, €1,550 |
 | CLM-SYN-002 | 5/8 | 0/3 | Human review | Human review |
 | CLM-SYN-003 | 7/8 | 3/3 | Fraud review | Fraud review |
-| CLM-SYN-004 | 2/2 | N/A | Not covered | Fraud review |
+| CLM-SYN-004 | 2/2 | N/A | Not covered | Not covered, €0 |
 
-All four audits passed integrity checks and all four sets of required
-citations were present. Case 004 contains a documented C-02 exclusion and
-three critical pairs, including a repair estimate predating the incident
-and a material amount discrepancy. The new rule order gives investigation
-priority over exclusion, so the final decision differs from the organizer
-label. Compensation stays null. A clean mechanical exclusion has a separate
-regression test and returns `not_covered` with zero compensation.
+All four decisions matched the expected labels, passed audit integrity checks
+and included the required citations. Case 004 has a confirmed C-02 exclusion
+and three critical contradictions, including an estimate predating the incident
+and an amount discrepancy. The exclusion determines coverage, and the report
+retains the contradictions and fraud risk score. A separate regression checks
+that a conflicting collision account still routes the claim to fraud review.
 
 The incomplete fixture has zero net risk but lacks essential evidence and
 independent comparisons. Case 003 falls below the 0.70 average threshold but

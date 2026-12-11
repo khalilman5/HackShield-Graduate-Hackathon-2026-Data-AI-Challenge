@@ -46,13 +46,13 @@
     pdf: { icon: "doc", label: "Documents" },
     document: { icon: "doc", label: "Documents" },
     image: { icon: "image", label: "Images" },
-    audio: { icon: "audio", label: "Audio" },
+    audio: { icon: "doc", label: "Audio" },
     contract: { icon: "scale", label: "Policy clauses" },
   };
 
   const SOURCE_ORDER = ["form", "pdf", "document", "image", "audio", "contract"];
 
-  const ACCEPTED = /\.(pdf|txt|md|svg|png|jpe?g|webp|wav|mp3|m4a|ogg)$/i;
+  const ACCEPTED = /\.(pdf|txt|md|svg|png|jpe?g|webp)$/i;
 
   const escapeHtml = (value) =>
     String(value ?? "").replace(/[&<>"']/g, (char) => ({
@@ -746,7 +746,6 @@
   function fileGroup(file) {
     const name = file.name.toLowerCase();
     if (file.type.startsWith("image/") || /\.(svg|png|jpe?g|webp)$/.test(name)) return "images";
-    if (file.type.startsWith("audio/") || /\.(wav|mp3|m4a|ogg)$/.test(name)) return "audio";
     return "documents";
   }
 
@@ -771,7 +770,7 @@
     });
     renderFileList();
     if (rejected.length) {
-      formError(`Not added: ${rejected.slice(0, 2).join(", ")}${rejected.length > 2 ? "…" : ""}. Use photo, PDF, text or audio files.`);
+      formError(`Not added: ${rejected.slice(0, 2).join(", ")}${rejected.length > 2 ? "…" : ""}. Use photo, PDF or text files.`);
     } else if (incoming.length) {
       formError("");
     }
@@ -781,7 +780,7 @@
     const target = $("#fileList");
     target.innerHTML = state.files.map((item, index) => {
       const group = fileGroup(item.file);
-      const iconName = group === "images" ? "image" : group === "audio" ? "audio" : "doc";
+      const iconName = group === "images" ? "image" : "doc";
       return `<span class="file-chip">${icon(iconName)}<span>${escapeHtml(item.file.name)}</span><small>${bytes(item.file.size)}</small>
         <button type="button" data-remove-file="${index}" aria-label="Remove ${escapeHtml(item.file.name)}">${icon("close")}</button></span>`;
     }).join("");
@@ -1010,9 +1009,10 @@
     });
 
     $$(".quick-chip").forEach((chip) => chip.addEventListener("click", () => {
+      const defaultAccept = input.accept;
       input.accept = chip.dataset.accept;
       input.click();
-      input.accept = ".pdf,.txt,.md,.svg,.png,.jpg,.jpeg,.webp,.wav,.mp3,.m4a,.ogg";
+      input.accept = defaultAccept;
     }));
 
     $("#claimForm").addEventListener("submit", submitClaim);

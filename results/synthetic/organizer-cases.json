@@ -12,7 +12,7 @@
       "claim_id": "CLM-SYN-001",
       "expected": "covered",
       "actual": "covered",
-      "conformity_score": 0.9595672657815157,
+      "conformity_score": 0.9595675104719703,
       "risk_score": 0.0,
       "cr_sufficiency": 1.0,
       "fa_sufficiency": 1.0,
@@ -47,7 +47,7 @@
       "claim_id": "CLM-SYN-002",
       "expected": "human_review",
       "actual": "human_review",
-      "conformity_score": 0.9185014623682946,
+      "conformity_score": 0.9185013539157808,
       "risk_score": 0.0,
       "cr_sufficiency": 0.625,
       "fa_sufficiency": 0.0,
@@ -77,7 +77,7 @@
       "claim_id": "CLM-SYN-003",
       "expected": "fraud_review",
       "actual": "fraud_review",
-      "conformity_score": 0.9677383581874892,
+      "conformity_score": 0.9677385193312408,
       "risk_score": 0.6666666666666666,
       "cr_sufficiency": 0.875,
       "fa_sufficiency": 1.0,
@@ -104,9 +104,9 @@
     {
       "claim_id": "CLM-SYN-004",
       "expected": "not_covered",
-      "actual": "fraud_review",
+      "actual": "not_covered",
       "conformity_score": 0.5,
-      "risk_score": 0.7475474907187163,
+      "risk_score": 0.7475474902821588,
       "cr_sufficiency": 1.0,
       "fa_sufficiency": null,
       "sufficiency_counts": {
@@ -118,14 +118,18 @@
       "critical_pairs": 3,
       "analysis_valid": true,
       "reason_codes": [
+        "APPLICABLE_EXCLUSION",
         "CRITICAL_CONTRADICTION",
-        "RISK_ABOVE_THRESHOLD",
-        "EXCLUSION_PENDING_INVESTIGATION"
+        "RISK_ABOVE_THRESHOLD"
       ],
-      "compensation": null,
+      "compensation": {
+        "repair_amount": null,
+        "deductible": null,
+        "final_amount": 0,
+        "currency": "EUR"
+      },
       "clause_ids": [
         "C-02",
-        "C-03",
         "C-04"
       ],
       "required_citations_match": true

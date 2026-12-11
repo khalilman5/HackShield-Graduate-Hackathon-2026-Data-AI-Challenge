@@ -27,7 +27,7 @@ Résultats : [dossiers synthétiques](results/synthetic/README.md) et
 - [x] État d'échec préservé explicite et repli vers la revue humaine.
 - [x] Choix techniques, protocole d'évaluation, limites et méthodologie de coût.
 - [x] Script de présentation pour une démonstration de 5 à 8 minutes.
-- [x] Comparer les quatre sorties NLI aux valeurs attendues et documenter l'écart du cas 004.
+- [x] Vérifier que les décisions des quatre cas NLI correspondent aux résultats attendus.
 - [ ] Terminer une revue indépendante de la précision sur jeu tenu à l'écart et du soutien sémantique des citations.
 - [ ] Confirmer les conditions de redistribution du checkpoint et du jeu de données à partir du notebook d'origine.
 - [ ] Répéter la présentation avec le quota Groq disponible et un environnement neuf.

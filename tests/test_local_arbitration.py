@@ -1,4 +1,5 @@
 from copy import deepcopy
+from statistics import mean
 
 import pytest
 
@@ -144,15 +145,18 @@ def test_invented_score_in_insufficient_comparison_is_invalid(pipeline):
     assert result["decision"] == "human_review"
 
 
-def test_clean_mechanical_exclusion_and_fraud_priority(pipeline):
+def test_mechanical_exclusion_retains_unrelated_fraud_signals(pipeline):
     initial, analyze, decide = pipeline
     conflict = analyze(initial("CLM-SYN-004"))
     audit, result = decide(conflict)
     assert audit["analysis_valid"]
     assert audit["applicable_exclusions"][0]["clause_id"] == "C-02"
     assert audit["critical_contradictions"]
-    assert result["decision"] == "fraud_review"
-    assert result["compensation"] is None
+    assert result["decision"] == "not_covered"
+    assert result["compensation"]["final_amount"] == 0
+    assert result["conformity_score"] == conflict["contract_reasoning"]["conformity_score"]
+    assert result["risk_score"] == conflict["fraud"]["risk_score"]
+    assert all(set(row["evidence_ids"]) <= set(result["evidence_ids"]) for row in audit["critical_contradictions"])
     assert {"C-02", "C-04"} <= set(result["clause_ids"])
 
     clean = initial("CLM-SYN-004")
@@ -162,6 +166,65 @@ def test_clean_mechanical_exclusion_and_fraud_priority(pipeline):
     assert not audit["critical_contradictions"]
     assert result["decision"] == "not_covered"
     assert result["compensation"]["final_amount"] == 0
+
+
+def test_collision_account_can_undermine_mechanical_exclusion(pipeline):
+    initial, analyze, decide = pipeline
+    store = initial("CLM-SYN-004")
+    store["evidences"].append({
+        "evidence_id": "ev-witness-collision", "source_type": "pdf", "source_ref": "witness.pdf",
+        "claim": "A vehicle collided with a parked car.", "confidence": 1.0,
+        "attributes": {"collision_description": "A vehicle collided with a parked car."},
+    })
+    analyze(store)
+    comparisons = store["fraud"]["comparisons"]
+    witness_pair = {"ev-form-incident-description", "ev-witness-collision"}
+    comparison = next(row for row in comparisons if set(row["evidence_ids"]) == witness_pair)
+    comparison.update(status="assessed", contradiction_score=0.95, risk_score=0.90)
+    store["fraud"]["risk_score"] = mean(row["risk_score"] for row in comparisons if row["status"] == "assessed")
+    audit, result = decide(store)
+
+    assert audit["analysis_valid"], audit["validation_errors"]
+    assert audit["applicable_exclusions"]
+    assert result["decision"] == "fraud_review"
+    assert result["compensation"] is None
+    assert "EXCLUSION_PENDING_INVESTIGATION" in result["reason_codes"]
+
+
+def test_exclusion_without_an_individual_assessment_requires_review(pipeline):
+    initial, analyze, decide = pipeline
+    store = initial("CLM-SYN-004")
+    store["evidences"] = [row for row in store["evidences"] if row["source_type"] != "pdf"]
+    analyze(store)
+    assessments = store["contract_reasoning"]["assessments"]
+    exclusion = next(row for row in assessments if row["condition_id"] == "C-02-no-mechanical-exclusion")
+    exclusion.update(status="insufficient", conformity_score=None)
+    store["contract_reasoning"]["conformity_score"] = mean(
+        row["conformity_score"] for row in assessments if row["status"] == "assessed"
+    )
+    audit, result = decide(store)
+    assert audit["analysis_valid"], audit["validation_errors"]
+    assert audit["applicable_exclusions"]
+    assert result["decision"] == "human_review"
+    assert result["compensation"] is None
+
+
+def test_low_conformity_without_a_confirmed_violation_requires_review(pipeline):
+    initial, analyze, decide = pipeline
+    store = analyze(initial())
+    assessments = store["contract_reasoning"]["assessments"]
+    for row in assessments:
+        if row["condition_id"] in {"C-01-collision", "C-01-damage-consistency"}:
+            row["conformity_score"] = 0.0
+    store["contract_reasoning"]["conformity_score"] = mean(
+        row["conformity_score"] for row in assessments if row["status"] == "assessed"
+    )
+    audit, result = decide(store)
+
+    assert audit["analysis_valid"], audit["validation_errors"]
+    assert audit["conformity_score"] < load_thresholds().conformity_acceptance
+    assert not audit["violated_mandatory_conditions"] and not audit["applicable_exclusions"]
+    assert result["decision"] == "human_review"
 
 
 def test_configured_aggregate_threshold_applies_with_high_conformity(pipeline):
@@ -225,7 +288,20 @@ def test_mechanical_exclusion_has_no_required_settlement_comparisons(pipeline):
     assert audit["sufficiency_counts"]["expected_relevant_comparisons"] == 0
     assert audit["fa_sufficiency"] is None
     assert audit["cr_sufficiency"] == 1
-    assert result["decision"] == "fraud_review"
+    assert result["decision"] == "not_covered"
+
+
+def test_rejected_claim_report_keeps_every_critical_fraud_signal(stub_local_nli):
+    output = run_claim(SYNTHETIC_CLAIMS, claim_id="CLM-SYN-004", local_reasoning=True)
+    audit = output.reasoning["consistency"]
+
+    assert output.decision.decision == "not_covered"
+    assert output.decision.fraud_score == output.reasoning["fraud"]["risk_score"]
+    assert output.decision.fraud_level == "high"
+    assert len(output.decision.fraud_signals) == len(audit["critical_contradictions"]) > 0
+    for finding in audit["critical_contradictions"]:
+        assert any(all(identifier in signal for identifier in finding["evidence_ids"])
+                   for signal in output.decision.fraud_signals)
 
 
 def test_unknown_incident_type_leaves_comparison_denominator_unknown(pipeline):

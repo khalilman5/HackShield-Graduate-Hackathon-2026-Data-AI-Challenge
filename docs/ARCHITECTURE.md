@@ -121,18 +121,19 @@ authenticate independently supplied documents.
 The Blind Arbiter applies the first applicable outcome in this order:
 
 1. Invalid analysis routes to human review.
-2. A critical pair or aggregate risk above the review threshold routes to fraud review.
-3. A confirmed mandatory violation or applicable exclusion results in no coverage.
-4. Missing evidence, unresolved mandatory conditions or unavailable scores route to human review.
-5. Supported mandatory conditions, sufficient conformity and low risk allow automatic coverage.
-6. Remaining cases route to human review.
+2. A confirmed contractual exclusion results in no coverage when fraud findings leave its supporting facts intact.
+3. A critical pair or aggregate risk above the review threshold routes to fraud review.
+4. A confirmed mandatory violation results in no coverage.
+5. Missing evidence, unresolved mandatory conditions or unavailable scores route to human review.
+6. Supported mandatory conditions, sufficient conformity and low risk allow automatic coverage.
+7. Remaining cases route to human review.
 
 `app/reasoning_config.json` centralizes the thresholds. Automatic coverage
 requires conformity at least 0.85, aggregate risk below 0.70, CR sufficiency
 of 1.00, and FA sufficiency of at least 0.65. Semantic mandatory conditions
 need net support above 0.50. Individual raw contradiction scores of 0.80 or
-higher trigger review regardless of net risk or sufficiency. These cutoffs
-are demo settings. See the evaluation for their measured effects.
+higher are retained in the report regardless of net risk or sufficiency.
+These cutoffs are demo settings. See the evaluation for their measured effects.
 
 Compensation uses decimal arithmetic on the documented repair amount
 minus the contractual deductible, floored at zero and capped by an

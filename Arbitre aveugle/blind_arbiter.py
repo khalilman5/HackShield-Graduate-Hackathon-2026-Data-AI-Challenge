@@ -4,6 +4,7 @@ import argparse
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 import json
 from pathlib import Path
+import re
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -11,6 +12,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from EvidenceStore.evidence_store import agent_view
+from app.contracts import fold
 from app.reasoning_policy import (
     evidence_ids, load_thresholds, money, policy_and_estimate, repair_amount, value,
 )
@@ -72,6 +74,53 @@ def _settlement(policy, estimate):
         return None
 
 
+def _reports_collision(row):
+    collision = r"\b(?:collision|collid\w*|struck|hit|impact|choc|heurt\w*|percut\w*)\b"
+    negative = r"\b(?:no|without|not|sans|aucun\w*|pas)\b[^,;]*"
+    for field in ("incident_type", "accident_type"):
+        kind = value(row, field)
+        if isinstance(kind, str) and fold(kind.strip()) in {"collision", "collision_damage", "choc", "heurt"}:
+            return True
+    for field in ("description", "collision_description", "transcript", "statement", "text"):
+        statement = value(row, field)
+        if isinstance(statement, dict):
+            statement = statement.get("value")
+        if not isinstance(statement, str):
+            continue
+        for sentence in re.split(r"[.!?\n]+", fold(statement)):
+            if re.search(collision, sentence) and not re.search(negative + collision, sentence):
+                return True
+    return False
+
+
+def _decisive_exclusions(findings, assessments, rows, clauses, disputed_pairs):
+    evidence = {row["evidence_id"]: row for row in rows}
+    decisive = []
+    for finding in findings:
+        clause_id, condition_id = finding["clause_id"], finding["condition_id"]
+        support = set(finding["evidence_ids"])
+        if clause_id not in clauses or not support or not support <= evidence.keys():
+            continue
+        if not any(
+            row["clause_id"] == clause_id and row["condition_id"] == condition_id
+            and row["status"] == "assessed" and row["conformity_score"] == 0
+            and row["evidence_ids"] and support.issuperset(row["evidence_ids"])
+            for row in assessments
+        ):
+            continue
+        disputes = [pair for pair in disputed_pairs if support.intersection(pair["evidence_ids"])]
+        if condition_id == "C-02-no-mechanical-exclusion":
+            # Repair costs, dates and damage location do not establish a collision.
+            disputes = [
+                pair for pair in disputes
+                if any(_reports_collision(evidence[identifier])
+                       for identifier in set(pair["evidence_ids"]) - support if identifier in evidence)
+            ]
+        if not disputes:
+            decisive.append(finding)
+    return decisive
+
+
 def arbitrate(store, *, clauses=None, thresholds=None):
     """Apply the priority order to audited analysis and normalized evidence only."""
     from app.agents.contract import default_policy_document
@@ -118,20 +167,9 @@ def arbitrate(store, *, clauses=None, thresholds=None):
                 ) > 0
             )
 
-        disputed_ids = {
-            evidence_id
-            for pair in disputed_pairs
-            for evidence_id in pair.get("evidence_ids", [])
-        }
-
-        decisive_exclusions = [
-            exclusion
-            for exclusion in audit["applicable_exclusions"]
-            if exclusion.get("evidence_ids")
-            and set(exclusion["evidence_ids"]).issubset(known_ids)
-            and exclusion.get("clause_id") in clauses
-            and not disputed_ids.intersection(exclusion["evidence_ids"])
-        ]
+        decisive_exclusions = _decisive_exclusions(
+            audit["applicable_exclusions"], contract.get("assessments", []), rows, clauses, disputed_pairs,
+        )
 
     # First: the analysis must be valid.
     if not valid:
@@ -193,16 +231,10 @@ def arbitrate(store, *, clauses=None, thresholds=None):
 
         cited_clauses.add("C-04")
 
-    elif audit["violated_mandatory_conditions"] or audit["applicable_exclusions"]:
+    elif audit["violated_mandatory_conditions"]:
         decision = "not_covered"
-
-        if audit["violated_mandatory_conditions"]:
-            codes.append("VIOLATED_MANDATORY_CONDITION")
-            cite(audit["violated_mandatory_conditions"])
-
-        if audit["applicable_exclusions"]:
-            codes.append("APPLICABLE_EXCLUSION")
-            cite(audit["applicable_exclusions"])
+        codes.append("VIOLATED_MANDATORY_CONDITION")
+        cite(audit["violated_mandatory_conditions"])
 
         compensation = {
             "repair_amount": None,
@@ -218,9 +250,10 @@ def arbitrate(store, *, clauses=None, thresholds=None):
             codes.append("MISSING_ESSENTIAL_EVIDENCE")
             cite(audit["missing_essential_evidence"])
 
-        if audit["unresolved_conditions"]:
+        if audit["unresolved_conditions"] or audit["applicable_exclusions"]:
             codes.append("UNRESOLVED_MANDATORY_CONDITION")
             cite(audit["unresolved_conditions"])
+            cite(audit["applicable_exclusions"])
 
         if coverage_score is None or risk_score is None:
             codes.append("REQUIRED_SCORE_UNAVAILABLE")

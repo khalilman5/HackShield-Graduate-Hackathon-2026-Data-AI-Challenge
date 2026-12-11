@@ -49,6 +49,9 @@ def test_app_shell_is_served_at_the_root():
         assert f'id="view-{view}"' in page.text
     assert 'role="tab" data-view="metrics"' in page.text
     assert "Organizer evaluation criteria" not in page.text
+    assert 'data-agent="audio"' not in page.text
+    assert "#i-audio" not in page.text
+    assert 'data-accept="audio/*"' not in page.text
 
 
 def test_metrics_exposes_scoped_model_benchmarks():
