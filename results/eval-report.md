@@ -1,69 +1,69 @@
-# Evaluation report
+# Rapport d'évaluation
 
-All cases are synthetic and run offline.
+Tous les cas sont synthétiques et exécutés hors ligne.
 
-## Labelled cases
+## Cas étiquetés
 
-| Metric | Value |
+| Mesure | Valeur |
 | --- | ---: |
-| Cases | 4 |
-| Decision accuracy | 100% |
-| Route accuracy | 100% |
-| Fraud level accuracy | 100% |
-| Required citations present | 100% |
-| Citation validity rate | 100% |
-| Human review rate | 50% |
-| Mean latency | 1.69 ms |
-| p95 latency | 1.98 ms |
+| Cas | 4 |
+| Exactitude de décision | 100% |
+| Exactitude de routage | 100% |
+| Exactitude du risque | 100% |
+| Citations requises présentes | 100% |
+| Taux de citations valides | 100% |
+| Taux de revue humaine | 50% |
+| Latence moyenne | 7.25 ms |
+| Latence p95 | 13.02 ms |
 
-| Case | Decision | Route | Fraud | Eligible | Confidence |
+| Cas | Décision | Routage | Risque | Éligible | Confiance |
 | --- | --- | --- | --- | ---: | ---: |
 | CLM-SYN-001 | covered | automatic | low | 1550 EUR | 0.95 |
-| CLM-SYN-002 | undetermined | human_review | unknown | none | 0.80 |
-| CLM-SYN-003 | undetermined | fraud_review | high | none | 0.90 |
-| CLM-SYN-004 | not_covered | automatic | low | none | 0.80 |
+| CLM-SYN-002 | undetermined | human_review | unknown | aucun | 0.80 |
+| CLM-SYN-003 | undetermined | fraud_review | high | aucun | 0.90 |
+| CLM-SYN-004 | not_covered | automatic | low | aucun | 0.80 |
 
-## Held-out cases
+## Cas de validation
 
-| Metric | Value |
+| Mesure | Valeur |
 | --- | ---: |
-| Cases | 10 |
-| Decision accuracy | 100% |
-| Route accuracy | 100% |
-| Fraud level accuracy | 100% |
-| Eligible amount accuracy | 100% (10 labelled) |
-| Required citations present | 100% |
-| Citation validity rate | 100% |
-| Human review rate | 30% |
-| Mean latency | 1.4 ms |
-| p95 latency | 1.51 ms |
+| Cas | 10 |
+| Exactitude de décision | 100% |
+| Exactitude de routage | 100% |
+| Exactitude du risque | 100% |
+| Exactitude du montant éligible | 100% (10 étiquetés) |
+| Citations requises présentes | 100% |
+| Taux de citations valides | 100% |
+| Taux de revue humaine | 30% |
+| Latence moyenne | 3.24 ms |
+| Latence p95 | 4.11 ms |
 
-| Case | Decision | Route | Fraud | Eligible | Confidence |
+| Cas | Décision | Routage | Risque | Éligible | Confiance |
 | --- | --- | --- | --- | ---: | ---: |
 | CLM-HOL-001 | covered | automatic | low | 1550 EUR | 0.95 |
 | CLM-HOL-002 | covered | automatic | low | 700 EUR | 0.95 |
-| CLM-HOL-003 | not_covered | automatic | low | none | 0.90 |
-| CLM-HOL-004 | undetermined | human_review | unknown | none | 0.80 |
+| CLM-HOL-003 | not_covered | automatic | low | aucun | 0.90 |
+| CLM-HOL-004 | undetermined | human_review | unknown | aucun | 0.80 |
 | CLM-HOL-005 | covered | automatic | low | 1350 EUR | 0.95 |
-| CLM-HOL-006 | undetermined | fraud_review | medium | none | 0.90 |
-| CLM-HOL-007 | not_covered | automatic | low | none | 0.95 |
-| CLM-HOL-008 | undetermined | fraud_review | medium | none | 0.90 |
+| CLM-HOL-006 | undetermined | fraud_review | medium | aucun | 0.90 |
+| CLM-HOL-007 | not_covered | automatic | low | aucun | 0.95 |
+| CLM-HOL-008 | undetermined | fraud_review | medium | aucun | 0.90 |
 | CLM-HOL-009 | covered | automatic | low | 340 EUR | 0.95 |
-| CLM-HOL-010 | not_covered | automatic | low | none | 0.95 |
+| CLM-HOL-010 | not_covered | automatic | low | aucun | 0.95 |
 
-## Fraud signal weights
+## Poids des signaux de fraude
 
-| Signal | Weight |
+| Signal | Poids |
 | --- | ---: |
 | amount_mismatch | 0.35 |
 | estimate_predates_incident | 0.30 |
 | incident_outside_policy_window | 0.15 |
 | damage_zone_mismatch | 0.15 |
 
-## Not measured
+## Non mesuré
 
-- no real-world claims: every case is synthetic
-- no false-positive or false-negative fraud rate: the held-out set has no confirmed fraud labels
-- no LLM cost or token count: the pipeline makes no model call
-- the PDF agent handles the synthetic text estimate only, not scanned documents
-- the image agent reads SVG text, not raster photos
+- aucun sinistre réel : tous les cas sont synthétiques
+- aucun taux de faux positifs ou faux négatifs de fraude : le jeu de validation n'a pas de fraude confirmée
+- aucun coût ni nombre de jetons de modèle : le pipeline n'appelle aucun modèle
+- le lecteur PDF lit texte et scans, mais une mise en page très dégradée reste hors périmètre
+- le lecteur image dépend du checkpoint YOLO fourni ; sans poids, il lit le texte SVG au lieu d'inventer un dommage

@@ -416,14 +416,24 @@
   }
 
   function renderDossier(body) {
+    for (const url of localPhotoUrls) {
+      if (!(body.photos || []).some((photo) => photo.preview_url === url)) {
+        URL.revokeObjectURL(url);
+        localPhotoUrls.delete(url);
+      }
+    }
     state.dossier = body;
     state.tab = "dossier";
 
     const claim = body.claim || {};
     const incident = claim.incident || {};
-    const decision = body.decision || {};
+    const display = body.report_display || {};
+    const decision = display.decision || body.decision || {};
     const store = body.evidence_store || {};
-    const evidences = store.evidences || [];
+    const evidences = (store.evidences || []).map((item) => {
+      const wording = (display.evidence_text || {})[item.evidence_id];
+      return wording ? { ...item, claim: wording.claim, attributes: { ...item.attributes, ...(wording.why ? {why: wording.why} : {}) } } : item;
+    });
     const citations = decision.citations || [];
     const claimId = claim.claim_id || decision.claim_id || "Claim";
     const description = incident.description || "Claim dossier";
@@ -445,7 +455,6 @@
       ["Incident date", shortDate(incident.date)],
       ["Incident type", (incident.type || "—").replace(/_/g, " ")],
       ["Declared amount", euro(incident.estimated_amount_eur ?? claim.estimated_amount_eur)],
-      ["Policy", claim.policy_id || (claim.policy && claim.policy.policy_id) || "—"],
       ["Coverage", coverageList.length ? coverageList.join(", ") : "—"],
       ["Deductible", euro(deductible)],
       ["Attachments", String((claim.attachments || []).length)],
@@ -463,7 +472,7 @@
             <span class="case-set-label">${escapeHtml(body.set || "dossier")}</span>
             ${matchRibbon}
           </div>
-          <h1>${escapeHtml(description)}</h1>
+          <h1>Claim assessment report</h1>
           <p class="result-description">${escapeHtml(decision.explanation || "")}</p>
         </div>
         <div class="result-actions">
@@ -510,15 +519,30 @@
       </div>
 
       <div id="dossierPane">
+        <section class="panel analysis-disclosure"><div class="panel-head"><h3>Analysis performed</h3><span>${Number.isFinite(body.elapsed_ms) ? (body.elapsed_ms / 1000).toFixed(2) + " s" : "Timing unavailable"}</span></div>
+          <p>Image, document and audio extraction: ${escapeHtml(Object.entries(body.readers || {}).map(([name, method]) => name + " — " + method).join("; ") || "No extraction diagnostics returned")}.</p>
+          <p>${body.analysis?.reasoning_engine === "groq"
+            ? "Groq analyzes coverage, fraud indicators and coherence. Local policy checks apply the final routing and settlement rules."
+            : "This example uses local rules for contract, fraud, coherence and decision."}</p>
+          ${body.analysis?.reasoning_error ? `<p>${escapeHtml(body.analysis.reasoning_error)}</p>` : ""}
+          ${store.contract_reasoning ? `<p><strong>Contract assessment</strong> ${escapeHtml(store.contract_reasoning.summary)}</p>` : ""}
+          ${store.fraud?.summary ? `<p><strong>Fraud assessment</strong> ${escapeHtml(store.fraud.summary)}</p>` : ""}
+          ${store.consistency?.summary ? `<p><strong>Coherence audit</strong> ${escapeHtml(store.consistency.summary)}</p>` : ""}
+        </section>
         <div class="result-grid">
           <div class="result-main">
             ${readerLine(body.readers)}
+            ${renderPhotos(body.photos)}
             <section class="panel">
               <div class="panel-head"><h3>Evidence</h3><span>Every row is traceable to a source</span></div>
-              ${renderEvidence(evidences)}
+              ${renderEvidence(evidences.filter((item) => item.attributes?.report_box !== false))}
             </section>
           </div>
           <aside class="result-side">
+            <section class="panel">
+              <div class="panel-head"><h3>Client statement</h3><span>As submitted</span></div>
+              <p class="client-statement">${escapeHtml(description)}</p>
+            </section>
             <section class="panel">
               <div class="panel-head"><h3>Extracted facts</h3><span>Claim input</span></div>
               <div class="extract-summary">
@@ -540,7 +564,7 @@
             </section>
             <section class="panel">
               <div class="panel-head"><h3>Data quality</h3><span>Validation</span></div>
-              ${renderDataQuality(body)}
+              ${renderDataQuality({ ...body, ...display })}
             </section>
           </aside>
         </div>
@@ -559,6 +583,62 @@
     `;
 
     if (state.cases && state.cases.published) renderSideCases(state.cases.published);
+  }
+
+  function renderPhotos(photos) {
+    if (!Array.isArray(photos) || !photos.length) return "";
+    return `<section class="panel damage-photos"><div class="panel-head"><h3>Damage photos</h3><span>Detected damage areas</span></div>
+      <div class="damage-photo-grid">${photos.map((photo) => {
+        const width = Number(photo.width), height = Number(photo.height);
+        const preview = typeof photo.preview_url === "string" && (/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(photo.preview_url) || localPhotoUrls.has(photo.preview_url));
+        const boxes = (photo.detections || []).filter((item) => Array.isArray(item.box_xyxy_pixels)
+          && item.box_xyxy_pixels.length === 4 && item.box_xyxy_pixels.every(Number.isFinite)
+          && item.box_xyxy_pixels[0] >= 0 && item.box_xyxy_pixels[1] >= 0
+          && item.box_xyxy_pixels[2] > item.box_xyxy_pixels[0] && item.box_xyxy_pixels[2] <= width
+          && item.box_xyxy_pixels[3] > item.box_xyxy_pixels[1] && item.box_xyxy_pixels[3] <= height);
+        const overlay = boxes.map((item) => {
+          const [x1, y1, x2, y2] = item.box_xyxy_pixels;
+          return `<rect x="${x1}" y="${y1}" width="${x2 - x1}" height="${y2 - y1}" vector-effect="non-scaling-stroke"/>`;
+        }).join("");
+        return `<figure class="damage-photo-card"><figcaption>${escapeHtml(photo.name)}</figcaption>
+          ${preview && width > 0 && height > 0 ? `<div class="damage-photo-frame"><img src="${photo.preview_url}" alt="Uploaded claim photo: ${escapeHtml(photo.name)}" width="${width}" height="${height}"><svg viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" aria-hidden="true">${overlay}</svg></div>` : ""}
+          ${!boxes.length ? `<p class="damage-photo-note">${escapeHtml(photo.message || "No damage box detected.")}</p>` : ""}
+          ${boxes.length && photo.message ? `<p class="damage-photo-note">${escapeHtml(photo.message)}</p>` : ""}</figure>`;
+      }).join("")}</div></section>`;
+  }
+
+  const localPhotoUrls = new Set();
+
+  async function retainUploadedPhotos(body) {
+    if (Array.isArray(body.photos) && body.photos.some((photo) => photo.preview_url)) return;
+    for (const url of localPhotoUrls) URL.revokeObjectURL(url);
+    localPhotoUrls.clear();
+    const files = state.files.filter((item) => /\.(jpe?g|png|webp)$/i.test(item.file.name));
+    if (!files.length) return;
+    const attachments = (body.attachments || []).filter((item) => item.type === "image");
+    const evidence = (body.evidence_store || {}).evidences || [];
+    const usedSources = new Set();
+    body.photos = await Promise.all(files.map(async ({ file }) => {
+      const source = attachments.find((item) => item.original_name === file.name && !usedSources.has(item.path));
+      if (source) usedSources.add(source.path);
+      const url = URL.createObjectURL(file);
+      localPhotoUrls.add(url);
+      const dimensions = await new Promise((resolve) => {
+        const image = new Image();
+        image.onload = () => resolve([image.naturalWidth, image.naturalHeight]);
+        image.onerror = () => resolve([0, 0]);
+        image.src = url;
+      });
+      const sourceName = source ? source.path : file.name;
+      const detections = evidence.filter((item) => item.source_type === "image" && (item.source_ref || "").split("#")[0] === sourceName
+          && item.attributes?.report_box !== false
+          && Number(item.confidence) >= 0.6
+          && Array.isArray((item.attributes || {}).box_xyxy_pixels))
+          .map((item) => ({ evidence_id: item.evidence_id, damage_type: item.attributes.damage_type,
+            confidence: item.confidence, box_xyxy_pixels: item.attributes.box_xyxy_pixels }));
+      return { name: file.name, preview_url: url, width: dimensions[0], height: dimensions[1],
+        detections, ...(!detections.length ? {message: "No reliable damage coordinates were returned by the image reader."} : {}) };
+    }));
   }
 
   function showResultSkeleton() {
@@ -715,7 +795,6 @@
     form.append("incident_type", $("#incidentType").value);
     if ($("#incidentType").value === "other") form.append("incident_type_other", otherType);
     form.append("estimated_amount_eur", amount);
-    form.append("policy_id", $("#policyId").value || "POL-UPLOAD");
     form.append("coverage", $("#coverage").value);
     form.append("deductible_eur", $("#deductible").value || "0");
     form.append("effective_from", $("#validFrom").value || "2026-01-01");
@@ -730,6 +809,7 @@
       const response = await fetch("/api/claims", { method: "POST", body: form });
       const body = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(body.detail || "The claim could not be processed.");
+      await retainUploadedPhotos(body);
       stopProcessAnimation(true);
       $("#processingSub").textContent = "Decision ready";
       await new Promise((resolve) => window.setTimeout(resolve, 260));

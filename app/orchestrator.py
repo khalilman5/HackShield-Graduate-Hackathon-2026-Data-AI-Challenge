@@ -32,7 +32,9 @@ from .agents import (
 from .agents.arbiter import Decision
 from .citations import CitationReport, validate_citations
 from .loader import load_claims, load_policies, resolve_policy
-from .models import Claim, ResolvedPolicy, SourceType, Consistency, ConsistencyStatus, Evidence, EvidenceStore, FraudAssessment
+from EvidenceStore.evidence_store import assemble_evidence_store
+
+from .models import Claim, Consistency, FraudAssessment, ResolvedPolicy, SourceType, Evidence, EvidenceStore
 from .readers import image_reader, pdf_reader
 from .validation import ClaimInputError, ValidationResult, validate_claim
 
@@ -53,6 +55,11 @@ class PipelineResult:
     citations: CitationReport = field(default_factory=CitationReport)
     readers: dict[str, str] = field(default_factory=dict)
     elapsed_ms: float = 0.0
+    audit_findings: list = field(default_factory=list)
+    reasoning: dict = field(default_factory=dict)
+    reasoning_error: str | None = None
+    groq_reasoning: bool = False
+    review_reason: str | None = None
 
 
 def run_claim(
@@ -61,6 +68,8 @@ def run_claim(
     claim_id: str | None = None,
     policy_document: Path | None = None,
     citations: list[str] | None = None,
+    *,
+    groq_reasoning: bool = False,
 ) -> PipelineResult:
     """Run the full pipeline on one claim from a JSON file."""
     started = time.perf_counter()
@@ -93,7 +102,7 @@ def run_claim(
 
     # --- Step 1: specialists. Each one only sees its own attachments. ---
     form_evidences = form_to_evidence(claim, policy)
-    text_result = text.extract(validation.attachments)
+    text_result = text.extract(validation.attachments, statement=claim.incident.description)
     pdf_only = [item for item in validation.attachments if item.path.suffix.lower() == ".pdf"]
     image_only = [item for item in validation.attachments if item.type == "image"]
 
@@ -125,12 +134,7 @@ def run_claim(
     ]
 
     # --- Step 2: the store is the only channel from here on. ---
-    draft = EvidenceStore(
-        claim_id=claim.claim_id,
-        evidences=evidences,
-        fraud=FraudAssessment(score=0.0, signals=[]),
-        consistency=Consistency(status=ConsistencyStatus.CONSISTENT, issues=[]),
-    )
+    draft = assemble_evidence_store(claim.claim_id, evidences)
 
     audit = consistency.audit(draft)
 
@@ -144,16 +148,38 @@ def run_claim(
         has_evidence_gap=bool(audit.gaps),
         policy_document=policy_document,
     )
+    reasoning, reasoning_error = {}, None
+    if groq_reasoning:
+        from .groq_reasoning import analyze
+
+        reasoning, reasoning_error = analyze(draft)
+        if reasoning_error:
+            issues.append(f"reasoning_failed: {reasoning_error}")
+
     draft.evidences.extend(contract_result.evidences)
     issues.extend(contract_result.issues)
 
     # --- Step 4: fraud aggregator over the audited store. ---
-    fraud_result = fraud.assess(draft, audit)
+    if groq_reasoning:
+        model_fraud = reasoning.get("fraud", {})
+        status = model_fraud.get("status")
+        fraud_result = fraud.FraudResult(
+            assessment=FraudAssessment(score=model_fraud.get("score", 0), signals=model_fraud.get("signals", [])),
+            level={"no_indicators_found": fraud.LEVEL_LOW, "suspicious": fraud.LEVEL_HIGH}.get(status, fraud.LEVEL_UNKNOWN),
+        )
+    else:
+        fraud_result = fraud.assess(draft, audit)
     draft.fraud = fraud_result.assessment
     draft.consistency = audit.consistency
 
     # --- Step 5: blind arbiter. It receives the store and clauses only. ---
     decision = arbiter.decide(draft, audit, fraud_result, contract_result.clauses)
+    review_reason = None
+    if groq_reasoning:
+        review_reason = apply_reasoning_review(decision, reasoning, reasoning_error, draft, contract_result.clauses)
+        if "consistency" in reasoning:
+            audited = reasoning["consistency"]
+            draft.consistency = Consistency(status=audited["status"], issues=audited["issues"])
 
     # The arbiter's own citation check is authoritative; run with --cite to test
     # an injected, invalid citation and watch the output be rejected.
@@ -185,7 +211,52 @@ def run_claim(
         citations=decision.citation_report,
         readers=readers,
         elapsed_ms=round((time.perf_counter() - started) * 1000, 2),
+        audit_findings=audit.findings,
+        reasoning=reasoning,
+        reasoning_error=reasoning_error,
+        groq_reasoning=groq_reasoning,
+        review_reason=review_reason,
     )
+
+
+def apply_reasoning_review(decision, reasoning, error, store, clauses):
+    """Require completed and coherent model reasoning for an automatic outcome."""
+    audit_status = reasoning.get("consistency", {}).get("status")
+    coverage = reasoning.get("contract_reasoning", {}).get("coverage_status")
+    fraud_status = reasoning.get("fraud", {}).get("status")
+    route = arbiter.ROUTE_HUMAN
+    if error:
+        reason = "The Groq analysis could not complete. Human review is required."
+    elif audit_status != "consistent":
+        reason = "The coherence auditor flagged the analyses for human review."
+    elif fraud_status == "suspicious":
+        reason = "The fraud analysis flagged evidence for investigation. A reviewer will verify it."
+        route = arbiter.ROUTE_FRAUD
+    elif coverage not in {"covered", "not_covered"} or fraud_status != "no_indicators_found":
+        reason = "The model analyses identified questions that require human review."
+    elif decision.route == arbiter.ROUTE_AUTOMATIC and coverage != decision.decision:
+        reason = "The contract assessment and the policy checks disagree. Human review is required."
+    else:
+        return None
+    decision.decision = arbiter.DECISION_UNDETERMINED
+    decision.route = route
+    decision.needs_human_review = True
+    decision.eligible_amount_eur = None
+    decision.amounts.pop("eligible_eur", None)
+    decision.explanation = reason
+    findings = reasoning.get("consistency", {}).get("findings", [])
+    if route == arbiter.ROUTE_FRAUD:
+        findings = reasoning.get("fraud", {}).get("indicators", [])
+    clause_ids = {
+        item["clause_id"]: item.get("contract_clause_id", item["clause_id"])
+        for section in ("contract_reasoning", "fraud")
+        for item in reasoning.get(section, {}).get("applicable_clauses", [])
+    }
+    refs = [identifier for finding in findings for identifier in finding.get("evidence_ids", [])]
+    refs += [clause_ids.get(identifier, identifier) for finding in findings for identifier in finding.get("clause_ids", [])]
+    decision.citation_report = validate_citations(refs or ["ev-form-incident-description"], clauses, store)
+    decision.citations = decision.citation_report.accepted_ids
+    return reason
 
 
 def _readers(text_result, document_result, image_result, audio_result) -> dict[str, str]:
@@ -263,7 +334,6 @@ def form_to_json(form_input, output=None):
 
 
 def form_to_evidence(claim: Claim, policy: ResolvedPolicy | None) -> list[Evidence]:
-    claim = Claim.model_validate(form_to_json(claim))
     incident = claim.incident
     evidences: list[Evidence] = [
         Evidence(

@@ -1,100 +1,60 @@
-# Implémentation et contrôles de décision
+# Current execution paths
 
-## Flux
+The web server is `app.api:app`. The uploaded claim follows:
 
-```mermaid
-flowchart TD
-  A[Validated form and attachments] --> B[Image detector and PDF extraction/OCR]
-  B --> ES[Typed EvidenceStore]
-  P[Matching policy record] --> ES
-  ES --> R[Shared E5 and BM25 contract retrieval]
-  R --> CR[Contract Reasoner]
-  R --> FA[Fraud Agent]
-  ES --> CR
-  ES --> FA
-  CR --> AU[Coherence auditor]
-  FA --> AU
-  AU --> AR[Blind arbiter]
-  AR --> G[Deterministic settlement and review guards]
-  G --> OUT[Validated merged EvidenceStore]
-  OUT --> L[Language-aware PDF letter and report]
+```
+form -> local validation and form evidence
+text attachments -> optional Groq quoted extraction + repair-field parsers
+PDF -> pdfplumber/OCR -> optional Groq quoted extraction -> validated facts
+photos -> cached YOLO detector -> damage evidence and report previews
+audio -> sidecar transcript or Groq speech transcription
+all evidence -> typed ES -> coherence checks -> contract retrieval -> fraud scoring
+             -> blind rule-based arbiter -> web report and downloadable dossier
 ```
 
-L'accueil synthétique substitue les étiquettes SVG et le devis texte de
-l'organisateur à l'extraction média réelle. Il utilise ensuite les mêmes fonctions
-d'analyse. Ses résultats ne doivent pas être présentés comme une précision YOLO ou
-OCR.
+The active contract/fraud/auditor/arbiter modules are in `app/agents`. They are
+local rules, not Groq decision calls. The UI states this explicitly. The raw ES,
+decision, localized display text, reader diagnostics and photos are separate
+parts of the dossier; photos and presentation copies are not model inputs.
 
-## Comportement déterministe versus comportement de modèle
+The separate Groq CR, FA, auditor, arbiter and letter-generator directories are
+retained as standalone tools. They use the same bounded client and compact
+prompt context, but have not been silently substituted into the active web
+pipeline. Their self-tests validate schemas and citations independently.
 
-Python valide les champs de formulaire, les schémas JSON, les valeurs de statut
-autorisées, les références d'identifiant, les dates de police, la correspondance de
-police et l'arithmétique monétaire. Les passages de contrat conservent les citations
-sources et les références de ligne ; le RAG vérifie les décalages dans le texte
-source et le CR vérifie le hash du document indexé. Les embeddings E5 plus BM25 et
-la fusion de rangs réciproque sélectionnent les passages. Groq fournit le
-raisonnement de couverture, les signaux de fraude, les constats de cohérence,
-l'arbitrage et la prose de la lettre. Les sorties de modèle sont probabilistes,
-même à température zéro.
+## Shared Groq client
 
-L'arbitre reçoit des faits ES structurés et des analyses préalables. Il n'a aucun
-outil pour ouvrir des pièces jointes, et son contexte supprime les chemins sources
-des preuves. Un test unitaire vérifie cette frontière d'aveuglement. Il reçoit bien
-les faits textuels du sinistre déjà extraits dans l'ES ; l'aveuglement ne signifie
-pas ignorer le sinistre.
+`app/llm.py` owns key/model configuration, strict JSON responses, request bounds,
+chunking, optional offline execution and one bounded SDK retry. The root `.env`
+and environment variables are preferred; the old PDF-agent `.env` is a fallback.
+No module overwrites process credentials on import. Optional per-stage model
+settings use PDF_MODEL, TEXT_MODEL, CR_MODEL, FA_MODEL, AUDITOR_MODEL, ARBITER_MODEL
+and LETTER_MODEL.
 
-## Contrats et citations
+Text/PDF extraction uses source fragments of at most 8,000 characters and at most
+12 fragments per document. Larger files fail explicitly instead of silently
+losing facts. Quotes are checked locally against the fragment. PDF pages retain
+their source numbers. Conflicting scalar values are marked ambiguous, not guessed.
+A 48,000 UTF-8-byte request-content limit blocks oversized reasoning contexts;
+this is a byte guard, not a claim of exact model-token counting.
 
-Le cœur persisté suit `EvidenceStore/evidence-store.schema.json`, copié du contrat
-de l'organisateur. Les extensions contiennent `contract_reasoning` et
-`final_decision`. FA est fusionné dans `fraud` ; l'auditeur dans `consistency`. Des
-vues de compatibilité privées prennent en charge les fonctions d'agent existantes
-sans modifier le schéma persisté. Les `evidence_ids` référencent des observations ;
-les `clause_ids` référencent des passages de contrat canoniques. Les identifiants
-C-01 à C-05 d'origine sont exposés dans la liste finale `required_citations`.
+Reasoning payloads include canonical clauses once, known evidence, relevant
+upstream analyses and uncertainty. Photos, report display data and expected
+labels are excluded. Validation feedback carries the error, not another full
+rejected output. Local validation still rejects unknown citations and statuses.
 
-Les validateurs rejettent les preuves/clauses inconnues et les statuts invalides.
-L'existence d'une citation est vérifiée automatiquement ; savoir si un passage
-soutient réellement une conclusion nécessite encore une évaluation sémantique.
-L'existence seule n'est pas la justesse.
+## Performance and boundaries
 
-## Comportement de revue et d'échec
+Example-case browsing is offline and cached until its source files change.
+Actual uploads remain independent requests. The detector is reused across photos
+with prediction locking. Upload model work runs in a worker thread so it does
+not block the API event loop. Images are decoded upright for consistent box
+coordinates, previewed without EXIF metadata, and not stored permanently by the
+upload endpoint.
 
-Les pièces jointes manquantes ou illisibles sont enregistrées comme
-`processing_errors`. Si une analyse échoue, le pipeline préserve les étapes
-terminées et enregistre un repli déterministe vers la revue humaine marqué
-`pipeline_status: failed_requires_human_review`. Il lève l'erreur et ne génère pas
-de lettre de succès. L'évaluation conserve cette erreur et l'ES partiel, plutôt que
-de le compter comme une décision réussie. Les erreurs survenant avant toute preuve
-utilisable sont rejetées explicitement.
-
-Les constats non résolus du CR, de la FA ou de l'auditeur empêchent les décisions
-automatiques. Un score de fraude élevé n'est pas une preuve de fraude et ne peut à
-lui seul justifier un rejet. Une suspicion étayée oriente vers une investigation.
-Le rejet exige l'exclusion étayée du CR.
-
-Avant qu'une approbation ne soit enregistrée, les contrôles de règlement exigent une
-police correspondante unique, des dates en vigueur, une couverture collision, un
-devis de réparation cohérent avec le formulaire, une franchise non négative et C-05
-cité. Les montants utilisent une arithmétique décimale :
-`max(0, repair_amount_eur - deductible_eur)`. Des entrées manquantes ou
-contradictoires forcent la revue. Cette implémentation du règlement prend
-intentionnellement en charge le produit collision fourni ; d'autres produits
-exigent des règles explicites supplémentaires.
-
-## Limites opérationnelles
-
-La page web d'accueil valide les soumissions ; le traitement complet est
-actuellement une CLI. La revue humaine est une recommandation, pas un portail de
-gestion de dossiers doté en personnel. Aucun paiement ni aucune notification n'est
-exécuté. Les étapes s'exécutent séquentiellement ; l'exécution parallèle, une file
-de tâches persistante et un verrouillage distribué ne sont pas implémentés. Le
-quota Groq peut interrompre une exécution ; `GROQ_REQUEST_INTERVAL_SECONDS` permet
-de cadencer les requêtes séquentielles. L'exécuteur d'évaluation fournit une reprise
-explicite pour les fixtures locales inchangées.
-
-La confiance est l'évaluation évidentielle non calibrée du CR, étiquetée comme
-telle dans la sortie finale. Les scores de fraude sont aussi non calibrés. Ni l'un
-ni l'autre n'est une probabilité de paiement ou de fraude. Une confiance d'agent
-source à zéro peut signifier « non scoré » ; voir ses `confidence_details`, et non
-une probabilité inférée que la preuve soit fausse.
+The source contract is the organizer's file at
+`data/synthetic-dataset/contracts/auto-policy-synthetic.md`. Official policy
+records remain in `data/synthetic-dataset/policies.json`. Neither the clauses nor
+the coverage rules were changed during prompt cleanup. The form still supports
+inline policy details; it does not authenticate customer-entered terms against
+an insurer system. This is a demonstration limitation, not production approval.

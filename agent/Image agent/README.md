@@ -11,13 +11,14 @@ python -m image_agent ".\car_photo.jpg"
 
 The command uses the CPU by default. Add `--device 0` to use the first GPU with a CUDA-enabled PyTorch installation.
 
-The default output is one JSON object for the highest-confidence detection. If nothing meets the confidence threshold, it returns `null`. Add `--all` to return an array with every detection, including `[]` when there are none. The default threshold is `0.25`.
+Use `--all --output detections.json` to save every retained prediction. Boxes require at least 60% confidence. If the model proposes only one class above its candidate threshold (25% by default), a below-60% prediction can be retained as a class label with `report_box: false` and no coordinates. Without `--all`, the command returns the best retained prediction or `null`.
 
 ```json
 {
-  "damage_type": "broken glass",
-  "confidence_of_image": 0.541,
-  "box_xyxy_pixels": [504, 84, 1631, 2149]
+  "damage_type_CV": "broken glass",
+  "confidence_of_image": 0.79,
+  "box_xyxy_pixels": [504, 84, 1631, 2149],
+  "report_box": true
 }
 ```
 

@@ -15,6 +15,7 @@ from __future__ import annotations
 import json
 import statistics
 import time
+import math
 import sys
 from pathlib import Path
 
@@ -23,7 +24,8 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from app.agents.fraud import SIGNAL_WEIGHTS  # noqa: E402
-from app.orchestrator import run_claim  # noqa: E402
+from app.orchestrator import run_claim
+from app.llm import offline  # noqa: E402
 LABELLED = REPO_ROOT / "data" / "synthetic-dataset" / "claims.json"
 LABELLED_EXPECTED = REPO_ROOT / "data" / "synthetic-dataset" / "expected-results.json"
 HOLDOUT = REPO_ROOT / "data" / "holdout" / "claims.json"
@@ -47,7 +49,8 @@ def _run_set(claims: Path, expected_path: Path, write_outputs: bool) -> tuple[di
 
     for claim_id, case in expected.items():
         started = time.perf_counter()
-        result = run_claim(claims, claim_id=claim_id)
+        with offline():
+            result = run_claim(claims, claim_id=claim_id)
         latencies.append((time.perf_counter() - started) * 1000)
         decision = result.decision
 
@@ -102,7 +105,7 @@ def _run_set(claims: Path, expected_path: Path, write_outputs: bool) -> tuple[di
 def _metrics(rows: list[dict], latencies: list[float], citation_ok: int) -> dict:
     total = len(rows)
     ordered = sorted(latencies)
-    p95_index = max(0, int(len(ordered) * 0.95) - 1)
+    p95_index = max(0, math.ceil(len(ordered) * 0.95) - 1)
     scored_amounts = [row for row in rows if row["amount_ok"] is not None]
     return {
         "cases": total,

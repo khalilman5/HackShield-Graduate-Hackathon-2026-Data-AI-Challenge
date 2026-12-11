@@ -1,0 +1,45 @@
+{
+  "scope": "YOLO and PDF rule extraction; Groq disabled",
+  "official_policy_table_decision": {
+    "claim_id": "CLM-TEST-OFFICIAL-2026",
+    "decision": "covered",
+    "route": "automatic",
+    "fraud_score": 0.0,
+    "fraud_signals": [
+      "Un score de fraude est un signal de risque, pas une preuve de fraude."
+    ],
+    "fraud_risk": "low",
+    "eligible_amount_eur": 1550.0,
+    "citations": [
+      "ev-form-incident-date",
+      "ev-pdf-estimate-amount",
+      "C-01",
+      "C-05"
+    ],
+    "confidence": 0.95,
+    "needs_human_review": false,
+    "explanation": "Collision couverte par la garantie collision_damage et survenue dans la p\u00e9riode de couverture. Le montant \u00e9ligible est le devis de 1850 EUR moins la franchise de 300 EUR, soit 1550 EUR.",
+    "evidence_gaps": []
+  },
+  "web_decision": {
+    "claim_id": "CLM-APP-42E3DB",
+    "decision": "covered",
+    "route": "automatic",
+    "fraud_score": 0.0,
+    "fraud_signals": [
+      "Un score de fraude est un signal de risque, pas une preuve de fraude."
+    ],
+    "fraud_risk": "low",
+    "eligible_amount_eur": 1550.0,
+    "citations": [
+      "ev-form-incident-date",
+      "ev-pdf-estimate-amount",
+      "C-01",
+      "C-05"
+    ],
+    "confidence": 0.95,
+    "needs_human_review": false,
+    "explanation": "Collision couverte par la garantie collision_damage et survenue dans la p\u00e9riode de couverture. Le montant \u00e9ligible est le devis de 1850 EUR moins la franchise de 300 EUR, soit 1550 EUR.",
+    "evidence_gaps": []
+  }
+}

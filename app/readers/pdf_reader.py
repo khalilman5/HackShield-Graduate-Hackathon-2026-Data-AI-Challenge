@@ -25,6 +25,7 @@ from ..adapters import AdapterResult, from_pdf_facts, parse_amount, parse_date
 from ..capabilities import probe
 from ..models import Evidence
 from ..validation import ResolvedAttachment
+from ..llm import network_enabled
 
 PDF_AGENT_DIR = Path(__file__).resolve().parents[2] / "agent" / "PDF agent"
 
@@ -86,12 +87,14 @@ def extract(attachments: list[ResolvedAttachment]) -> PdfReaderResult:
 
         facts: dict[str, Any] = {}
         reader = "rules"
-        if probe()["pdf_llm"].available:
+        if network_enabled() and probe()["pdf_llm"].available:
             try:
                 from claim_agent import extract_claim  # type: ignore[import-not-found]
 
                 facts = extract_claim(pages)
                 reader = "llm"
+                if facts.get("ambiguous_fields"):
+                    result.issues.append("low_quality: conflicting PDF fields require review: " + ", ".join(facts["ambiguous_fields"]))
             except Exception as exc:  # noqa: BLE001 - fall back with a visible reason
                 result.issues.append(
                     f"pdf_llm_failed: {attachment.path.name} ({exc}); used rule reader"
@@ -106,10 +109,10 @@ def extract(attachments: list[ResolvedAttachment]) -> PdfReaderResult:
             source_name=attachment.path.name,
             confidence=0.92 if reader == "llm" else 0.90,
             expect_estimate=any(
-                key in facts for key in ("estimate_amount", "repair_estimate", "total_amount")
+                facts.get(key) is not None for key in ("estimate_amount", "repair_estimate", "total_amount")
             ),
             expect_accident=any(
-                key in facts for key in ("accident_date", "incident_date", "date_of_loss")
+                facts.get(key) is not None for key in ("accident_date", "incident_date", "date_of_loss")
             ),
         )
         result.evidences.extend(part.evidences)
@@ -158,19 +161,30 @@ def facts_from_text(text: str) -> dict[str, Any]:
     the date of loss.
     """
     facts: dict[str, Any] = {}
+    title = next((line.strip() for line in text.splitlines() if line.strip()), "")
+    if re.search(r"\b(?:motor insurance agreement|insurance policy|contrat d.assurance|police d.assurance)\b", _fold(title)):
+        return facts
     flattened = " ".join(text.replace("\u00a0", " ").replace("\u202f", " ").split())
     section = " ".join(_circonstances(flattened).split())
 
-    date_match = re.search(
+    dates = re.finditer(
         r"(?:\ble\b|\bon\b|\bdu\b)?\s*(\d{1,2}(?:er)?\s+[A-Za-z\u00c0-\u017f]+\s+\d{4})",
         section,
         re.IGNORECASE,
     )
-    if date_match and parse_date(date_match.group(1)):
+    for date_match in dates:
+        quote = _sentence_around(section, date_match.start())
+        if not parse_date(date_match.group(1)) or not re.search(
+            r"\b(?:accident|collision|incident|sinistre|heurt\w*|struck|choc)\b", quote, re.IGNORECASE
+        ):
+            continue
+        if re.search(r"(?:policy period|effective date|estimate date|date du devis|periode de validite)", _fold(quote)):
+            continue
         facts["accident_date"] = {
             "value": date_match.group(1),
-            "source_quote": _sentence_around(section, date_match.start()),
+            "source_quote": quote,
         }
+        break
 
     amount_match = re.search(
         r"(?:montant|total|amount)[^0-9]{0,40}(\d[\d\s.,]*)\s*(?:eur|euros?|\u20ac)",

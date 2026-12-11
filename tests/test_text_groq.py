@@ -58,6 +58,19 @@ def test_groq_output_reaches_evidence_and_reader_status(monkeypatch):
     assert any("text_agent_output" in evidence.attributes for evidence in result.evidences)
 
 
+def test_typed_statement_is_not_classified_as_repair_document(monkeypatch):
+    from app.agents import text
+    statement = "The windshield broke."
+    agent = text.groq_agent()
+    monkeypatch.setattr(agent, "configured", lambda: True)
+    monkeypatch.setattr(agent, "extract_text", lambda value: {"facts": [
+        {"field": "damage_type", "value": "windshield", "source_quote": value}], "missing_information": []})
+    result = text.extract([], statement=statement)
+    row, = result.evidences
+    assert row.source_type.value == "form"
+    assert row.attributes["text_agent_output"]["facts"][0]["source_quote"] == statement
+
+
 def test_root_env_key_is_used_by_health(monkeypatch, tmp_path):
     from app import capabilities
     monkeypatch.delenv("GROQ_API_KEY", raising=False)

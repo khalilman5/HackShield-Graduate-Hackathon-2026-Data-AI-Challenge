@@ -8,7 +8,6 @@ from __future__ import annotations
 
 from datetime import date, datetime
 from enum import Enum
-from pathlib import Path
 from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -63,21 +62,14 @@ class EvidenceStore(BaseModel):
     consistency: Consistency
 
 
-_IMAGE_EXTENSIONS = {".svg", ".png", ".jpg", ".jpeg", ".webp"}
-_DOCUMENT_EXTENSIONS = {".pdf", ".txt", ".md"}
-_AUDIO_EXTENSIONS = {".wav", ".mp3", ".m4a", ".ogg"}
-
-
 def attachment_type_from_path(path: str) -> str:
-    """Infer a coarse attachment type from the file extension."""
-    suffix = Path(path).suffix.lower()
-    if suffix in _IMAGE_EXTENSIONS:
-        return "image"
-    if suffix in _DOCUMENT_EXTENSIONS:
+    """Keep the existing claim JSON type for legacy string attachments."""
+    from .classification import attachment_route
+
+    route = attachment_route(path)
+    if route == "document":
         return "pdf"
-    if suffix in _AUDIO_EXTENSIONS:
-        return "audio"
-    return "document"
+    return route or "document"
 
 
 class Incident(BaseModel):

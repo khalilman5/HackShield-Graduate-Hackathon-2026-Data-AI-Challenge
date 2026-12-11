@@ -100,8 +100,9 @@ def test_detection_becomes_a_damage_row_with_its_confidence():
     evidence = result.evidences[0]
 
     assert evidence.source_type.value == "image"
-    assert evidence.attributes["finding"] == "damage"
-    assert evidence.attributes["damage_type"] == "broken glass"
+    assert evidence.attributes["finding"] == "unconfirmed_prediction"
+    assert evidence.attributes["damage_type_CV"] == "broken glass"
+    assert "box_xyxy_pixels" not in evidence.attributes
     assert evidence.confidence == 0.541
 
 

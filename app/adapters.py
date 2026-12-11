@@ -427,7 +427,6 @@ def from_image_detections(
                 0.55,
                 {
                     "finding": "clear",
-                    "damage_type": None,
                     "severity": "none",
                     "detector": detector,
                 },
@@ -436,21 +435,22 @@ def from_image_detections(
         return result
 
     for damage_index, item in enumerate(kept):
-        damage_type = str(item.get("damage_type") or "damage")
+        damage_type = str(item.get("damage_type_CV") or item.get("damage_type") or "damage")
         confidence = float(item.get("confidence_of_image") or 0.0)
+        report_box = item.get("report_box", confidence >= 0.60)
         suffix = f"-{damage_index + 1}" if damage_index else ""
         result.evidences.append(
             _ev(
                 f"ev-image-photo-{index + 1}{suffix}-damage",
                 SourceType.IMAGE,
-                f"{source_name}#box",
+                f"{source_name}#box" if report_box else source_name,
                 f"Le modèle de vision détecte : {damage_type} (confiance {confidence:.2f}).",
                 confidence,
                 {
-                    "finding": "damage",
-                    "damage_type": damage_type,
-                    "severity": "severe" if confidence >= 0.6 else "moderate",
-                    "box_xyxy_pixels": item.get("box_xyxy_pixels"),
+                    "finding": "damage" if report_box else "unconfirmed_prediction",
+                    "damage_type_CV": damage_type,
+                    "report_box": report_box,
+                    **({key: item[key] for key in ("box_xyxy_pixels", "image_size_pixels") if key in item} if report_box else {}),
                     "detector": detector,
                 },
             )

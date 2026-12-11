@@ -1,3 +1,5 @@
+> Historical snapshot. For the latest prompt cleanup and verification, see [PROMPT_REVIEW.md](PROMPT_REVIEW.md). The obsolete evaluation entry point and the transcription compatibility route have since been repaired. The web decision architecture remains unchanged.
+
 # Integration audit — 11 December 2026
 
 ## Verified current branch

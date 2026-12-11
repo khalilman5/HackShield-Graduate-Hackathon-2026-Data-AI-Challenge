@@ -8,7 +8,8 @@ from pathlib import Path
 import pytest
 
 from app.orchestrator import run_claim
-from app.validation import ClaimInputError
+from app.models import Claim
+from app.validation import ClaimInputError, validate_claim
 
 from .conftest import REPO_ROOT, SYNTHETIC_CLAIMS
 
@@ -52,3 +53,16 @@ def test_multiple_claims_need_an_explicit_id():
 def test_unknown_claim_id_is_rejected():
     with pytest.raises(ValueError, match="not found"):
         run_claim(SYNTHETIC_CLAIMS, claim_id="CLM-DOES-NOT-EXIST")
+
+
+def test_intake_accepts_no_attachments_and_routes_legacy_text_by_extension(tmp_path):
+    claim = Claim.model_validate({"claim_id": "TEST", "policy": {"policy_id": "P"},
+        "incident": {"date": "2026-11-17", "description": "Parking collision", "estimated_amount_eur": 100}})
+    path = tmp_path / "claim.json"
+    assert validate_claim(claim, path, None).ok
+    (tmp_path / "statement.TXT").write_text("Client statement", encoding="utf-8")
+    data = claim.model_dump(mode="json")
+    data["attachments"] = [{"type": "pdf", "path": "statement.TXT"}]
+    result = validate_claim(Claim.model_validate(data), path, None)
+    assert result.ok
+    assert result.attachments[0].type == "document"

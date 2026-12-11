@@ -10,6 +10,8 @@ from __future__ import annotations
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
+from functools import lru_cache
+from threading import Lock
 
 from ..models import Evidence
 from ..validation import ResolvedAttachment
@@ -17,6 +19,15 @@ from ..agents import image as svg_agent
 
 RASTER = {".png", ".jpg", ".jpeg", ".webp"}
 IMAGE_AGENT_DIR = Path(__file__).resolve().parents[2] / "agent" / "Image agent"
+_prediction_lock = Lock()
+
+
+@lru_cache(maxsize=1)
+def _detector():
+    if str(IMAGE_AGENT_DIR) not in sys.path:
+        sys.path.insert(0, str(IMAGE_AGENT_DIR))
+    from image_agent.detector import DamageDetector
+    return DamageDetector()
 
 
 @dataclass
@@ -75,8 +86,12 @@ def extract(attachments: list[ResolvedAttachment]) -> ReaderResult:
 
 def detect(path: Path) -> list[dict]:
     """Run the collaborator's YOLO checkpoint on one photo."""
-    if str(IMAGE_AGENT_DIR) not in sys.path:
-        sys.path.insert(0, str(IMAGE_AGENT_DIR))
-    from image_agent.detector import DamageDetector  # type: ignore[import-not-found]
-
-    return DamageDetector().predict_all(path)
+    # Use exactly the same upright pixel coordinate space as the report preview.
+    from PIL import Image, ImageOps
+    from tempfile import TemporaryDirectory
+    with TemporaryDirectory(prefix="vericlaim-vision-") as directory:
+        normalized = Path(directory) / "upright.png"
+        with Image.open(path) as source:
+            ImageOps.exif_transpose(source).convert("RGB").save(normalized)
+        with _prediction_lock:
+            return _detector().predict_all(normalized)

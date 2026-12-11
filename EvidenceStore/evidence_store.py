@@ -58,7 +58,7 @@ def _source_type(item, data):
     suffix = Path(item.get("source_ref", "")).suffix.lower()
     if suffix == ".pdf" or "collision_description" in data or "unverified_fields" in data:
         return "pdf"
-    if "damage_type" in data or suffix in {".jpg", ".jpeg", ".png", ".webp", ".svg"}:
+    if "damage_type_CV" in data or "damage_type" in data or suffix in {".jpg", ".jpeg", ".png", ".webp", ".svg"}:
         return "image"
     if "transcript" in data or suffix in {".mp3", ".wav", ".ogg", ".m4a"}:
         return "audio"
@@ -90,8 +90,9 @@ def _evidence(item):
         statement = attributes["collision_description"].get("value", "")
     if not statement and isinstance(attributes.get("incident"), dict):
         statement = attributes["incident"].get("description", "")
-    if not statement and attributes.get("damage_type"):
-        statement = "Detected damage: " + str(attributes["damage_type"])
+    damage = attributes.get("damage_type_CV") or attributes.get("damage_type")
+    if not statement and damage:
+        statement = "Vision model prediction: " + str(damage)
     if not statement:
         statement = f"Structured {source_type} evidence supplied by the source agent; see attributes." if data is not None else "No detection met the source agent's threshold."
     identifier = item.get("evidence_id", "ev-" + uuid4().hex)
@@ -261,6 +262,18 @@ def validate_claim_record(claim):
     if not isinstance(claim.get("attachments"), list) or any(not isinstance(path, str) for path in claim["attachments"]):
         raise ValueError("Claim attachments must be a list of paths.")
     return claim
+
+
+def assemble_evidence_store(claim_id, evidences):
+    """Assemble the typed evidence already extracted by the web and CLI agents."""
+    from app.models import Consistency, ConsistencyStatus, EvidenceStore, FraudAssessment
+
+    return EvidenceStore(
+        claim_id=claim_id,
+        evidences=evidences,
+        fraud=FraudAssessment(score=0.0, signals=[]),
+        consistency=Consistency(status=ConsistencyStatus.CONSISTENT, issues=[]),
+    )
 
 
 def create_evidence_store(results, claim_id=None):

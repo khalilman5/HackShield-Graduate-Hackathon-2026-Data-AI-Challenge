@@ -16,6 +16,6 @@
   ],
   "confidence": 0.95,
   "needs_human_review": false,
-  "explanation": "Collision couverte par la garantie collision_damage et survenue dans la periode de couverture. Le montant eligible est le devis de 1850 EUR moins la franchise de 300 EUR, soit 1550 EUR.",
+  "explanation": "Collision couverte par la garantie collision_damage et survenue dans la période de couverture. Le montant éligible est le devis de 1850 EUR moins la franchise de 300 EUR, soit 1550 EUR.",
   "evidence_gaps": []
 }

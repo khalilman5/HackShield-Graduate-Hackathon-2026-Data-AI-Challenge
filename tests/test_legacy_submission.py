@@ -8,7 +8,7 @@ import unittest
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 from EvidenceStore import evidence_store as es
-from app.synthetic_intake import DATASET, build_synthetic_store, load_claim
+from tests.synthetic_intake import DATASET, build_synthetic_store, load_claim
 from app.observability import collect, stage
 
 

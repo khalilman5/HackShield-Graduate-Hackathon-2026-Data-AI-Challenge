@@ -1,0 +1,11 @@
+{
+  "incident_date": "2020-10-01",
+  "description": "DEMO CASE ONLY: On 1 October 2020, during a low-speed parking manoeuvre, my car collided with a stationary obstacle. The white bumper panel beside the trim was torn and punctured, with cracks and scuff marks around the damaged area. I have attached an illustrative photograph and a repair estimate totaling EUR 1,850.",
+  "incident_type": "collision",
+  "estimated_amount_eur": "1850",
+  "policy_id": "POL-DEMO-COVERED-001",
+  "coverage": "collision_damage",
+  "deductible_eur": "300",
+  "effective_from": "2020-01-01",
+  "effective_to": "2020-12-31"
+}

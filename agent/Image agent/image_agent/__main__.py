@@ -13,17 +13,24 @@ def main():
     parser.add_argument("--weights", type=Path, default=DEFAULT_WEIGHTS)
     parser.add_argument("--device", default="cpu", help="Use 'cpu' or a CUDA device such as '0'")
     parser.add_argument("--confidence", type=float, default=0.25)
-    parser.add_argument("--all", action="store_true", help="Return a JSON array with every detection")
+    parser.add_argument("--all", action="store_true", help="Return all retained detections as an array")
+    parser.add_argument("--output", type=Path, help="Save the JSON to this file")
     args = parser.parse_args()
 
     try:
         with redirect_stdout(sys.stderr):
             detector = DamageDetector(weights=args.weights, device=args.device)
-            predict = detector.predict_all if args.all else detector.predict_image
-            result = predict(args.image, confidence=args.confidence)
+            kept = detector.predict_all(args.image, confidence=args.confidence)
+            result = kept if args.all else next(iter(kept), None)
+        rendered = json.dumps(result, indent=2)
+        if args.output:
+            if args.output.resolve() == args.image.resolve():
+                raise ValueError("Output must not overwrite the input image.")
+            args.output.write_text(rendered + "\n", encoding="utf-8")
+        else:
+            print(rendered)
     except (OSError, ValueError) as error:
         parser.exit(1, f"Error: {error}\n")
-    print(json.dumps(result, indent=2))
 
 
 if __name__ == "__main__":

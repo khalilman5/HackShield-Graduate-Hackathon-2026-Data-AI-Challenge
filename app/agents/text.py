@@ -13,6 +13,7 @@ from __future__ import annotations
 import re
 import importlib.util
 from functools import lru_cache
+from ..llm import network_enabled
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -178,9 +179,34 @@ def build_evidences(
     return evidences
 
 
-def extract(attachments: list[ResolvedAttachment]) -> TextResult:
-    """Extract fields from every plain-text or markdown attachment."""
+def _extract_quoted_facts(result, source_text, source_name, source_type, evidence_id):
+    if not network_enabled():
+        return
+    agent = groq_agent()
+    if not agent.configured():
+        return
+    try:
+        extracted = agent.extract_text(source_text)
+    except Exception as error:
+        result.issues.append(f"text_llm_failed: {source_name} ({error}); original input retained")
+        return
+    result.used = "groq+rules"
+    result.evidences.append(Evidence(
+        evidence_id=evidence_id,
+        source_type=source_type,
+        source_ref=source_name,
+        claim="; ".join(fact["value"] for fact in extracted["facts"]) or "No explicit claim facts extracted.",
+        confidence=0.0,
+        attributes={"text_agent_output": extracted, "extraction_method": "groq_quoted_facts",
+                    "confidence_basis": "Not calibrated; quotes checked against source text."}))
+
+
+def extract(attachments: list[ResolvedAttachment], *, statement: str = "") -> TextResult:
+    """Extract quoted facts from the written statement and text attachments."""
     result = TextResult()
+    if statement.strip():
+        _extract_quoted_facts(result, statement, "claim.json#/incident/description", SourceType.FORM,
+                              "ev-text-incident-facts")
 
     for attachment in attachments:
         path = attachment.path
@@ -195,21 +221,7 @@ def extract(attachments: list[ResolvedAttachment]) -> TextResult:
             continue
 
         result.texts[path.name] = text
-        agent = groq_agent()
-        if agent.configured():
-            try:
-                extracted = agent.extract_text(text)
-                result.used = "groq+rules"
-                result.evidences.append(Evidence(
-                    evidence_id=evidence_prefix(path, "text") + "-facts",
-                    source_type=SourceType.PDF,
-                    source_ref=path.name,
-                    claim="; ".join(fact["value"] for fact in extracted["facts"]) or "No explicit claim facts extracted.",
-                    confidence=0.0,
-                    attributes={"text_agent_output": extracted, "extraction_method": "groq_quoted_facts",
-                                "confidence_basis": "Not calibrated; quotes checked against source text."}))
-            except Exception as error:
-                result.issues.append(f"text_llm_failed: {path.name} ({error}); used rule reader")
+        _extract_quoted_facts(result, text, path.name, SourceType.PDF, evidence_prefix(path, "text") + "-facts")
         result.evidences.extend(
             build_evidences(
                 text,

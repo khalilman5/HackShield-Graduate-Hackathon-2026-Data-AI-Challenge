@@ -1,19 +1,36 @@
-"""Route claim inputs using the same keys, order and presence rules as the JS version."""
+"""Map inputs to their handlers. Content checks belong to validation and the readers."""
 
-JS_WHITESPACE = "\u0009\u000a\u000b\u000c\u000d\u0020\u00a0\u1680\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000\ufeff"
+from pathlib import Path
+
+
+ATTACHMENT_ROUTES = {
+    ".svg": "image", ".png": "image", ".jpg": "image", ".jpeg": "image", ".webp": "image",
+    ".pdf": "pdf", ".txt": "document", ".md": "document",
+    ".wav": "audio", ".mp3": "audio", ".m4a": "audio", ".ogg": "audio", ".webm": "audio",
+}
+
+ATTACHMENT_AGENTS = {"image": "Image agent", "pdf": "PDF agent", "document": "Text agent", "audio": "Audio agent"}
+
+
+def attachment_route(path):
+    return ATTACHMENT_ROUTES.get(Path(path).suffix.lower())
+
+
+def classify_attachment(path):
+    return ATTACHMENT_AGENTS.get(attachment_route(path))
 
 
 def trim_text(text):
-    return text.strip(JS_WHITESPACE)
+    return text.strip().strip("\ufeff").strip()
 
 
 def classify_claim(claim):
     return [
-        {"inputKey": "form", "type": "Claim form", "agent": "Form agent", "hasInput": True},
+        {"inputKey": "form", "type": "Claim form", "agent": "Orchestrator", "hasInput": True},
         {"inputKey": "description", "type": "Written description", "agent": "Text agent", "hasInput": bool(trim_text(claim["description"]))},
         {"inputKey": "images", "type": "Damage images", "agent": "Image agent", "hasInput": len(claim["images"]) > 0},
         {"inputKey": "audio", "type": "Audio statement", "agent": "Audio agent", "hasInput": len(claim["audio"]) > 0},
-        {"inputKey": "documents", "type": "PDF documents", "agent": "PDF agent", "hasInput": len(claim["documents"]) > 0},
+        {"inputKey": "documents", "type": "Documents", "agent": "Text or PDF agent by extension", "hasInput": len(claim["documents"]) > 0},
     ]
 
 

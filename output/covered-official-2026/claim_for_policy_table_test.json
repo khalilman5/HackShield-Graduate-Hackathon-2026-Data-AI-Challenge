@@ -1,0 +1,20 @@
+{
+  "claim_id": "CLM-TEST-OFFICIAL-2026",
+  "policy_id": "POL-SYN-AUTO-001",
+  "incident": {
+    "date": "2026-11-17",
+    "type": "collision",
+    "description": "SYNTHETIC TEST CLAIM: On 17 November 2026, during a low-speed parking manoeuvre, my car collided with a stationary obstacle. The white bumper panel was torn and punctured, with cracks and scuff marks. The repair estimate totals EUR 1,850. The attached historical photograph is used only as an illustration for this fictional test case.",
+    "estimated_amount_eur": 1850
+  },
+  "attachments": [
+    {
+      "type": "image",
+      "path": "C:\\Users\\elgar\\OneDrive\\Desktop\\AXA\\HackShield-Graduate-Hackathon-2026-Data-AI-Challenge\\agent\\Image agent\\74197_11_6_5_672.jpg"
+    },
+    {
+      "type": "pdf",
+      "path": "C:\\Users\\elgar\\OneDrive\\Desktop\\AXA\\HackShield-Graduate-Hackathon-2026-Data-AI-Challenge\\output\\covered-official-2026\\repair_estimate_2026.pdf"
+    }
+  ]
+}

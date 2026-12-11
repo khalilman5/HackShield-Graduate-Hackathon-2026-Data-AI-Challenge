@@ -15,7 +15,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import re
 import sys
 from pathlib import Path
 
@@ -23,7 +22,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from app.adapters import collect, parse_amount, parse_date  # noqa: E402
+from app.adapters import collect  # noqa: E402
 from app.models import (  # noqa: E402
     Claim,
     Consistency,
@@ -33,6 +32,7 @@ from app.models import (  # noqa: E402
     FraudAssessment,
 )
 from app.agents import arbiter, consistency, contract, fraud  # noqa: E402
+from app.readers.pdf_reader import facts_from_text  # noqa: E402
 
 
 PDF_AGENT_DIR = REPO_ROOT / "agent" / "PDF agent"
@@ -47,73 +47,6 @@ def read_pdf_text(path: Path, use_ocr: bool = True) -> str:
 
     document = read_pdf(path, use_ocr=use_ocr)
     return "\n".join(page["text"] for page in document["pages"] if page["text"]).strip()
-
-
-def facts_from_text(text: str) -> dict:
-    """Deterministic fact sheet when no language model key is available.
-
-    These are the same keys the PDF agent emits, filled with the first quote that
-    matches, so the adapter treats both sources identically.
-    """
-    facts: dict = {}
-    lowered = text.replace("\u00a0", " ")
-    # Layout extraction pads with long runs of spaces; collapse them first so the
-    # quotes we store are readable and sentence splitting works.
-    flattened = re.sub(r"[ \t]{2,}", " ", lowered.replace("\n", " "))
-    flattened = re.sub(r"\s+", " ", flattened)
-
-    date_match = re.search(
-        r"(?:\ble\b|\bon\b|\bdu\b)?\s*(\d{1,2}\s+[A-Za-z\u00c0-\u017f]+\s+\d{4})",
-        flattened,
-        re.IGNORECASE,
-    )
-    if date_match and parse_date(date_match.group(1)):
-        sentence = _sentence_around(flattened, date_match.start())
-        facts["accident_date"] = {"value": date_match.group(1), "source_quote": sentence}
-
-    amount_match = re.search(
-        r"(?:montant|total|amount)[^0-9]{0,40}(\d[\d\s.,]*)\s*(?:eur|euros?|\u20ac)",
-        flattened,
-        re.IGNORECASE,
-    )
-    if amount_match and parse_amount(amount_match.group(1)):
-        facts["estimate_amount"] = {
-            "value": amount_match.group(0).strip(),
-            "source_quote": _sentence_around(flattened, amount_match.start()),
-        }
-
-    zone_match = re.search(
-        r"(pare-chocs[^.;,]*|phare[^.;,]*|porti[e\u00e8]re[^.;,]*|aile[^.;,]*|coffre[^.;,]*)",
-        flattened,
-        re.IGNORECASE,
-    )
-    if zone_match:
-        facts["damage_zone"] = {
-            "value": zone_match.group(1).strip(),
-            "source_quote": _sentence_around(flattened, zone_match.start()),
-        }
-
-    description = _collision_sentence(flattened)
-    if description:
-        facts["collision_description"] = {
-            "value": description,
-            "source_quote": description,
-        }
-    return facts
-
-
-def _sentence_around(text: str, position: int) -> str:
-    start = max(text.rfind(".", 0, position) + 1, 0)
-    end = text.find(".", position)
-    end = len(text) if end == -1 else end + 1
-    return " ".join(text[start:end].split())
-
-
-def _collision_sentence(text: str) -> str:
-    for sentence in re.split(r"(?<=\.)\s+", text.replace("\n", " ")):
-        if re.search(r"accident|collision|heurt|struck|choc", sentence, re.IGNORECASE):
-            return sentence.strip()
-    return ""
 
 
 def detect_damage(image: Path) -> object:

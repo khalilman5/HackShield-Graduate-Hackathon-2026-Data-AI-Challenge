@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark light">
-  <title>VeriClaim — Evidence-led claim review</title>
-  <link rel="stylesheet" href="/static/app.css">
+  <title>VeriClaim â€” Evidence-led claim review</title>
+  <link rel="stylesheet" href="/static/app.css?v=photo-report-3">
   <script>
     (() => {
       try {
@@ -138,7 +138,7 @@
               <div class="drop-icon"><svg><use href="#i-upload"></use></svg></div>
               <div class="drop-copy">
                 <strong>Drop claim files here</strong>
-                <span>or <u>browse from this computer</u> · up to 20 MB each</span>
+                <span>or <u>browse from this computer</u> Â· up to 20 MB each</span>
               </div>
               <div class="drop-types">
                 <span><svg><use href="#i-image"></use></svg> photo</span>
@@ -192,11 +192,10 @@
                 <svg class="policy-chevron"><use href="#i-chevron"></use></svg>
               </summary>
               <div class="claim-fields policy-fields">
-                <label><span>Policy reference</span><input type="text" id="policyId" name="policy_id" value="POL-SYN-AUTO-001"></label>
                 <label><span>Deductible</span><span class="input-eur"><input min="0" step="0.01" type="number" id="deductible" name="deductible_eur" value="300"><em>EUR</em></span></label>
                 <label><span>Valid from</span><input type="date" id="validFrom" name="effective_from" value="2026-01-01"></label>
                 <label><span>Valid to</span><input type="date" id="validTo" name="effective_to" value="2026-12-31"></label>
-                <label class="wide"><span>Location <em>optional</em></span><input type="text" id="location" name="location" placeholder="City, car park, road…"></label>
+                <label class="wide"><span>Location <em>optional</em></span><input type="text" id="location" name="location" placeholder="City, car park, roadâ€¦"></label>
               </div>
             </details>
 
@@ -228,7 +227,7 @@
               <p>Expected outcomes from the organisers, beside the result our pipeline produces.</p>
             </div>
             <div class="page-stat">
-              <span class="stat-number" id="caseMatchStat">—</span>
+              <span class="stat-number" id="caseMatchStat">â€”</span>
               <span class="stat-label">decisions matched<br>to expected results</span>
             </div>
           </header>
@@ -271,6 +270,6 @@
 
   <div class="toast" id="toast" role="status" hidden></div>
 
-  <script src="/static/app.js" defer></script>
+  <script src="/static/app.js?v=groq-reasoning-1" defer></script>
 </body>
 </html>

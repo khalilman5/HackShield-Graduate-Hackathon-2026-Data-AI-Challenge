@@ -20,7 +20,7 @@ from EvidenceStore.evidence_store import agent_view
 MODEL_ID = "intfloat/multilingual-e5-small"
 DEFAULT_MODEL = ROOT / "models" / "multilingual-e5-small"
 DEFAULT_INDEX = ROOT / "indexes" / "contracts.json"
-DEFAULT_CONTRACT = PROJECT_ROOT / "auto-policy-synthetic.md"
+DEFAULT_CONTRACT = PROJECT_ROOT / "data" / "synthetic-dataset" / "contracts" / "auto-policy-synthetic.md"
 ARTICLE = re.compile(r"(?im)^[ \t]*(?:#{1,6}[ \t]+)?(?:article|clause|section)[ \t]+(?:[A-Za-z]+-)?\d+[\w.\-]*[^\n]*")
 PURPOSES = {
     "RC": [

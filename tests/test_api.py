@@ -89,7 +89,7 @@ def test_upload_rejects_an_unsupported_file():
         files={"documents": ("notes.exe", b"not a document", "application/octet-stream")},
     )
     assert response.status_code == 422
-    assert "n'est pas un type de fichier accepté" in response.json()["detail"]
+    assert "not a supported file type" in response.json()["detail"]
 
 
 def test_transcribe_rejects_a_non_audio_file():
@@ -98,7 +98,7 @@ def test_transcribe_rejects_a_non_audio_file():
         files={"file": ("notes.txt", b"hello", "text/plain")},
     )
     assert response.status_code == 422
-    assert "Format audio non pris en charge" in response.json()["detail"]
+    assert "Unsupported audio format" in response.json()["detail"]
 
 
 def test_transcribe_returns_the_speech_reader_text(monkeypatch):
@@ -136,7 +136,7 @@ def test_transcribe_reports_an_unavailable_reader(monkeypatch):
         files={"file": ("clip.webm", b"RIFF....WEBM", "audio/webm")},
     )
     assert response.status_code == 503
-    assert "pas activée" in response.json()["detail"]
+    assert "not enabled" in response.json()["detail"]
 
 
 def test_export_returns_one_downloadable_bundle():

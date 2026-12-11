@@ -30,9 +30,8 @@ def _module(name: str) -> bool:
 
 
 def _groq_key() -> str:
-    # Use the same local configuration as the standalone extraction agents.
-    from dotenv import dotenv_values
-    return (os.getenv("GROQ_API_KEY") or dotenv_values(REPO_ROOT / ".env").get("GROQ_API_KEY") or "").strip()
+    from app.llm import settings
+    return settings("pdf", root=REPO_ROOT)[0]
 
 
 @dataclass(frozen=True)

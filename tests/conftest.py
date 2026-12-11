@@ -18,8 +18,10 @@ SYNTHETIC_CLAIMS = REPO_ROOT / "data" / "synthetic-dataset" / "claims.json"
 def offline_readers(monkeypatch):
     """Local regressions never send fixtures to a provider or depend on local keys."""
     from app import capabilities
+    from app import api
     from app.agents.text import groq_agent
     monkeypatch.setattr(capabilities, "_groq_key", lambda: "")
+    monkeypatch.setattr(api, "network_enabled", lambda: False)
     monkeypatch.setattr(groq_agent(), "configured", lambda: False)
 
 
@@ -30,4 +32,6 @@ def repo_root() -> Path:
 
 @pytest.fixture(scope="session")
 def sample_result():
-    return run_claim(SAMPLE_CLAIM)
+    from app.llm import offline
+    with offline():
+        return run_claim(SAMPLE_CLAIM)

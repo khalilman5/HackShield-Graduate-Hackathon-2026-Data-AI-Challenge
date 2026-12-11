@@ -2,7 +2,7 @@
 
 This module retrieves candidate contract passages from EvidenceStore facts. It does not decide coverage or fraud. RC and FA receive separate retrieval results from the same contract index. It does not modify EvidenceStore.
 
-The production contract is the repository-root `auto-policy-synthetic.md`. Normal retrieval refreshes the default index from this file when its contents or location change. Its C-01 through C-05 headings are preserved as `contract_clause_id`, with exact source text and Markdown line numbers. The positive `page: 1` coordinate is a logical document unit for compatibility, not a physical PDF page; consumers should cite `line_start`/`line_end` for Markdown.
+The production contract is `data/synthetic-dataset/contracts/auto-policy-synthetic.md`. Normal retrieval refreshes the default index from this file when its contents or location change. Its C-01 through C-05 headings are preserved as `contract_clause_id`, with exact source text and Markdown line numbers. Cite `line_start` and `line_end` for Markdown. `page: 1` is a logical document unit.
 
 The pipeline's ES is written using `EvidenceStore/evidence-store.schema.json`: `domain`, `evidences`, `fraud`, and `consistency`. The original agent JSON is retained in each evidence's `attributes`. Final recommendations additionally use the field conventions in `expected-results.json`; those expected labels are never passed to the model. The old fictional PDF is a separate demo fixture, not the production policy.
 
@@ -15,7 +15,7 @@ Use Python 3.11 or 3.12. Reuse an environment with CPU PyTorch installed when po
 ```powershell
 python -m pip install -r agent/RAG/requirements.txt
 python agent/RAG/rag.py download-model
-python agent/RAG/rag.py index auto-policy-synthetic.md
+python agent/RAG/rag.py index data/synthetic-dataset/contracts/auto-policy-synthetic.md
 python agent/RAG/rag.py retrieve EvidenceStore/EvidenceStore.json
 ```
 

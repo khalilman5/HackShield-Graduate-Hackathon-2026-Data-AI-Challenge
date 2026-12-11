@@ -50,3 +50,8 @@ def test_text_without_a_date_reports_nothing_invented():
 
     assert "accident_date" not in facts
     assert "estimate_amount" not in facts
+
+
+def test_policy_dates_and_example_amount_are_not_claim_facts():
+    assert facts_from_text("Motor insurance agreement\nPolicy period: 01 January 2026 to 31 December 2026.\n"
+                           "Collision damage is covered. Example total: 1850 EUR.") == {}

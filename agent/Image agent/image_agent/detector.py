@@ -1,5 +1,5 @@
 from pathlib import Path
-from typing import TypedDict
+from typing import NotRequired, TypedDict
 
 
 DEFAULT_WEIGHTS = Path(__file__).resolve().parent / "weights" / "claimlens_best.pt"
@@ -15,9 +15,24 @@ DAMAGE_LABELS = {
 
 
 class DamageDetection(TypedDict):
-    damage_type: str
+    damage_type_CV: str
     confidence_of_image: float
-    box_xyxy_pixels: list[int]
+    box_xyxy_pixels: NotRequired[list[int]]
+    image_size_pixels: NotRequired[list[int]]
+    report_box: NotRequired[bool]
+
+
+def select_detections(detections: list[DamageDetection]) -> list[DamageDetection]:
+    """Keep reliable boxes, or a single-class prediction without coordinates."""
+    ranked = sorted(detections, key=lambda item: item["confidence_of_image"], reverse=True)
+    reliable = [{**item, "report_box": True} for item in ranked if item["confidence_of_image"] >= 0.60]
+    if reliable:
+        return reliable
+    if len({item["damage_type_CV"] for item in ranked}) == 1:
+        best = ranked[0]
+        return [{"damage_type_CV": best["damage_type_CV"],
+                 "confidence_of_image": best["confidence_of_image"], "report_box": False}]
+    return []
 
 
 class DamageDetector:
@@ -35,7 +50,7 @@ class DamageDetector:
         return detections[0] if detections else None
 
     def predict_all(self, image: str | Path, *, confidence: float = 0.25) -> list[DamageDetection]:
-        """Return all detections in descending confidence order."""
+        """Return retained predictions in descending confidence order."""
         if not 0.0 <= confidence <= 1.0:
             raise ValueError("confidence must be between 0 and 1")
         path = Path(image).resolve(strict=True)
@@ -48,8 +63,9 @@ class DamageDetector:
         for box in sorted(result.boxes.cpu(), key=lambda entry: entry.conf.item(), reverse=True):
             label = result.names[int(box.cls.item())]
             detections.append({
-                "damage_type": DAMAGE_LABELS.get(label, label),
-                "confidence_of_image": round(box.conf.item(), 3),
+                "damage_type_CV": DAMAGE_LABELS.get(label, label),
+                "confidence_of_image": box.conf.item(),
                 "box_xyxy_pixels": box.xyxy[0].round().int().tolist(),
+                "image_size_pixels": [int(result.orig_shape[1]), int(result.orig_shape[0])],
             })
-        return detections
+        return select_detections(detections)

@@ -12,6 +12,21 @@
   --mono: "Cascadia Code", "Cascadia Mono", Consolas, monospace;
   --ease: cubic-bezier(.2, .8, .2, 1);
 }
+.damage-photo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 18px; padding: 18px; }
+.damage-photo-card { margin: 0; min-width: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.damage-photo-card figcaption { padding: 12px; color: var(--ink); font-size: 12px; font-weight: 600; overflow-wrap: anywhere; }
+.damage-photo-frame { position: relative; background: var(--panel-2); }
+.damage-photo-frame img { display: block; width: 100%; height: auto; }
+.damage-photo-frame svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.damage-photo-frame rect { fill: #facc1515; stroke: #facc15; stroke-width: 2.5; }
+.damage-photo-frame text { fill: #facc15; stroke: #111; stroke-width: 1px; paint-order: stroke; font-weight: 700; }
+.damage-photo-coordinates { padding: 0 14px 0 32px; color: var(--muted); font-size: 12px; line-height: 1.7; }
+.damage-photo-coordinates strong { color: var(--ink); }
+.damage-photo-coordinates code { color: var(--ink); font-family: var(--mono); }
+.damage-photo-coordinates small { display: block; overflow-wrap: anywhere; }
+.damage-photo-note { padding: 0 12px 12px; margin: 12px 0 0; font-size: 11px; line-height: 1.6; color: var(--muted); }
+.analysis-disclosure { margin-bottom: 18px; }
+.analysis-disclosure > p, .client-statement { margin: 0; padding: 0 18px 14px; font-size: 12px; line-height: 1.7; color: var(--muted); overflow-wrap: anywhere; white-space: pre-wrap; }
 
 :root[data-theme="dark"] {
   color-scheme: dark;

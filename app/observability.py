@@ -47,13 +47,13 @@ def stage(name):
         _stage.reset(token)
 
 
-def record_usage(response):
+def record_usage(response, stage_name=None):
     metrics = _run.get()
     if metrics is None:
         return
     usage = getattr(response, "usage", None)
     if usage is not None:
-        metrics.setdefault("provider_calls", []).append({"stage": _stage.get(),
+        metrics.setdefault("provider_calls", []).append({"stage": stage_name or _stage.get(),
             "model": getattr(response, "model", "unknown"),
             "input_tokens": usage.prompt_tokens, "output_tokens": usage.completion_tokens})
 

@@ -10,24 +10,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from .classification import attachment_route, trim_text
 from .models import Claim, ResolvedPolicy
-
-
-SUPPORTED_EXTENSIONS = {
-    ".svg",
-    ".png",
-    ".jpg",
-    ".jpeg",
-    ".webp",
-    ".pdf",
-    ".txt",
-    ".md",
-    ".wav",
-    ".mp3",
-    ".m4a",
-    ".ogg",
-}
-
 
 @dataclass(frozen=True)
 class ResolvedAttachment:
@@ -59,50 +43,33 @@ def validate_claim(
     policy: ResolvedPolicy | None,
 ) -> ValidationResult:
     errors: list[str] = []
-    warnings: list[str] = []
     attachments: list[ResolvedAttachment] = []
 
     if not claim.claim_id.strip():
         errors.append("missing_claim_id: claim_id must not be empty")
+    if not trim_text(claim.incident.description):
+        errors.append("missing_description: incident description must not be empty")
 
     if claim.policy is None and not claim.policy_id:
         errors.append("policy_missing: claim has no inline policy and no policy_id")
     elif claim.policy_id and policy is None:
         errors.append(f"policy_not_found: {claim.policy_id} is not in the policy table")
 
-    if not claim.attachments:
-        warnings.append("no_attachments: claim has no attachments")
-
-    seen: set[Path] = set()
     for attachment in claim.attachments:
         path = (claim_path.parent / attachment.path).resolve()
-        if path in seen:
-            warnings.append(f"duplicate_attachment: {attachment.path}")
-        seen.add(path)
-
-        suffix = path.suffix.lower()
-        if suffix not in SUPPORTED_EXTENSIONS:
-            errors.append(
-                f"unsupported_type: {attachment.path} has unsupported extension {suffix or '(none)'}"
-            )
-
-        exists = path.exists()
-        if not exists:
-            errors.append(f"missing_file: {attachment.path} does not exist")
-
-        attachments.append(
-            ResolvedAttachment(type=attachment.type, path=path, exists=exists)
-        )
-
-    if attachments and not any(item.type == "image" for item in attachments):
-        warnings.append("no_image: claim has no image attachment")
-    if attachments and not any(item.type in {"pdf", "document"} for item in attachments):
-        warnings.append("no_document: claim has no document attachment")
+        route = attachment_route(path)
+        if route is None:
+            errors.append(f"unsupported_type: {attachment.path} has an unsupported extension")
+        elif not path.is_file():
+            errors.append(f"missing_file: {attachment.path} is not a file")
+        elif path.stat().st_size == 0:
+            errors.append(f"empty_file: {attachment.path} is empty")
+        else:
+            attachments.append(ResolvedAttachment(type=route, path=path, exists=True))
 
     return ValidationResult(
         ok=not errors,
         errors=errors,
-        warnings=warnings,
         attachments=attachments,
         policy=policy,
     )

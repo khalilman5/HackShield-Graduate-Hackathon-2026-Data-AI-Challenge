@@ -10,9 +10,9 @@
       "required_citations_present": 1.0,
       "citation_validity_rate": 1.0,
       "human_review_rate": 0.5,
-      "mean_latency_ms": 1.69,
-      "p95_latency_ms": 1.98,
-      "max_latency_ms": 2.0,
+      "mean_latency_ms": 7.25,
+      "p95_latency_ms": 13.02,
+      "max_latency_ms": 13.02,
       "samples": 4
     },
     "rows": [
@@ -40,7 +40,7 @@
         "fraud_score": 0.0,
         "confidence": 0.95,
         "error_states": [],
-        "latency_ms": 2.0
+        "latency_ms": 13.02
       },
       {
         "claim_id": "CLM-SYN-002",
@@ -66,7 +66,7 @@
         "error_states": [
           "needs_human_review"
         ],
-        "latency_ms": 1.98
+        "latency_ms": 5.88
       },
       {
         "claim_id": "CLM-SYN-003",
@@ -96,7 +96,7 @@
         "error_states": [
           "needs_human_review"
         ],
-        "latency_ms": 1.38
+        "latency_ms": 5.99
       },
       {
         "claim_id": "CLM-SYN-004",
@@ -120,7 +120,7 @@
         "fraud_score": 0.0,
         "confidence": 0.8,
         "error_states": [],
-        "latency_ms": 1.41
+        "latency_ms": 4.13
       }
     ]
   },
@@ -135,9 +135,9 @@
       "required_citations_present": 1.0,
       "citation_validity_rate": 1.0,
       "human_review_rate": 0.3,
-      "mean_latency_ms": 1.4,
-      "p95_latency_ms": 1.51,
-      "max_latency_ms": 1.58,
+      "mean_latency_ms": 3.24,
+      "p95_latency_ms": 4.11,
+      "max_latency_ms": 4.11,
       "samples": 10
     },
     "rows": [
@@ -165,7 +165,7 @@
         "fraud_score": 0.0,
         "confidence": 0.95,
         "error_states": [],
-        "latency_ms": 1.58
+        "latency_ms": 4.11
       },
       {
         "claim_id": "CLM-HOL-002",
@@ -191,7 +191,7 @@
         "fraud_score": 0.0,
         "confidence": 0.95,
         "error_states": [],
-        "latency_ms": 1.51
+        "latency_ms": 3.26
       },
       {
         "claim_id": "CLM-HOL-003",
@@ -215,7 +215,7 @@
         "fraud_score": 0.0,
         "confidence": 0.9,
         "error_states": [],
-        "latency_ms": 1.39
+        "latency_ms": 3.41
       },
       {
         "claim_id": "CLM-HOL-004",
@@ -241,7 +241,7 @@
         "error_states": [
           "needs_human_review"
         ],
-        "latency_ms": 1.19
+        "latency_ms": 2.59
       },
       {
         "claim_id": "CLM-HOL-005",
@@ -267,7 +267,7 @@
         "fraud_score": 0.0,
         "confidence": 0.95,
         "error_states": [],
-        "latency_ms": 1.42
+        "latency_ms": 3.23
       },
       {
         "claim_id": "CLM-HOL-006",
@@ -295,7 +295,7 @@
         "error_states": [
           "needs_human_review"
         ],
-        "latency_ms": 1.38
+        "latency_ms": 3.42
       },
       {
         "claim_id": "CLM-HOL-007",
@@ -319,7 +319,7 @@
         "fraud_score": 0.0,
         "confidence": 0.95,
         "error_states": [],
-        "latency_ms": 1.33
+        "latency_ms": 2.93
       },
       {
         "claim_id": "CLM-HOL-008",
@@ -349,7 +349,7 @@
         "error_states": [
           "needs_human_review"
         ],
-        "latency_ms": 1.41
+        "latency_ms": 3.32
       },
       {
         "claim_id": "CLM-HOL-009",
@@ -375,7 +375,7 @@
         "fraud_score": 0.0,
         "confidence": 0.95,
         "error_states": [],
-        "latency_ms": 1.4
+        "latency_ms": 3.01
       },
       {
         "claim_id": "CLM-HOL-010",
@@ -400,7 +400,7 @@
         "fraud_score": 0.0,
         "confidence": 0.95,
         "error_states": [],
-        "latency_ms": 1.35
+        "latency_ms": 3.14
       }
     ]
   },
@@ -411,10 +411,10 @@
     "damage_zone_mismatch": 0.15
   },
   "unmeasured": [
-    "no real-world claims: every case is synthetic",
-    "no false-positive or false-negative fraud rate: the held-out set has no confirmed fraud labels",
-    "no LLM cost or token count: the pipeline makes no model call",
-    "the PDF agent handles the synthetic text estimate only, not scanned documents",
-    "the image agent reads SVG text, not raster photos"
+    "aucun sinistre réel : tous les cas sont synthétiques",
+    "aucun taux de faux positifs ou faux négatifs de fraude : le jeu de validation n'a pas de fraude confirmée",
+    "aucun coût ni nombre de jetons de modèle : le pipeline n'appelle aucun modèle",
+    "le lecteur PDF lit texte et scans, mais une mise en page très dégradée reste hors périmètre",
+    "le lecteur image dépend du checkpoint YOLO fourni ; sans poids, il lit le texte SVG au lieu d'inventer un dommage"
   ]
 }
