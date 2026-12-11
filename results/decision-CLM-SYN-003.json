@@ -4,20 +4,22 @@
   "route": "fraud_review",
   "fraud_score": 0.65,
   "fraud_signals": [
-    "Le montant declare (9800 EUR) est 5.3 fois le devis (1850 EUR): contradiction materielle.",
-    "Le devis est date du 2026-11-18 soit 7 jour(s) avant le sinistre du 2026-11-25: chronologie impossible.",
+    "Le montant déclaré (9800 EUR) est 5.3 fois le devis (1850 EUR) : contradiction matérielle.",
+    "Le devis est daté du 2026-11-18 soit 7 jour(s) avant le sinistre du 2026-11-25 : chronologie impossible.",
     "Un score de fraude est un signal de risque, pas une preuve de fraude."
   ],
   "fraud_risk": "high",
   "eligible_amount_eur": null,
   "citations": [
-    "ev-form-incident-date",
+    "ev-form-declared-amount",
     "ev-pdf-estimate-amount",
     "ev-pdf-estimate-date",
+    "ev-form-incident-date",
     "C-01",
     "C-04"
   ],
   "confidence": 0.9,
   "needs_human_review": true,
-  "explanation": "Contradictions materielles entre le montant declare, le devis et la date du sinistre. La clause C-04 impose une revue fraude. Aucune accusation n'est portee: ce sont des signaux a verifier par un humain."
+  "explanation": "Contradictions matérielles entre le montant déclaré, le devis et la date du sinistre. La clause C-04 impose une revue fraude. Aucune accusation n'est portée : ce sont des signaux à vérifier par un humain.",
+  "evidence_gaps": []
 }

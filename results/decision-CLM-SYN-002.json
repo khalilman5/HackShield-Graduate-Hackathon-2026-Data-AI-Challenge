@@ -14,5 +14,6 @@
   ],
   "confidence": 0.8,
   "needs_human_review": true,
-  "explanation": "Piece essentielle manquante ou inexploitable: Aucun devis ou document de reparation exploitable: preuve raisonnable insuffisante (C-03).; Aucune photo montrant un dommage: la preuve visuelle est insuffisante (C-03). La clause C-03 demande une revue humaine. Une preuve manquante ne prouve pas une fraude."
+  "explanation": "Pièce essentielle manquante ou inexploitable: Aucun devis ou document de réparation exploitable : preuve raisonnable insuffisante (C-03).; Aucune photo montrant un dommage: la preuve visuelle est insuffisante (C-03). La clause C-03 demande une revue humaine. Une preuve manquante ne prouve pas une fraude.",
+  "evidence_gaps": []
 }

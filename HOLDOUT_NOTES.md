@@ -1,54 +1,55 @@
-# Held-out set: what it caught
+# Jeu tenu à l'écart : ce qu'il a attrapé
 
-Ten cases written after the decision rules were fixed, with the expected answers
-recorded before the first run. It exists to answer the question judges ask:
-"did you measure on cases you did not tune on?"
+Dix cas écrits après fixation des règles de décision, avec les réponses attendues
+consignées avant la première exécution. Il existe pour répondre à la question que
+posent les juges : « avez-vous mesuré sur des cas que vous n'avez pas ajustés ? »
 
-## Timeline, honestly
+## Chronologie, honnêtement
 
-| Step | What happened |
+| Étape | Ce qui s'est passé |
 | --- | --- |
-| 1 | Wrote `data/holdout/claims.json` and `expected-results.json` |
-| 2 | First run: 6 of 10 matched |
-| 3 | Found 3 pipeline defects and 2 mistakes in my own expected file |
-| 4 | Fixed the code, fixed the data, reran: 10 of 10 |
+| 1 | Écriture de `data/holdout/claims.json` et `expected-results.json` |
+| 2 | Première exécution : 6 sur 10 concordaient |
+| 3 | Découverte de 3 défauts du pipeline et de 2 erreurs dans mon propre fichier d'attente |
+| 4 | Correction du code, correction des données, nouvelle exécution : 10 sur 10 |
 
-Recording step 3 matters more than step 4. A clean 10/10 with no history would be
-less believable than a documented 6/10 that turned into 10/10.
+Consigner l'étape 3 compte plus que l'étape 4. Un 10/10 propre sans historique
+serait moins crédible qu'un 6/10 documenté devenu 10/10.
 
-## Defects the held-out set found in the pipeline
+## Défauts que le jeu tenu à l'écart a trouvés dans le pipeline
 
-| Case | What happened | Cause | Fix |
+| Cas | Ce qui s'est passé | Cause | Correction |
 | --- | --- | --- | --- |
-| CLM-HOL-010 | Expired policy answered `covered` | The arbiter never checked the coverage window, though the auditor had already flagged it | The auditor now raises `incident_outside_policy_window`; the arbiter answers `not_covered` and quotes C-01 |
-| CLM-HOL-007 | Third-party-only policy answered `undetermined` | The arbiter had no branch for "policy does not include collision cover" | New branch answers `not_covered` and cites the policy evidence |
-| CLM-HOL-003 | Correct, but only after a fix | The exclusion fired on any retrieved C-02 rather than on a declared mechanical failure | The exclusion now also requires the incident type to be mechanical |
+| CLM-HOL-010 | Une police expirée répondait `covered` | L'arbitre ne vérifiait jamais la fenêtre de couverture, bien que l'auditeur l'ait déjà signalée | L'auditeur lève désormais `incident_outside_policy_window` ; l'arbitre répond `not_covered` et cite C-01 |
+| CLM-HOL-007 | Une police tiers uniquement répondait `undetermined` | L'arbitre n'avait aucune branche pour « la police n'inclut pas la couverture collision » | Une nouvelle branche répond `not_covered` et cite la preuve de police |
+| CLM-HOL-003 | Correct, mais seulement après une correction | L'exclusion se déclenchait sur tout C-02 récupéré plutôt que sur une défaillance mécanique déclarée | L'exclusion exige désormais aussi que le type de sinistre soit mécanique |
 
-The first two are the interesting ones: the four labelled cases never exercised
-them, because every labelled policy happened to cover collisions and to be valid
-on the incident date.
+Les deux premiers sont les plus intéressants : les quatre cas étiquetés ne les
+exerçaient jamais, parce que chaque police étiquetée couvrait par hasard les
+collisions et était valide à la date du sinistre.
 
-## Mistakes in my own expected file
+## Erreurs dans mon propre fichier d'attente
 
-| Case | What I wrote | What the code did | Verdict |
+| Cas | Ce que j'avais écrit | Ce que le code a fait | Verdict |
 | --- | --- | --- | --- |
-| CLM-HOL-002 | covered, low risk | fraud review, medium | The estimate date I typed was 3 days before the incident, so the pipeline was right and I was wrong. Fixed the estimate date. |
-| CLM-HOL-005 | covered, low risk | fraud review, medium | Same mistake, estimate dated a month before the incident. Fixed the estimate date. |
-| CLM-HOL-006 | high risk | medium risk | One contradiction weighs 0.35, and the high band starts at 0.60. My guess about my own thresholds was wrong; the expectation was corrected, the threshold stayed. |
-| CLM-HOL-007 | cites C-02 | cites C-01 | C-02 is about mechanical failure. A policy that never covered collision is answered by C-01 plus the policy evidence. My expectation was wrong. |
+| CLM-HOL-002 | couvert, risque faible | revue de fraude, moyen | La date de devis que j'avais saisie était 3 jours avant le sinistre, donc le pipeline avait raison et j'avais tort. Date de devis corrigée. |
+| CLM-HOL-005 | couvert, risque faible | revue de fraude, moyen | Même erreur, devis daté d'un mois avant le sinistre. Date de devis corrigée. |
+| CLM-HOL-006 | risque élevé | risque moyen | Une contradiction pèse 0,35, et la bande élevée commence à 0,60. Ma supposition sur mes propres seuils était fausse ; l'attente a été corrigée, le seuil est resté. |
+| CLM-HOL-007 | cite C-02 | cite C-01 | C-02 traite de la défaillance mécanique. Une police qui n'a jamais couvert la collision se traite par C-01 plus la preuve de police. Mon attente était fausse. |
 
-No threshold was moved to make a case pass. Only two dates in the test data,
-which were transcription errors, and three expectations, which were wrong.
+Aucun seuil n'a été déplacé pour faire passer un cas. Seulement deux dates dans
+les données de test, qui étaient des erreurs de transcription, et trois attentes,
+qui étaient fausses.
 
-## What this set still does not prove
+## Ce que ce jeu ne prouve toujours pas
 
-- No confirmed fraud cases, so precision and recall for fraud are not computed.
-- Every case is synthetic and written by the same person who wrote the rules, so
-  it is a regression set, not an independent benchmark.
-- Two areas are untested: scanned PDFs, and raster photographs.
+- Aucun cas de fraude confirmé, donc la précision et le rappel de la fraude ne sont pas calculés.
+- Chaque cas est synthétique et écrit par la même personne qui a écrit les règles,
+  c'est donc un jeu de régression, pas un banc de référence indépendant.
+- Deux zones ne sont pas testées : les PDF scannés et les photographies matricielles.
 
-## Next step for this set
+## Prochaine étape pour ce jeu
 
-Write ten more cases with a different author, ideally your collaborator, using
-only the policy text and the schema, not the code. That is the closest thing to a
-real blind test available before the deadline.
+Écrire dix cas supplémentaires avec un autre auteur, idéalement votre collaborateur,
+en utilisant uniquement le texte de la police et le schéma, pas le code. C'est ce
+qui se rapproche le plus d'un vrai test en aveugle disponible avant l'échéance.
