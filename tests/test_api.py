@@ -90,6 +90,53 @@ def test_upload_rejects_an_unsupported_file():
     assert "n'est pas un type de fichier accepté" in response.json()["detail"]
 
 
+def test_transcribe_rejects_a_non_audio_file():
+    response = client.post(
+        "/api/transcribe",
+        files={"file": ("notes.txt", b"hello", "text/plain")},
+    )
+    assert response.status_code == 422
+    assert "Format audio non pris en charge" in response.json()["detail"]
+
+
+def test_transcribe_returns_the_speech_reader_text(monkeypatch):
+    from app import api
+
+    monkeypatch.setattr(
+        api.capabilities,
+        "probe",
+        lambda: {"audio": api.capabilities.Capability("audio", True, "test")},
+    )
+    monkeypatch.setattr(
+        api,
+        "transcribe_clip",
+        lambda path: "Le client déclare un choc latéral sur un parking.",
+    )
+    response = client.post(
+        "/api/transcribe",
+        files={"file": ("clip.webm", b"RIFF....WEBM", "audio/webm")},
+    )
+    assert response.status_code == 200
+    assert response.json()["text"].startswith("Le client déclare")
+    assert response.json()["model"]
+
+
+def test_transcribe_reports_an_unavailable_reader(monkeypatch):
+    from app import api
+
+    monkeypatch.setattr(
+        api.capabilities,
+        "probe",
+        lambda: {"audio": api.capabilities.Capability("audio", False, "no key")},
+    )
+    response = client.post(
+        "/api/transcribe",
+        files={"file": ("clip.webm", b"RIFF....WEBM", "audio/webm")},
+    )
+    assert response.status_code == 503
+    assert "pas activée" in response.json()["detail"]
+
+
 def test_export_returns_one_downloadable_bundle():
     response = client.get("/api/export/CLM-SYN-001")
     assert response.status_code == 200
