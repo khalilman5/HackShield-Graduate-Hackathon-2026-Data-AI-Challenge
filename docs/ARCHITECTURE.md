@@ -8,23 +8,123 @@ text attachments -> optional Groq quoted extraction + repair-field parsers
 PDF -> pdfplumber/OCR -> optional Groq quoted extraction -> validated facts
 photos -> cached YOLO detector -> damage evidence and report previews
 audio -> sidecar transcript or Groq speech transcription
-all evidence -> typed ES -> shared contract retrieval -> Groq CR and FA
-             -> Groq coherence audit -> local blind arbiter -> web report and downloadable dossier
+all evidence -> typed ES -> contract retrieval -> local NLI CR
+                        -> pairwise evidence comparison -> local NLI FA
+             -> Python coherence audit -> Python blind arbiter -> web report and downloadable dossier
 ```
 
-Web uploads call the Groq components in `Raisonneur contrat`,
-`Fraud aggrigator` and `Auditeur de coherence`. CR and FA receive the
-same retrieved clauses. The Auditor checks both completed analyses and their
-supporting evidence. The local Blind Arbiter applies policy and settlement
-rules, and the orchestrator uses the Groq analyses to check whether the
-outcome can proceed. The downloadable dossier includes the EvidenceStore
-and the final decision. Failed analyses and unresolved audit findings
-require review.
+Web uploads run the local Contract Reasoner in `Raisonneur contrat` and the
+local Fraud Aggregator in `Fraud aggrigator`. Both reuse the same loaded NLI
+checkpoint. The Contract Reasoner uses RAG, and the Fraud Aggregator compares
+extracted evidence pairs. The Python Auditor validates both analyses and
+checks the original evidence against the snapshot taken before reasoning.
+The Python Blind Arbiter applies the ordered decision rules and computes
+compensation from normalized evidence. All four reasoning stages run
+offline after the models have been downloaded.
 
-Example cases and explicit offline runs use the local modules in `app/agents`.
-The dossier contains the raw EvidenceStore, decision, localized display text,
-reader diagnostics and photo previews. The three reasoning stages receive the
-extracted evidence and relevant clauses.
+Example browsing and the original CLI default remain available as the
+deterministic reference baseline. Use the CLI `--nli` option to run the same
+reasoning stages as web uploads. The dossier contains the EvidenceStore,
+the decision, reader diagnostics and photo previews.
+
+## Local Contract Reasoner
+
+Download the pinned [multilingual mDeBERTa NLI checkpoint](https://huggingface.co/MoritzLaurer/mDeBERTa-v3-base-mnli-xnli)
+once with the project Python environment:
+
+```powershell
+python "Raisonneur contrat/contract_reasoner.py" --download-model
+python "Raisonneur contrat/contract_reasoner.py" --evaluate
+python "Raisonneur contrat/contract_reasoner.py" --evidence-store EvidenceStore/EvidenceStore.json
+```
+
+The model loads from the local cache or `VERICLAIM_NLI_MODEL_DIR`. The
+standalone reasoner and evaluation run without Groq after the checkpoint and
+the existing local RAG model are available. Runtime loading is offline and
+the model is reused across batches. The condition registry covers the
+organizer's synthetic auto policy. It does not infer testable conditions for
+arbitrary policy wording.
+
+Each assessment cites its clause and all source evidence rows. Neutral-dominant
+and irrelevant assessments have a null score. Contradiction-dominant rows
+remain assessed, and the semantic score is entailment minus contradiction
+with a floor of zero. Policy dates, explicit policy terms and numerical
+inputs use Python checks. For approval, a semantic mandatory condition needs
+net support above 0.5 and a deterministic mandatory condition needs 1.0.
+These scores are uncalibrated estimates of conformity.
+
+## Local Fraud Aggregator
+
+```powershell
+python "Fraud aggrigator/fraud_agent.py" --evaluate
+python "Fraud aggrigator/fraud_agent.py" --evidence-store EvidenceStore/EvidenceStore.json
+```
+
+FA stores one row for every unique evidence pair. It averages the net risk
+of valid NLI directions. Each direction uses contradiction minus entailment
+with a floor of zero. A neutral-dominant direction
+contributes no score. Missing or logically unrelated data can leave a pair
+unscored. The overall risk is the mean across assessed pairs, or null when
+none are assessed. The EvidenceStore retains the original bidirectional
+contradiction score for each pair so the Auditor can still flag strong
+contradictions after net scoring and aggregation.
+
+Python checks comparable amounts and dates. A declared and documented
+amount differ materially by default when the absolute difference is at
+least €250 and exceeds 25% of the lower amount. Incident dates from different
+sources must match by default. An estimate dated before the incident is a
+chronology contradiction by default. Environment overrides are
+`VERICLAIM_FA_AMOUNT_FLOOR_EUR`, `VERICLAIM_FA_AMOUNT_RELATIVE_DIFFERENCE`,
+`VERICLAIM_FA_INCIDENT_DATE_TOLERANCE_DAYS`, and
+`VERICLAIM_FA_ESTIMATE_DATE_TOLERANCE_DAYS`.
+
+## Deterministic audit and arbitration
+
+The Auditor verifies references, duplicate rows, original evidence and both
+means. It records missing evidence, confirmed contractual violations,
+exclusions, unresolved mandatory conditions and critical pairs separately.
+For standalone audits, the available file is the original for that run.
+The audit cannot independently attest historical edits to the dossier.
+
+The Auditor reports two separate sufficiency ratios. CR sufficiency is the
+share of applicable mandatory conditions evaluated with evidence. FA
+sufficiency is the share of required cross-checks supported by an assessed pair
+from different recorded sources. For a collision under the synthetic policy,
+the checks come from the applicable clauses:
+
+- C-05 requires the declared and documented repair amounts to be comparable.
+- C-04 and C-05 make the incident date and estimate chronology relevant.
+- C-01 and C-03 make corroboration of the reported damage relevant. A repair
+  estimate and a reliable photo can supply complementary evidence.
+
+Each requirement receives credit once, and one evidence pair can satisfy at
+most one requirement. Additional copies or unrelated comparisons earn no
+credit. An established mechanical exclusion has no required settlement
+comparisons. A zero or unestablished denominator yields null. Different
+recorded sources establish traceability for this metric. They do not
+authenticate independently supplied documents.
+
+The Blind Arbiter applies the first applicable outcome in this order:
+
+1. Invalid analysis routes to human review.
+2. A critical pair or aggregate risk above the review threshold routes to fraud review.
+3. A confirmed mandatory violation or applicable exclusion results in no coverage.
+4. Missing evidence, unresolved mandatory conditions or unavailable scores route to human review.
+5. Supported mandatory conditions, sufficient conformity and low risk allow automatic coverage.
+6. Remaining cases route to human review.
+
+`app/reasoning_config.json` centralizes the thresholds. Automatic coverage
+requires conformity at least 0.85, aggregate risk below 0.70, CR sufficiency
+of 1.00, and FA sufficiency of at least 0.65. Semantic mandatory conditions
+need net support above 0.50. Individual raw contradiction scores of 0.80 or
+higher trigger review regardless of net risk or sufficiency. These cutoffs
+are demo settings. See the evaluation for their measured effects.
+
+Compensation uses decimal arithmetic on the documented repair amount
+minus the contractual deductible, floored at zero and capped by an
+applicable normalized policy limit. Review outcomes have null compensation.
+Excluded claims have zero compensation. Decision reasons use fixed
+templates and link to supporting evidence and clauses.
 
 ## Shared Groq client
 
@@ -32,8 +132,7 @@ extracted evidence and relevant clauses.
 chunking, offline execution and rate-limit retries. The root `.env`
 and environment variables are preferred; the old PDF-agent `.env` is a fallback.
 No module overwrites process credentials on import. Optional per-stage model
-settings use PDF_MODEL, TEXT_MODEL, CR_MODEL, FA_MODEL, AUDITOR_MODEL, ARBITER_MODEL
-and LETTER_MODEL.
+settings use PDF_MODEL, TEXT_MODEL and LETTER_MODEL.
 Requests to `gpt-oss-120b` retry on `gpt-oss-20b` when the primary call is
 rate-limited, times out, or fails with a connection or server error. Both
 models use the same prompt and response schema.

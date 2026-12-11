@@ -41,7 +41,7 @@ class Evidence(BaseModel):
 class FraudAssessment(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    score: float = Field(ge=0.0, le=1.0)
+    score: float | None = Field(ge=0.0, le=1.0)
     signals: list[str] = Field(default_factory=list)
 
 
@@ -90,6 +90,7 @@ class ClaimPolicy(BaseModel):
     policy_id: str = Field(min_length=1)
     coverage: str | list[str] | None = None
     deductible_eur: float | None = Field(default=None, ge=0.0)
+    limit_eur: float | None = Field(default=None, ge=0.0)
     effective_from: date | None = None
     effective_to: date | None = None
 
@@ -166,6 +167,7 @@ class Policy(BaseModel):
     effective_to: date | None = None
     coverage: list[str] = Field(default_factory=list)
     deductible_eur: float | None = Field(default=None, ge=0.0)
+    limit_eur: float | None = Field(default=None, ge=0.0)
 
 
 class ResolvedPolicy(BaseModel):
@@ -179,4 +181,5 @@ class ResolvedPolicy(BaseModel):
     effective_to: date | None = None
     coverage: list[str] = Field(default_factory=list)
     deductible_eur: float | None = None
+    limit_eur: float | None = None
     source: Literal["claim", "policy_table"] = "policy_table"

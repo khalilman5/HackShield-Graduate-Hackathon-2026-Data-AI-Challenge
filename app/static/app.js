@@ -22,6 +22,8 @@
     covered: "Covered",
     not_covered: "Not covered",
     undetermined: "Undetermined",
+    human_review: "Human review",
+    fraud_review: "Fraud review",
   };
 
   const ROUTES = {
@@ -34,6 +36,8 @@
     covered: "check",
     not_covered: "cross",
     undetermined: "clock",
+    human_review: "clock",
+    fraud_review: "shield",
   };
 
   const SOURCE_META = {
@@ -486,12 +490,12 @@
           <div class="decision-verdict">
             <span class="decision-kicker"><span class="seal-dot"></span> Blind arbiter decision</span>
             <h2>${escapeHtml(verdict)}</h2>
-            <p>${escapeHtml(routeLabel(decision.route))} route · ${Math.round((Number(decision.confidence) || 0) * 100)}% confidence</p>
+            <p>${escapeHtml(routeLabel(decision.route))} route${typeof decision.confidence === "number" ? ` · ${Math.round(decision.confidence * 100)}% confidence` : ""}</p>
           </div>
           <div class="decision-amount">
             <span>Eligible amount</span>
             <strong>${euro(decision.eligible_amount_eur)}</strong>
-            <small>${decision.eligible_amount_eur == null ? "No amount released" : "after policy deductible"}</small>
+            <small>${decision.eligible_amount_eur == null ? "No amount released" : decision.decision === "not_covered" ? "No compensation under the policy" : "after policy deductible"}</small>
           </div>
         </div>
         <div class="decision-why">
@@ -501,7 +505,7 @@
         <div class="decision-metrics">
           <div class="decision-metric"><span>Route</span><strong>${escapeHtml(routeLabel(decision.route))}</strong></div>
           <div class="decision-metric"><span>Fraud risk</span><strong>${escapeHtml(decision.fraud_risk || "unknown")}</strong><div class="risk-line"><i style="width:${Math.round((Number(decision.fraud_score) || 0) * 100)}%"></i></div></div>
-          <div class="decision-metric"><span>Confidence</span><strong>${Math.round((Number(decision.confidence) || 0) * 100)}%</strong></div>
+          ${typeof decision.confidence === "number" ? `<div class="decision-metric"><span>Confidence</span><strong>${Math.round(decision.confidence * 100)}%</strong></div>` : ""}
           <div class="decision-metric"><span>Evidence rows</span><strong>${evidences.length} stored</strong></div>
         </div>
       </section>
@@ -519,16 +523,6 @@
       </div>
 
       <div id="dossierPane">
-        <section class="panel analysis-disclosure"><div class="panel-head"><h3>Analysis performed</h3><span>${Number.isFinite(body.elapsed_ms) ? (body.elapsed_ms / 1000).toFixed(2) + " s" : "Timing unavailable"}</span></div>
-          <p>Image, document and audio extraction: ${escapeHtml(Object.entries(body.readers || {}).map(([name, method]) => name + " — " + method).join("; ") || "No extraction diagnostics returned")}.</p>
-          <p>${body.analysis?.reasoning_engine === "groq"
-            ? "Groq analyzes coverage, fraud indicators and coherence. Local policy checks apply the final routing and settlement rules."
-            : "This example uses local rules for contract, fraud, coherence and decision."}</p>
-          ${body.analysis?.reasoning_error ? `<p>${escapeHtml(body.analysis.reasoning_error)}</p>` : ""}
-          ${store.contract_reasoning ? `<p><strong>Contract assessment</strong> ${escapeHtml(store.contract_reasoning.summary)}</p>` : ""}
-          ${store.fraud?.summary ? `<p><strong>Fraud assessment</strong> ${escapeHtml(store.fraud.summary)}</p>` : ""}
-          ${store.consistency?.summary ? `<p><strong>Coherence audit</strong> ${escapeHtml(store.consistency.summary)}</p>` : ""}
-        </section>
         <div class="result-grid">
           <div class="result-main">
             ${readerLine(body.readers)}

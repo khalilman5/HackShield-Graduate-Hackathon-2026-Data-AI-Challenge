@@ -14,11 +14,11 @@ client = TestClient(app)
     ("estimate", "expected"),
     [
         ("Zone: portiere avant gauche\nMontant total TTC: 1850 EUR\nDate du devis: 2026-11-18", "covered"),
-        ("Montant total TTC: 1850 EUR", "undetermined"),
-        (None, "undetermined"),
+        ("Montant total TTC: 1850 EUR", "human_review"),
+        (None, "human_review"),
     ],
 )
-def test_no_photo_claim_needs_a_dated_estimate_identifying_damage(estimate, expected):
+def test_no_photo_claim_needs_a_dated_estimate_identifying_damage(estimate, expected, stub_local_nli):
     files = {"documents": ("repair-estimate.txt", estimate, "text/plain")} if estimate else {}
     response = client.post("/api/claims", data={
         "incident_date": "2026-11-17",

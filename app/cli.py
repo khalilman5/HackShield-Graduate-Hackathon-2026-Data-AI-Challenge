@@ -17,6 +17,7 @@ def main(argv: list[str] | None = None) -> int:
         description="Run the VeriClaim extraction pipeline on one claim.",
     )
     parser.add_argument("claim", type=Path, help="claim JSON file")
+    parser.add_argument("--nli", action="store_true", help="use the local NLI reasoning pipeline")
     parser.add_argument(
         "--claim-id",
         default=None,
@@ -62,6 +63,7 @@ def main(argv: list[str] | None = None) -> int:
             claim_id=args.claim_id,
             policy_document=args.policy,
             citations=args.cite,
+            local_reasoning=args.nli,
         )
     except ClaimInputError as exc:
         _print_error("invalid_input", exc.errors)
@@ -70,7 +72,7 @@ def main(argv: list[str] | None = None) -> int:
         _print_error("claim_selection_error", [str(exc)])
         return 2
 
-    payload = result.store.model_dump(mode="json")
+    payload = {**result.store.model_dump(mode="json"), **result.reasoning}
     text = json.dumps(payload, ensure_ascii=False, indent=2)
 
     if args.out is not None:
@@ -82,7 +84,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.decision is not None:
         args.decision.parent.mkdir(parents=True, exist_ok=True)
         args.decision.write_text(
-            json.dumps(result.decision.as_dict(), ensure_ascii=False, indent=2) + "\n",
+            json.dumps(result.reasoning.get("final_decision", result.decision.as_dict()), ensure_ascii=False, indent=2) + "\n",
             encoding="utf-8",
         )
 
@@ -91,7 +93,8 @@ def main(argv: list[str] | None = None) -> int:
 
     print(f"decision: {result.decision.decision}", file=sys.stderr)
     print(f"route: {result.decision.route}", file=sys.stderr)
-    print(f"fraud: {result.decision.fraud_level} ({result.decision.fraud_score:.2f})", file=sys.stderr)
+    score = result.decision.fraud_score
+    print(f"fraud: {result.decision.fraud_level} ({format(score, '.2f') if score is not None else 'unscored'})", file=sys.stderr)
 
     if not result.citations.valid:
         print(f"error: {result.citations.explain()}", file=sys.stderr)

@@ -1,0 +1,8 @@
+{
+  "conformity_acceptance": 0.85,
+  "mandatory_support": 0.50,
+  "risk_review": 0.70,
+  "critical_contradiction": 0.80,
+  "cr_sufficiency_acceptance": 1.00,
+  "fa_sufficiency_acceptance": 0.65
+}

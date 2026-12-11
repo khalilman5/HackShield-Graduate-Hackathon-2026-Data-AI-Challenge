@@ -25,8 +25,7 @@
 .damage-photo-coordinates code { color: var(--ink); font-family: var(--mono); }
 .damage-photo-coordinates small { display: block; overflow-wrap: anywhere; }
 .damage-photo-note { padding: 0 12px 12px; margin: 12px 0 0; font-size: 11px; line-height: 1.6; color: var(--muted); }
-.analysis-disclosure { margin-bottom: 18px; }
-.analysis-disclosure > p, .client-statement { margin: 0; padding: 0 18px 14px; font-size: 12px; line-height: 1.7; color: var(--muted); overflow-wrap: anywhere; white-space: pre-wrap; }
+.client-statement { margin: 0; padding: 0 18px 14px; font-size: 12px; line-height: 1.7; color: var(--muted); overflow-wrap: anywhere; white-space: pre-wrap; }
 
 :root[data-theme="dark"] {
   color-scheme: dark;

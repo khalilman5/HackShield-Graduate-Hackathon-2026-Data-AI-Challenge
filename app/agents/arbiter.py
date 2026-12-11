@@ -47,12 +47,12 @@ class Decision:
     claim_id: str
     decision: str
     route: str
-    fraud_score: float
+    fraud_score: float | None
     fraud_signals: list[str]
     fraud_level: str
     eligible_amount_eur: float | None
     citations: list[str]
-    confidence: float
+    confidence: float | None
     needs_human_review: bool
     explanation: str
     citation_report: CitationReport = field(default_factory=CitationReport)

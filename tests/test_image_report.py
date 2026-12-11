@@ -43,7 +43,7 @@ def test_no_detection_and_invalid_boxes_are_not_invented(tmp_path):
         assert photo["message"]
 
 
-def test_uploaded_photos_remain_in_report_after_cleanup_and_do_not_collide(monkeypatch):
+def test_uploaded_photos_remain_in_report_after_cleanup_and_do_not_collide(monkeypatch, stub_local_nli):
     from app.readers import image_reader
     monkeypatch.setattr(image_reader, "detect", lambda path: [{"damage_type": "dent", "confidence_of_image": .8,
         "box_xyxy_pixels": [10, 20, 50, 60], "image_size_pixels": [100, 80]}])

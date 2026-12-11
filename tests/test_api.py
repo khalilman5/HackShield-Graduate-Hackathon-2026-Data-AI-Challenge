@@ -46,7 +46,7 @@ def test_dossier_has_store_decision_readers_and_citations():
     assert "C-01" in body["decision"]["citations"]
 
 
-def test_upload_runs_end_to_end_with_an_svg_and_a_text_estimate():
+def test_upload_runs_end_to_end_with_an_svg_and_a_text_estimate(stub_local_nli):
     with (
         open("data/sample-claim/damage-left-side.svg", "rb") as image,
         open("data/sample-claim/repair-estimate.txt", "rb") as document,
@@ -158,7 +158,7 @@ def test_other_incident_requires_specific_text():
     assert "other incident type" in response.json()["detail"]
 
 
-def test_other_incident_text_reaches_pipeline():
+def test_other_incident_text_reaches_pipeline(stub_local_nli):
     response = client.post("/api/claims", data={
         "incident_date": "2026-11-17", "description": "Damage from hail", "incident_type": "other",
         "incident_type_other": "  hail damage  ", "estimated_amount_eur": "100"})
@@ -166,7 +166,7 @@ def test_other_incident_text_reaches_pipeline():
     assert response.json()["claim"]["incident"]["type"] == "hail damage"
 
 
-def test_upload_policy_dates_reach_evidence_and_outside_period_is_not_approved():
+def test_upload_policy_dates_reach_evidence_and_outside_period_is_not_approved(stub_local_nli):
     response = client.post("/api/claims", data={
         "incident_date": "2026-11-17", "description": "Collision", "estimated_amount_eur": "1850",
         "effective_from": "2025-01-01", "effective_to": "2025-12-31"},

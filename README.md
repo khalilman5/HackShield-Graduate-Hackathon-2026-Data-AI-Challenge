@@ -15,13 +15,14 @@
 
 VeriClaim lit les pièces d'un dossier, en extrait des preuves typées, les confronte au contrat et à leur cohérence, puis rend une décision ou oriente vers une revue humaine. Chaque conclusion cite la preuve qui la soutient.
 
-Pour les dossiers importés sur le web, Groq confronte les preuves aux clauses, recherche les signaux de fraude et vérifie la cohérence des deux analyses. L’arbitre local applique les règles de décision et calcule le montant éligible. Les exemples intégrés utilisent le pipeline déterministe hors ligne.
+Pour les dossiers importés sur le web, un modèle NLI local mesure la conformité aux clauses et les contradictions entre preuves. L’auditeur Python valide les analyses et l’arbitre Python applique les règles de décision et calcule le montant éligible. Groq reste disponible pour l’extraction de certaines pièces.
 
 ## Lancer
 
 ```powershell
 python -m venv .venv
 .venv/Scripts/python.exe -m pip install -r requirements.txt
+.venv/Scripts/python.exe "Raisonneur contrat/contract_reasoner.py" --download-model
 $env:PYTHONPATH="."
 .venv/Scripts/python.exe -m uvicorn app.api:app --port 8000
 ```
@@ -35,7 +36,7 @@ Pour les lecteurs de perception (YOLO, OCR, Groq) :
 $env:GROQ_API_KEY = "votre-clé"   # jamais écrite dans le dépôt
 ```
 
-Les lecteurs déterministes peuvent prendre le relais pour l’extraction. Si l’analyse Groq d’un dossier importé échoue, le dossier est orienté vers une revue humaine. `/api/health` indique les capacités disponibles.
+Les lecteurs déterministes peuvent prendre le relais pour l’extraction. Les quatre étapes de raisonnement fonctionnent hors ligne après le téléchargement des modèles. `/api/health` indique les capacités disponibles.
 
 ## Résultats
 

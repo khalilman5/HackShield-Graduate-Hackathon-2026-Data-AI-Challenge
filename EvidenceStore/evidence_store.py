@@ -3,7 +3,9 @@
 import argparse
 from copy import deepcopy
 import json
+from itertools import combinations
 import math
+import os
 from pathlib import Path
 import re
 from decimal import Decimal, ROUND_HALF_UP
@@ -38,8 +40,11 @@ def agent_view(store):
                                   "evidence_confidence": item.get("confidence", 0), "source_type": item.get("source_type", "form")}}
                         for item in view.pop("evidences")]
     fraud = view.pop("fraud", {})
-    view["fraud_analysis"] = {**fraud, "risk_fraud": fraud.get("score", 0)}
+    view["fraud_analysis"] = fraud if "comparisons" in fraud else {**fraud, "risk_fraud": fraud.get("score", 0)}
     consistency = view.pop("consistency", {})
+    if "analysis_valid" in consistency:
+        view["coherence_audit"] = consistency
+        return view
     findings = deepcopy(consistency.get("findings", []))
     if not findings:
         findings = [{"type": "consistency_issue", "source": "both", "explanation": issue,
@@ -130,7 +135,12 @@ def expected_result(store, decision):
     view = agent_view(store)
     fraud, audit = view.get("fraud_analysis", {}), view.get("coherence_audit", {})
     disputed = any(issue.get("source") in {"fraud_analysis", "both"} for issue in audit.get("issues", []) if isinstance(issue, dict))
-    risk = "high" if fraud.get("status") == "suspicious" and fraud.get("indicators") and not disputed else "low" if fraud.get("status") == "no_indicators_found" and not fraud.get("indicators") and not disputed else "unknown"
+    if "comparisons" in fraud:
+        from app.agents.fraud import from_comparisons
+
+        risk = "unknown" if disputed else from_comparisons(fraud).level
+    else:
+        risk = "high" if fraud.get("status") == "suspicious" and fraud.get("indicators") and not disputed else "low" if fraud.get("status") == "no_indicators_found" and not fraud.get("indicators") and not disputed else "unknown"
     coverage = {"approve": "covered", "reject": "not_covered", "human_review": "undetermined"}[decision["decision"]]
     route = "fraud_review" if decision["decision"] == "human_review" and risk == "high" else "human_review" if decision["decision"] == "human_review" else "automatic"
     clauses = {clause["clause_id"]: clause.get("contract_clause_id", clause["clause_id"])
@@ -198,17 +208,45 @@ def merge_analysis(store, key, result):
     if "evidences" not in store:
         store[key] = deepcopy(result)
     elif key == "fraud_analysis":
-        store["fraud"] = {**{field: value for field, value in deepcopy(result).items() if field != "risk_fraud"},
-                          "score": result["risk_fraud"], "signals": [item["indicator"] for item in result["indicators"]]}
+        if "comparisons" in result:
+            store["fraud"] = deepcopy(result)
+        else:
+            store["fraud"] = {**{field: value for field, value in deepcopy(result).items() if field != "risk_fraud"},
+                              "score": result["risk_fraud"], "signals": [item["indicator"] for item in result["indicators"]]}
     elif key == "coherence_audit":
-        findings = _references(deepcopy(result["issues"]), {})
-        store["consistency"] = {"status": "ambiguous" if result["status"] == "needs_review" else result["status"],
-                                "summary": result["summary"], "issues": [item["explanation"] for item in findings], "findings": findings}
+        if "analysis_valid" in result:
+            store["consistency"] = deepcopy(result)
+        else:
+            findings = _references(deepcopy(result["issues"]), {})
+            store["consistency"] = {"status": "ambiguous" if result["status"] == "needs_review" else result["status"],
+                                    "summary": result["summary"], "issues": [item["explanation"] for item in findings], "findings": findings}
     elif key == "final_decision":
-        store[key] = _references(expected_result(store, result), {})
+        store[key] = deepcopy(result) if "reason_codes" in result else _references(expected_result(store, result), {})
     else:
         store[key] = deepcopy(result)
     return store
+
+
+def update_evidence_store(path, update):
+    """Atomically update a standalone dossier using the shared writer lock."""
+    from agent.RAG.rag import read_json, save_json
+
+    path = Path(path).resolve(strict=True)
+    lock = path.with_name(path.name + ".lock")
+    try:
+        descriptor = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+    except FileExistsError:
+        raise ValueError("Another writer holds the EvidenceStore lock.") from None
+    os.close(descriptor)
+    try:
+        snapshot = path.read_bytes()
+        store = update(read_json(path))
+        if path.read_bytes() != snapshot:
+            raise ValueError("EvidenceStore changed while updating analysis.")
+        save_json(path, store)
+        return store
+    finally:
+        lock.unlink(missing_ok=True)
 
 
 def to_schema_store(store):
@@ -233,6 +271,68 @@ def validate_evidence_store(store):
         raise ValueError("Evidence IDs must be unique.")
     clauses = {clause["clause_id"] for section in [store.get("contract_reasoning", {}), store.get("fraud", {})]
                for clause in section.get("applicable_clauses", [])}
+    clauses.update(row["attributes"]["clause_id"] for row in store["evidences"]
+                   if row["source_type"] == "contract" and row.get("attributes", {}).get("clause_id"))
+    fraud = store.get("fraud", {})
+    if "comparisons" in fraud:
+        pairs = {tuple(sorted(row["evidence_ids"])) for row in fraud["comparisons"]}
+        if len(pairs) != len(fraud["comparisons"]):
+            raise ValueError("Duplicate fraud evidence pair.")
+        extracted_ids = sorted(row["evidence_id"] for row in store["evidences"] if row["source_type"] != "contract")
+        if not set(combinations(extracted_ids, 2)) <= pairs:
+            raise ValueError("Fraud analysis is missing a pair of extracted evidence rows.")
+        comparisons = fraud["comparisons"]
+        has_net_risk = any("risk_score" in row for row in comparisons)
+        if has_net_risk and any("risk_score" not in row or (
+            row["status"] == "assessed" and row["risk_score"] > row["contradiction_score"]
+        ) for row in comparisons):
+            raise ValueError("Net risk exceeds raw contradiction or is missing from a comparison.")
+        field = "risk_score" if has_net_risk else "contradiction_score"
+        scores = [row[field] for row in comparisons if row["status"] == "assessed"]
+        expected = math.fsum(scores) / len(scores) if scores else None
+        actual = fraud["risk_score"]
+        if (expected is None) != (actual is None) or (expected is not None and not math.isclose(expected, actual)):
+            raise ValueError("Fraud risk must equal the mean of assessed comparisons.")
+        clauses.add("C-04")
+    audit = store.get("consistency", {})
+    if "sufficiency_counts" in audit:
+        counts = audit["sufficiency_counts"]
+        for field, numerator, denominator in (
+            ("cr_sufficiency", "evaluated_mandatory_conditions", "applicable_mandatory_conditions"),
+            ("fa_sufficiency", "valid_independent_comparisons", "expected_relevant_comparisons"),
+        ):
+            available, required = counts[numerator], counts[denominator]
+            if (required is None and available != 0) or (required is not None and available > required):
+                raise ValueError("A sufficiency count exceeds the number of applicable checks.")
+            expected = available / required if required else None
+            actual = audit[field]
+            if (expected is None) != (actual is None) or (expected is not None and not math.isclose(expected, actual)):
+                raise ValueError(f"{field} must equal its audited count ratio.")
+            if "final_decision" in store and store["final_decision"].get(field) != actual:
+                raise ValueError(f"Final {field} must agree with the audit.")
+    assessment = store.get("contract_reasoning", {})
+    if "assessments" in assessment:
+        from app.agents.contract import default_policy_document
+        from app.contracts import load_clauses
+
+        known = load_clauses(default_policy_document())
+        keys = set()
+        scores = []
+        for row in assessment["assessments"]:
+            clause_id = row["clause_id"]
+            if clause_id not in known or not row["condition_id"].startswith(clause_id + "-"):
+                raise ValueError("Unknown or mismatched clause in contract assessment.")
+            key = (row["condition_id"], tuple(sorted(row["evidence_ids"])))
+            if key in keys:
+                raise ValueError("Duplicate contractual assessment.")
+            keys.add(key)
+            clauses.add(clause_id)
+            if row["status"] == "assessed":
+                scores.append(row["conformity_score"])
+        expected = math.fsum(scores) / len(scores) if scores else None
+        actual = assessment["conformity_score"]
+        if (expected is None) != (actual is None) or (expected is not None and not math.isclose(expected, actual)):
+            raise ValueError("Contractual conformity must equal the mean of assessed scores.")
     def check_refs(value):
         if isinstance(value, dict):
             for key, item in value.items():

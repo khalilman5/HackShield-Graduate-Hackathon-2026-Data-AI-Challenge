@@ -44,6 +44,7 @@ def resolve_policy(claim: Claim, policies: dict[str, Policy]) -> ResolvedPolicy 
             policy_id=claim.policy.policy_id,
             coverage=normalize_coverage(coverage_list),
             deductible_eur=claim.policy.deductible_eur,
+            limit_eur=claim.policy.limit_eur,
             effective_from=claim.policy.effective_from,
             effective_to=claim.policy.effective_to,
             source="claim",
@@ -58,6 +59,7 @@ def resolve_policy(claim: Claim, policies: dict[str, Policy]) -> ResolvedPolicy 
             effective_to=policy.effective_to,
             coverage=normalize_coverage(policy.coverage),
             deductible_eur=policy.deductible_eur,
+            limit_eur=policy.limit_eur,
             source="policy_table",
         )
 

@@ -69,6 +69,27 @@ class FraudResult:
     disclaimer: str = DISCLAIMER
 
 
+def serious_comparisons(assessment: dict) -> list:
+    from ..reasoning_policy import load_thresholds
+
+    cut_off = load_thresholds().critical_contradiction
+    return [row for row in assessment.get("comparisons", [])
+            if row["status"] == "assessed" and row["contradiction_score"] >= cut_off]
+
+
+def from_comparisons(assessment: dict) -> FraudResult:
+    """Adapt the numerical FA result for local routing and report presentation."""
+    mean = assessment.get("risk_score")
+    serious = serious_comparisons(assessment)
+    level = LEVEL_UNKNOWN if mean is None else LEVEL_HIGH if serious else LEVEL_LOW
+    messages = [
+        f"Evidence pair {', '.join(row['evidence_ids'])} scored {row['contradiction_score']:.2f} for contradiction."
+        for row in serious
+    ]
+    return FraudResult(assessment=FraudAssessment(score=mean, signals=messages), level=level,
+                       assessable=mean is not None)
+
+
 def _coverage_resolved_by_exclusion(store: EvidenceStore) -> bool:
     """True when a clause already settles coverage without judging amounts."""
     incident = ""

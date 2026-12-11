@@ -34,7 +34,10 @@ def report_display(result, claim):
     decision["fraud_signals"] = signals
     policy = attributes("ev-form-policy")
     estimate = attributes("ev-pdf-estimate-amount").get("amount_eur")
-    if decision["decision"] == "covered":
+    if result.local_reasoning:
+        decision["fraud_signals"] = result.decision.fraud_signals
+        decision["explanation"] = result.decision.explanation
+    elif decision["decision"] == "covered":
         decision["explanation"] = (f"The collision claim is covered under C-01. The eligible repair estimate of {estimate:g} EUR "
             f"minus the policy deductible of {float(policy.get('deductible_eur') or 0):g} EUR leaves {decision['eligible_amount_eur']:g} EUR (C-05).")
     elif decision["decision"] == "not_covered":
@@ -50,8 +53,6 @@ def report_display(result, claim):
         decision["explanation"] = "Material evidence contradictions require investigation under C-04. This is a referral for review, not an accusation of fraud. " + " ".join(signals[:-1])
     else:
         decision["explanation"] = "Human review is required under C-03 because essential evidence is missing or could not be verified. " + " ".join(finding_messages.get(item.code, item.code.replace("_", " ")) for item in findings if item.kind == "gap")
-    if result.groq_reasoning:
-        decision["fraud_signals"] = result.decision.fraud_signals
     if result.review_reason:
         decision["explanation"] = result.review_reason
     for item in evidence:

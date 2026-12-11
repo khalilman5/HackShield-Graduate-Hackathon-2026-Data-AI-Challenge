@@ -1,84 +1,70 @@
-from fastapi.testclient import TestClient
+﻿from fastapi.testclient import TestClient
+
 from app import api, groq_reasoning
-from app.agents import arbiter
+from app.llm import offline
 from EvidenceStore.evidence_store import validate_evidence_store
 
 
-def test_upload_uses_groq_analysis_and_local_arbitration(monkeypatch):
+def test_upload_runs_four_local_reasoning_stages_without_a_key(monkeypatch, stub_local_nli):
     stages = []
-    clause = {
-        "clause_id": "retrieved-c02", "contract_clause_id": "C-02",
-        "quote": "Mechanical failure is excluded.", "document": "auto-policy-synthetic.md", "page": 1,
-    }
+    for path, entry, name in (
+        (groq_reasoning.CONTRACT_REASONER, "assess_contract", "cr"),
+        (groq_reasoning.FRAUD_AGGREGATOR, "assess_fraud", "fa"),
+        (groq_reasoning.COHERENCE_AUDITOR, "audit_coherence", "audit"),
+        (groq_reasoning.BLIND_ARBITER, "arbitrate", "arbiter"),
+    ):
+        component = groq_reasoning._component(path)
 
-    class Retriever:
-        def retrieve(self, evidence_store, *, purpose, top_k):
-            assert purpose == "both"
-            stages.append("rag")
-            return {"claim_id": evidence_store["claim_id"]}
+        def tracked(*args, function=component[entry], stage=name, **kwargs):
+            stages.append(stage)
+            return function(*args, **kwargs)
 
-    def reason(store, retrieval):
-        assert "contract_reasoning" not in store
-        stages.append("cr")
-        seen_retrieval.append(retrieval)
-        return {"coverage_status": "covered", "summary": "Contract assessment", "applicable_clauses": [clause]}
+        monkeypatch.setitem(component, entry, tracked)
 
-    def fraud(store, retrieval):
-        assert retrieval is seen_retrieval[0]
-        stages.append("fa")
-        return {"status": "no_indicators_found", "summary": "Fraud assessment", "risk_fraud": 0,
-                "indicators": [], "applicable_clauses": [], "checks_needed": []}
+    monkeypatch.delenv("GROQ_API_KEY", raising=False)
 
-    def audit(store):
-        assert store["contract_reasoning"]["summary"] == "Contract assessment"
-        assert store["fraud"]["summary"] == "Fraud assessment"
-        stages.append("audit")
-        return {"status": "inconsistent", "summary": "Coverage reasoning needs correction", "issues": [
-            {"type": "unsupported_fact", "source": "contract_reasoning", "explanation": "Unsupported assertion",
-             "evidence_ids": ["ev-form-incident-description"], "clause_ids": ["retrieved-c02"],
-             "recommended_action": "Recheck the evidence."}]}
+    def forbidden(*args, **kwargs):
+        raise AssertionError("The local pipeline must not call Groq.")
 
-    decide_locally = arbiter.decide
-
-    def decide(*args):
-        stages.append("local_arbiter")
-        return decide_locally(*args)
-
-    seen_retrieval = []
-    agents = {"contract_reasoner.py": {"assess_contract": reason}, "fraud_agent.py": {"assess_fraud": fraud},
-              "coherence_auditor.py": {"audit_coherence": audit}}
-    monkeypatch.setattr(arbiter, "decide", decide)
-    monkeypatch.setattr(api, "network_enabled", lambda: True)
-    monkeypatch.setattr(groq_reasoning, "_retriever", Retriever)
-    monkeypatch.setattr(groq_reasoning, "_component", lambda path: agents[path.split("/")[-1]])
-    response = _upload()
+    monkeypatch.setattr("app.llm.request_json", forbidden)
+    with offline():
+        response = _upload(estimate=True)
     assert response.status_code == 201, response.text
     body = response.json()
-    assert stages == ["rag", "cr", "fa", "audit", "local_arbiter"]
-    assert body["analysis"]["reasoning_engine"] == "groq"
-    assert body["analysis"]["decision_engine"] == "deterministic_rules"
-    assert body["decision"]["route"] == "human_review"
-    assert body["decision"]["eligible_amount_eur"] is None
-    assert any(row["evidence_id"] == "ev-contract-c-02" for row in body["evidence_store"]["evidences"])
-    assert body["evidence_store"]["consistency"]["status"] == "inconsistent"
-    assert body["decision"]["citations"] == ["ev-form-incident-description", "C-02"]
-    assert "coherence auditor flagged" in body["report_display"]["decision"]["explanation"]
+    assert stages == ["cr", "fa", "audit", "arbiter"]
+    assert body["analysis"]["reasoning_engine"] == "local_nli"
+    assert body["analysis"]["coherence_auditor"] == "deterministic_rules"
+    assert body["analysis"]["provider_calls"] == []
+    assert body["decision"]["decision"] == "covered"
+    assert body["decision"]["eligible_amount_eur"] == 1550
+    assert body["evidence_store"]["final_decision"]["analysis_valid"]
     validate_evidence_store(body["evidence_store"])
 
 
-def test_failed_reasoning_yields_review_and_visible_error(monkeypatch):
-    monkeypatch.setattr(api, "network_enabled", lambda: True)
+def test_local_model_failure_yields_review_and_visible_error(monkeypatch, stub_local_nli):
     def unavailable():
         raise ValueError("RAG model missing")
+
     monkeypatch.setattr(groq_reasoning, "_retriever", unavailable)
-    response = _upload()
+    with offline():
+        response = _upload()
     assert response.status_code == 201, response.text
     body = response.json()
     assert body["decision"]["route"] == "human_review"
     assert "RAG model missing" in body["analysis"]["reasoning_error"]
-    assert body["decision"]["eligible_amount_eur"] is None
+    final = body["evidence_store"]["final_decision"]
+    assert not final["analysis_valid"]
+    assert final["compensation"] is None
+    assert "CR_FAILED" in {item["code"] for item in body["evidence_store"]["consistency"]["validation_errors"]}
+    validate_evidence_store(body["evidence_store"])
 
 
-def _upload():
+def _upload(estimate=False):
+    files = {
+        "documents": ("repair-estimate.txt",
+                     "Zone: portiere avant gauche\nMontant total TTC: 1850 EUR\nDate du devis: 2026-11-18",
+                     "text/plain"),
+    } if estimate else {}
     return TestClient(api.app).post("/api/claims", data={"incident_date": "2026-11-17",
-        "description": "My car struck a post while parking.", "incident_type": "collision", "estimated_amount_eur": "1850"})
+        "description": "A vehicle collided with my left front door.", "incident_type": "collision",
+        "estimated_amount_eur": "1850"}, files=files)

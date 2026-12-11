@@ -37,7 +37,7 @@ from .loader import load_policies, resolve_policy
 from .models import Claim
 from .orchestrator import form_to_json, run_claim
 from .web import render_app
-from .llm import network_enabled, offline
+from .llm import offline
 from .observability import collect
 from .agents.audio import transcribe as transcribe_clip, WHISPER_MODEL
 from starlette.concurrency import run_in_threadpool
@@ -161,7 +161,10 @@ def _payload(
         "readers": result.readers,
         "elapsed_ms": result.elapsed_ms,
         "analysis": {
-            "reasoning_engine": "groq" if result.groq_reasoning else "local_rules",
+            "reasoning_engine": "local_nli" if result.local_reasoning else "local_rules",
+            "contract_reasoner": "local_nli" if result.local_reasoning else "local_rules",
+            "fraud_aggregator": "local_nli" if result.local_reasoning else "local_rules",
+            "coherence_auditor": "deterministic_rules",
             "decision_engine": "deterministic_rules",
             "reasoning_error": result.reasoning_error,
         },
@@ -404,7 +407,7 @@ async def create_claim(
         with collect(metrics):
             result = await run_in_threadpool(run_claim,
                 claim_path, policy_document=POLICY_DOC, claim_id=reference,
-                groq_reasoning=network_enabled())
+                local_reasoning=True)
         result_payload = _payload(result, payload, "upload", None)
         result_payload["analysis"]["provider_calls"] = metrics.get("provider_calls", [])
         from .image_report import photo_report

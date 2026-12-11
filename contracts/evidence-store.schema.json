@@ -3,6 +3,342 @@
   "title": "VeriClaim EvidenceStore",
   "type": "object",
   "required": ["claim_id", "domain", "evidences", "fraud", "consistency"],
+  "$defs": {
+    "analysisScore": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 1
+    },
+    "evidenceIds": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^ev-[a-z0-9-]+$"
+      }
+    },
+    "reasoningFinding": {
+      "type": "object",
+      "required": [
+        "code",
+        "evidence_ids"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "evidence_ids": {
+          "$ref": "#/$defs/evidenceIds"
+        },
+        "clause_id": {
+          "type": "string"
+        },
+        "condition_id": {
+          "type": "string"
+        },
+        "contradiction_score": {
+          "$ref": "#/$defs/analysisScore"
+        }
+      }
+    },
+    "coherenceValidation": {
+      "type": "object",
+      "dependentRequired": {
+        "cr_sufficiency": ["fa_sufficiency", "sufficiency_counts"],
+        "fa_sufficiency": ["cr_sufficiency", "sufficiency_counts"],
+        "sufficiency_counts": ["cr_sufficiency", "fa_sufficiency"]
+      },
+      "required": [
+        "analysis_valid",
+        "conformity_score",
+        "risk_score",
+        "invalid_references",
+        "missing_essential_evidence",
+        "violated_mandatory_conditions",
+        "applicable_exclusions",
+        "unresolved_conditions",
+        "critical_contradictions",
+        "validation_errors"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "analysis_valid": {
+          "type": "boolean"
+        },
+        "conformity_score": {
+          "$ref": "#/$defs/analysisScore"
+        },
+        "risk_score": {
+          "$ref": "#/$defs/analysisScore"
+        },
+        "cr_sufficiency": { "$ref": "#/$defs/analysisScore" },
+        "fa_sufficiency": { "$ref": "#/$defs/analysisScore" },
+        "sufficiency_counts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["evaluated_mandatory_conditions", "applicable_mandatory_conditions", "valid_independent_comparisons", "expected_relevant_comparisons"],
+          "properties": {
+            "evaluated_mandatory_conditions": { "type": "integer", "minimum": 0 },
+            "applicable_mandatory_conditions": { "type": "integer", "minimum": 0 },
+            "valid_independent_comparisons": { "type": "integer", "minimum": 0 },
+            "expected_relevant_comparisons": { "type": ["integer", "null"], "minimum": 0 }
+          }
+        },
+        "invalid_references": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "reference_type",
+              "reference_id",
+              "location"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "reference_type": {
+                "enum": [
+                  "evidence",
+                  "clause",
+                  "condition"
+                ]
+              },
+              "reference_id": {
+                "type": "string"
+              },
+              "location": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "missing_essential_evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/reasoningFinding"
+          }
+        },
+        "violated_mandatory_conditions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/reasoningFinding"
+          }
+        },
+        "applicable_exclusions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/reasoningFinding"
+          }
+        },
+        "unresolved_conditions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/reasoningFinding"
+          }
+        },
+        "critical_contradictions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/reasoningFinding"
+          }
+        },
+        "validation_errors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "code"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "location": {
+                "type": "string"
+              },
+              "detail": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "arbitration": {
+      "type": "object",
+      "dependentRequired": {
+        "cr_sufficiency": ["fa_sufficiency"],
+        "fa_sufficiency": ["cr_sufficiency"]
+      },
+      "required": [
+        "decision",
+        "conformity_score",
+        "risk_score",
+        "analysis_valid",
+        "compensation",
+        "reason_codes",
+        "evidence_ids",
+        "clause_ids",
+        "required_actions"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "decision": {
+          "enum": [
+            "covered",
+            "not_covered",
+            "human_review",
+            "fraud_review"
+          ]
+        },
+        "conformity_score": {
+          "$ref": "#/$defs/analysisScore"
+        },
+        "risk_score": {
+          "$ref": "#/$defs/analysisScore"
+        },
+        "cr_sufficiency": { "$ref": "#/$defs/analysisScore" },
+        "fa_sufficiency": { "$ref": "#/$defs/analysisScore" },
+        "analysis_valid": {
+          "type": "boolean"
+        },
+        "compensation": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "required": [
+                "repair_amount",
+                "deductible",
+                "final_amount",
+                "currency"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "repair_amount": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "deductible": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "final_amount": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "currency": {
+                  "const": "EUR"
+                }
+              }
+            }
+          ]
+        },
+        "reason_codes": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        },
+        "evidence_ids": {
+          "$ref": "#/$defs/evidenceIds"
+        },
+        "clause_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        },
+        "required_actions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "decision": {
+                "enum": [
+                  "human_review",
+                  "fraud_review"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "compensation": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "decision": {
+                "const": "covered"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "compensation": {
+                "type": "object",
+                "properties": {
+                  "repair_amount": {
+                    "type": "number"
+                  },
+                  "deductible": {
+                    "type": "number"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "decision": {
+                "const": "not_covered"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "compensation": {
+                "type": "object",
+                "properties": {
+                  "final_amount": {
+                    "const": 0
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
   "properties": {
     "claim_id": { "type": "string" },
     "domain": { "type": "string", "enum": ["auto"] },
@@ -21,20 +357,169 @@
         }
       }
     },
+    "contract_reasoning": {
+      "type": "object",
+      "if": {
+        "anyOf": [
+          {
+            "required": [
+              "assessments"
+            ]
+          },
+          {
+            "required": [
+              "conformity_score"
+            ]
+          }
+        ]
+      },
+      "then": {
+        "required": [
+          "assessments",
+          "conformity_score"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "assessments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "evidence_ids",
+                "clause_id",
+                "condition_id",
+                "conformity_score",
+                "status"
+              ],
+              "properties": {
+                "evidence_ids": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "pattern": "^ev-[a-z0-9-]+$"
+                  }
+                },
+                "clause_id": {
+                  "type": "string",
+                  "pattern": "^C-[0-9]+$"
+                },
+                "condition_id": {
+                  "type": "string",
+                  "pattern": "^C-[0-9]+-[a-z0-9-]+$"
+                },
+                "conformity_score": {
+                  "anyOf": [
+                    {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "status": {
+                  "enum": [
+                    "assessed",
+                    "insufficient",
+                    "irrelevant"
+                  ]
+                }
+              },
+              "if": {
+                "properties": {
+                  "status": {
+                    "const": "assessed"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "conformity_score": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "conformity_score": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          },
+          "conformity_score": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
+    },
     "fraud": {
       "type": "object",
-      "required": ["score", "signals"],
-      "properties": {
-        "score": { "type": "number", "minimum": 0, "maximum": 1 },
-        "signals": { "type": "array", "items": { "type": "string" } }
+      "if": { "anyOf": [{ "required": ["comparisons"] }, { "required": ["risk_score"] }] },
+      "then": {
+        "required": ["comparisons", "risk_score"],
+        "additionalProperties": false,
+        "properties": {
+          "risk_score": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+          "comparisons": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["evidence_ids", "contradiction_score", "status"],
+              "additionalProperties": false,
+              "properties": {
+                "evidence_ids": { "type": "array", "minItems": 2, "maxItems": 2, "uniqueItems": true,
+                  "items": { "type": "string", "pattern": "^ev-[a-z0-9-]+$" } },
+                "contradiction_score": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+                "risk_score": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+                "status": { "enum": ["assessed", "insufficient"] }
+              },
+              "if": { "properties": { "status": { "const": "assessed" } } },
+              "then": { "properties": { "contradiction_score": { "type": "number" }, "risk_score": { "type": "number" } } },
+              "else": { "properties": { "contradiction_score": { "type": "null" }, "risk_score": { "type": "null" } } }
+            }
+          }
+        }
+      },
+      "else": {
+        "required": ["score", "signals"],
+        "properties": {
+          "score": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+          "signals": { "type": "array", "items": { "type": "string" } }
+        }
       }
+    },
+    "final_decision": {
+      "type": "object",
+      "if": { "required": ["reason_codes"] },
+      "then": { "$ref": "#/$defs/arbitration" }
     },
     "consistency": {
       "type": "object",
-      "required": ["status", "issues"],
-      "properties": {
-        "status": { "type": "string", "enum": ["consistent", "ambiguous", "inconsistent"] },
-        "issues": { "type": "array", "items": { "type": "string" } }
+      "if": { "required": ["analysis_valid"] },
+      "then": { "$ref": "#/$defs/coherenceValidation" },
+      "else": {
+        "required": ["status", "issues"],
+        "properties": {
+          "status": { "type": "string", "enum": ["consistent", "ambiguous", "inconsistent"] },
+          "issues": { "type": "array", "items": { "type": "string" } }
+        }
       }
     }
   }

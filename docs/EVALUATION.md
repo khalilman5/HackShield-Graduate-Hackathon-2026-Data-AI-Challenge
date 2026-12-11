@@ -16,8 +16,83 @@ to the same evaluation; the obsolete Groq-pipeline evaluator was removed.
 Local checks cover UI/API contracts, uploads, dates and amounts, source quotes,
 unknown citations, degraded input, prompt bounds, fragment preservation, duplicate
 and conflicting values, offline example browsing, caching and photo overlays.
-The separate Groq reasoning tools expose `--self-test`; RAG tests are under
-`agent/RAG/tests`. These checks are not claims of live model accuracy.
+RAG tests are under `agent/RAG/tests`. These checks do not measure live
+model accuracy.
+
+## Local NLI evaluation
+
+Run `python "Raisonneur contrat/contract_reasoner.py" --evaluate` after the
+model download. This evaluates contractual conditions on the four organizer
+claims using actual local RAG and mDeBERTa inference. It makes no Groq calls
+and does not use the organizer's expected decision labels for inference.
+
+| Claim | Previous mean | Net conformity | Material result |
+| --- | ---: | ---: | --- |
+| CLM-SYN-001 | 0.9602 | 0.9596 | Mandatory conditions supported |
+| CLM-SYN-002 | 0.9193 | 0.9185 | Damage evidence and consistency insufficient |
+| CLM-SYN-003 | 0.9681 | 0.9677 | The narrative leaves the collision condition insufficient |
+| CLM-SYN-004 | 0.5000 | 0.5000 | Mechanical exclusion scored 0.0 |
+
+Explicit English and French collision statements yielded entailment scores of
+0.9919 and 0.9965. The no-collision counterexample yielded 0.0065 entailment.
+Another English phrasing using “backed into” was neutral-dominant. The four
+claims are useful regression checks and are too few to measure coverage
+accuracy or calibrate conformity scores. Fraud indicators and the final
+coverage decision are separate from the NLI evaluation.
+
+### Fraud Aggregator
+
+Run `python "Fraud aggrigator/fraud_agent.py" --evaluate` with the same
+checkpoint. The results below use local bidirectional inference and Python
+amount and date checks. The policy clauses are excluded from the claim
+evidence used in this evaluation.
+
+| Claim | Pairs | Assessed | Previous mean | Net risk | Raw pairs at or above 0.80 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| CLM-SYN-001 | 36 | 4 | 0.0911 | 0.0000 | 0 |
+| CLM-SYN-002 | 15 | 1 | 0.0300 | 0.0000 | 0 |
+| CLM-SYN-003 | 36 | 3 | 0.7798 | 0.6667 | 2 |
+| CLM-SYN-004 | 28 | 4 | 0.7492 | 0.7475 | 3 |
+
+Case 003 has a material amount difference and an estimate predating the
+incident. Case 004 also contains a conflicting estimate even though a
+mechanical exclusion can resolve coverage independently. Scores measure
+evidence contradictions and are uncalibrated. Sparse valid pairs and imperfect
+cross-language judgments limit comparisons between claims. Processing cost
+grows quadratically with the number of evidence rows.
+
+### Complete offline reasoning
+
+After downloading the models, run `python -m scripts.evaluate_nli`. The
+evaluator disables external extraction calls and validates each resulting
+EvidenceStore. It compares against organizer labels after processing.
+
+The previous scores above were captured on the same four claims before
+changing the formulas. The complete pipeline now also returns
+the numerator and denominator for each sufficiency ratio.
+
+| Claim | CR checks | Independent FA checks | Expected | Actual |
+| --- | ---: | ---: | --- | --- |
+| CLM-SYN-001 | 8/8 | 3/3 | Covered | Covered, €1,550 |
+| CLM-SYN-002 | 5/8 | 0/3 | Human review | Human review |
+| CLM-SYN-003 | 7/8 | 3/3 | Fraud review | Fraud review |
+| CLM-SYN-004 | 2/2 | N/A | Not covered | Fraud review |
+
+All four audits passed integrity checks and all four sets of required
+citations were present. Case 004 contains a documented C-02 exclusion and
+three critical pairs, including a repair estimate predating the incident
+and a material amount discrepancy. The new rule order gives investigation
+priority over exclusion, so the final decision differs from the organizer
+label. Compensation stays null. A clean mechanical exclusion has a separate
+regression test and returns `not_covered` with zero compensation.
+
+The incomplete fixture has zero net risk but lacks essential evidence and
+independent comparisons. Case 003 falls below the 0.70 average threshold but
+its two raw contradictions still trigger review. A separate offline web
+upload with a text estimate and no photo passed with 8/8 CR conditions, 2/3
+independent FA checks, no provider calls, and €1,550 compensation.
+These fixtures demonstrate the rule interactions. Use a larger,
+independent dataset to choose or calibrate thresholds for real claims.
 
 ## Live extraction
 
