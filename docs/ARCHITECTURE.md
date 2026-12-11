@@ -8,33 +8,48 @@ text attachments -> optional Groq quoted extraction + repair-field parsers
 PDF -> pdfplumber/OCR -> optional Groq quoted extraction -> validated facts
 photos -> cached YOLO detector -> damage evidence and report previews
 audio -> sidecar transcript or Groq speech transcription
-all evidence -> typed ES -> coherence checks -> contract retrieval -> fraud scoring
-             -> blind rule-based arbiter -> web report and downloadable dossier
+all evidence -> typed ES -> shared contract retrieval -> Groq CR and FA
+             -> Groq coherence audit -> local blind arbiter -> web report and downloadable dossier
 ```
 
-The active contract/fraud/auditor/arbiter modules are in `app/agents`. They are
-local rules, not Groq decision calls. The UI states this explicitly. The raw ES,
-decision, localized display text, reader diagnostics and photos are separate
-parts of the dossier; photos and presentation copies are not model inputs.
+Web uploads call the Groq components in `Raisonneur contrat`,
+`Fraud aggrigator` and `Auditeur de coherence`. CR and FA receive the
+same retrieved clauses. The Auditor checks both completed analyses and their
+supporting evidence. The local Blind Arbiter applies policy and settlement
+rules, and the orchestrator uses the Groq analyses to check whether the
+outcome can proceed. The downloadable dossier includes the EvidenceStore
+and the final decision. Failed analyses and unresolved audit findings
+require review.
 
-The separate Groq CR, FA, auditor, arbiter and letter-generator directories are
-retained as standalone tools. They use the same bounded client and compact
-prompt context, but have not been silently substituted into the active web
-pipeline. Their self-tests validate schemas and citations independently.
+Example cases and explicit offline runs use the local modules in `app/agents`.
+The dossier contains the raw EvidenceStore, decision, localized display text,
+reader diagnostics and photo previews. The three reasoning stages receive the
+extracted evidence and relevant clauses.
 
 ## Shared Groq client
 
 `app/llm.py` owns key/model configuration, strict JSON responses, request bounds,
-chunking, optional offline execution and one bounded SDK retry. The root `.env`
+chunking, offline execution and rate-limit retries. The root `.env`
 and environment variables are preferred; the old PDF-agent `.env` is a fallback.
 No module overwrites process credentials on import. Optional per-stage model
 settings use PDF_MODEL, TEXT_MODEL, CR_MODEL, FA_MODEL, AUDITOR_MODEL, ARBITER_MODEL
 and LETTER_MODEL.
+Requests to `gpt-oss-120b` retry on `gpt-oss-20b` when the primary call is
+rate-limited, times out, or fails with a connection or server error. Both
+models use the same prompt and response schema.
+
+The web server spaces requests for each model by at least 16 seconds within
+one server process. The `GROQ_REQUEST_INTERVAL_SECONDS` environment variable
+sets that interval. On HTTP 429, the client retries once when Groq's
+`Retry-After` delay is at most 30 seconds.
 
 Text/PDF extraction uses source fragments of at most 8,000 characters and at most
 12 fragments per document. Larger files fail explicitly instead of silently
 losing facts. Quotes are checked locally against the fragment. PDF pages retain
 their source numbers. Conflicting scalar values are marked ambiguous, not guessed.
+Plain-text repair estimates with a locally parsed amount, date and damage area
+use those fields directly. Other documents and free-text claim statements can
+still use Groq extraction.
 A 48,000 UTF-8-byte request-content limit blocks oversized reasoning contexts;
 this is a byte guard, not a claim of exact model-token counting.
 

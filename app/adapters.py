@@ -420,14 +420,13 @@ def from_image_detections(
     if not kept:
         result.evidences.append(
             _ev(
-                f"ev-image-photo-{index + 1}-clear",
+                f"ev-image-photo-{index + 1}-no-detection",
                 SourceType.IMAGE,
                 source_name,
-                "Aucun dommage détecté sur la photo au seuil de confiance retenu.",
-                0.55,
+                "The detector found no reliable damage prediction. The photo is inconclusive.",
+                0.0,
                 {
-                    "finding": "clear",
-                    "severity": "none",
+                    "finding": "no_detection",
                     "detector": detector,
                 },
             )

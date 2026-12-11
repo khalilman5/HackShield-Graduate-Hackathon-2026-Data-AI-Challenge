@@ -43,12 +43,11 @@ if __name__ == "__main__":
     unittest.main()
 
 
-def test_groq_output_reaches_evidence_and_reader_status(monkeypatch):
+def test_groq_output_reaches_evidence_and_reader_status(monkeypatch, tmp_path):
     from app.agents import text
     from app.validation import ResolvedAttachment
-    import inspect
-    # Use a real organizer attachment, replacing only the network inference.
-    path = ROOT / "data/sample-claim/repair-estimate.txt"
+    path = tmp_path / "statement.txt"
+    path.write_text("A repair shop inspected the left door.", encoding="utf-8")
     module = text.groq_agent()
     monkeypatch.setattr(module, "configured", lambda: True)
     monkeypatch.setattr(module, "extract_text", lambda value: {"facts": [], "missing_information": []})
@@ -56,6 +55,22 @@ def test_groq_output_reaches_evidence_and_reader_status(monkeypatch):
     result = text.extract([attachment])
     assert result.used == "groq+rules"
     assert any("text_agent_output" in evidence.attributes for evidence in result.evidences)
+
+
+def test_standard_estimate_uses_only_local_fields(monkeypatch):
+    from app.agents import text
+    from app.validation import ResolvedAttachment
+
+    def unexpected_groq():
+        raise AssertionError("The standard estimate should be parsed locally.")
+
+    monkeypatch.setattr(text, "groq_agent", unexpected_groq)
+    path = ROOT / "data/sample-claim/repair-estimate.txt"
+    result = text.extract([ResolvedAttachment(type="pdf", path=path, exists=True)])
+    assert result.used == "rules"
+    assert {"amount_eur", "estimate_date", "zone"} <= {
+        field for row in result.evidences for field in row.attributes
+    }
 
 
 def test_typed_statement_is_not_classified_as_repair_document(monkeypatch):

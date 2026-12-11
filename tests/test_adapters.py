@@ -106,14 +106,14 @@ def test_detection_becomes_a_damage_row_with_its_confidence():
     assert evidence.confidence == 0.541
 
 
-def test_low_confidence_detection_is_reported_as_clear():
+def test_low_confidence_detection_is_inconclusive():
     result = from_image_detections(
         {"damage_type": "dent", "confidence_of_image": 0.10, "box_xyxy_pixels": [0, 0, 1, 1]},
         source_name="dark.jpg",
     )
 
-    assert result.evidences[0].attributes["finding"] == "clear"
-    assert result.evidences[0].attributes["severity"] == "none"
+    assert result.evidences[0].attributes["finding"] == "no_detection"
+    assert "severity" not in result.evidences[0].attributes
 
 
 def test_amount_parser_handles_french_and_english_formats():

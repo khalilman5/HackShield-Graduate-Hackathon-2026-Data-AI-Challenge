@@ -15,7 +15,7 @@
 
 VeriClaim lit les pièces d'un dossier, en extrait des preuves typées, les confronte au contrat et à leur cohérence, puis rend une décision ou oriente vers une revue humaine. Chaque conclusion cite la preuve qui la soutient.
 
-Le cœur du système est **déterministe**. Les modèles servent uniquement à percevoir : YOLO sur les photos, OCR sur les scans, Groq pour structurer un PDF ou transcrire un audio. Aucun modèle ne décide.
+Pour les dossiers importés sur le web, Groq confronte les preuves aux clauses, recherche les signaux de fraude et vérifie la cohérence des deux analyses. L’arbitre local applique les règles de décision et calcule le montant éligible. Les exemples intégrés utilisent le pipeline déterministe hors ligne.
 
 ## Lancer
 
@@ -35,7 +35,7 @@ Pour les lecteurs de perception (YOLO, OCR, Groq) :
 $env:GROQ_API_KEY = "votre-clé"   # jamais écrite dans le dépôt
 ```
 
-Sans eux, les lecteurs déterministes prennent le relais et `/api/health` indique la capacité indisponible.
+Les lecteurs déterministes peuvent prendre le relais pour l’extraction. Si l’analyse Groq d’un dossier importé échoue, le dossier est orienté vers une revue humaine. `/api/health` indique les capacités disponibles.
 
 ## Résultats
 

@@ -1,23 +1,33 @@
 """Per-run timings and provider token usage, without logging claim text or keys."""
 from contextlib import contextmanager
 from contextvars import ContextVar
+from threading import Lock
 from time import perf_counter, sleep
 import os
 
 _run = ContextVar("vericlaim_metrics", default=None)
 _stage = ContextVar("vericlaim_stage", default="unknown")
-_last_request = 0.0
+_request_lock = Lock()
+_next_request_at = {}
 
 
-def before_request():
-    """Optional sequential pacing for low-quota demo accounts; SDK retries still apply."""
-    global _last_request
-    interval = max(0, float(os.environ.get("GROQ_REQUEST_INTERVAL_SECONDS", "0")))
-    remaining = interval - (perf_counter() - _last_request)
-    while remaining > 0:
-        sleep(min(1, remaining))
-        remaining = interval - (perf_counter() - _last_request)
-    _last_request = perf_counter()
+def before_request(model):
+    """Pace request starts for each model across concurrent uploads."""
+    interval = max(0, float(os.environ.get("GROQ_REQUEST_INTERVAL_SECONDS", "16")))
+    while True:
+        with _request_lock:
+            now = perf_counter()
+            remaining = _next_request_at.get(model, 0) - now
+            if remaining <= 0:
+                _next_request_at[model] = now + interval
+                return
+        sleep(remaining)
+
+
+def defer_requests(model, seconds):
+    """Share a short provider retry delay with other requests for the model."""
+    with _request_lock:
+        _next_request_at[model] = max(_next_request_at.get(model, 0), perf_counter() + seconds)
 
 
 @contextmanager

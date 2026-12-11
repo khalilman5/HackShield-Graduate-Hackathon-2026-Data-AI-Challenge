@@ -3,11 +3,8 @@
 The coordinator is code, as ``ARCHITECTURE.md`` requires. The order of the steps,
 the retries and the error states are fixed here; no model picks them.
 
-Flow::
-
-    validate -> form | document | image -> EvidenceStore (draft)
-             -> consistency auditor -> contract reasoner + fraud aggregator
-             -> EvidenceStore (final) -> blind arbiter -> Decision
+Web uploads assemble an EvidenceStore, retrieve shared contract clauses, run
+Groq coverage and fraud analyses, and audit both before final arbitration.
 
 Two boundaries are enforced by construction:
 
@@ -176,6 +173,7 @@ def run_claim(
     decision = arbiter.decide(draft, audit, fraud_result, contract_result.clauses)
     review_reason = None
     if groq_reasoning:
+        _add_reasoning_clauses(draft, reasoning, contract_result.clauses, policy_document)
         review_reason = apply_reasoning_review(decision, reasoning, reasoning_error, draft, contract_result.clauses)
         if "consistency" in reasoning:
             audited = reasoning["consistency"]
@@ -219,6 +217,33 @@ def run_claim(
     )
 
 
+def _reasoning_clause_ids(reasoning):
+    return {
+        item["clause_id"]: item.get("contract_clause_id", item["clause_id"])
+        for section in ("contract_reasoning", "fraud")
+        for item in reasoning.get(section, {}).get("applicable_clauses", [])
+    }
+
+
+def _add_reasoning_clauses(store, reasoning, clauses, policy_document):
+    """Store canonical clause evidence for references selected by the Groq stages."""
+    source = policy_document or contract.default_policy_document()
+    stored_ids = {evidence.evidence_id for evidence in store.evidences}
+    for clause_id in dict.fromkeys(_reasoning_clause_ids(reasoning).values()):
+        evidence_id = f"ev-contract-{clause_id.lower()}"
+        if evidence_id in stored_ids or clause_id not in clauses:
+            continue
+        clause = clauses[clause_id]
+        store.evidences.append(Evidence(
+            evidence_id=evidence_id,
+            source_type=SourceType.CONTRACT,
+            source_ref=f"{source.name}#{clause_id}",
+            claim=f"{clause_id} - {clause.title}: {clause.text}",
+            confidence=1.0,
+            attributes={"clause_id": clause_id, "clause_title": clause.title},
+        ))
+
+
 def apply_reasoning_review(decision, reasoning, error, store, clauses):
     """Require completed and coherent model reasoning for an automatic outcome."""
     audit_status = reasoning.get("consistency", {}).get("status")
@@ -247,11 +272,7 @@ def apply_reasoning_review(decision, reasoning, error, store, clauses):
     findings = reasoning.get("consistency", {}).get("findings", [])
     if route == arbiter.ROUTE_FRAUD:
         findings = reasoning.get("fraud", {}).get("indicators", [])
-    clause_ids = {
-        item["clause_id"]: item.get("contract_clause_id", item["clause_id"])
-        for section in ("contract_reasoning", "fraud")
-        for item in reasoning.get(section, {}).get("applicable_clauses", [])
-    }
+    clause_ids = _reasoning_clause_ids(reasoning)
     refs = [identifier for finding in findings for identifier in finding.get("evidence_ids", [])]
     refs += [clause_ids.get(identifier, identifier) for finding in findings for identifier in finding.get("clause_ids", [])]
     decision.citation_report = validate_citations(refs or ["ev-form-incident-description"], clauses, store)

@@ -22,7 +22,7 @@ def report_display(result, claim):
         "damage_zone_mismatch": "The reported damage locations conflict across the evidence.",
         "missing_repair_document": "No usable repair estimate or repair document was provided.",
         "missing_estimate_amount": "No repair amount could be extracted from the document.",
-        "missing_damage_photo": "No damage detection was available to support the claim visually.",
+        "missing_damage_evidence": "A dated estimate identifying the damaged area or a photo with reliable damage evidence is needed.",
     }
     findings = result.audit_findings
     signals = [finding_messages.get(item.code, item.code.replace("_", " "))
@@ -72,7 +72,7 @@ def report_display(result, claim):
                 fragments.append(f"{label}: {a[key]}")
         if a.get("policy_id"):
             fragments.append(f"Policy: {a['policy_id']}; coverage: {', '.join(a.get('coverage') or [])}")
-        if a.get("finding") == "clear":
+        if a.get("finding") in {"clear", "no_detection"}:
             fragments.append("No damage detection passed the configured model threshold.")
         item["claim"] = ". ".join(fragments) if fragments else "Source evidence recorded; see the extracted attributes."
     def diagnostics(lines):

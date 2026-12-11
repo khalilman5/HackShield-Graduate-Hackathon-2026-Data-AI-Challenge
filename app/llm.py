@@ -9,6 +9,9 @@ ROOT = Path(__file__).resolve().parents[1]
 MAX_PROMPT_BYTES = 48_000
 CHUNK_CHARACTERS = 8_000
 MAX_DOCUMENT_CHUNKS = 12
+PRIMARY_GROQ_MODEL = "openai/gpt-oss-120b"
+FALLBACK_GROQ_MODEL = "openai/gpt-oss-20b"
+MAX_RATE_LIMIT_WAIT_SECONDS = 30
 _network = ContextVar("claim_llm_network", default=True)
 
 
@@ -33,7 +36,7 @@ def settings(stage, root=ROOT):
             config.update({key: value for key, value in dotenv_values(path).items() if value})
     def get(key, default=""):
         return os.environ.get(key) or config.get(key) or default
-    return get("GROQ_API_KEY").strip(), get(stage.upper() + "_MODEL", get("GROQ_MODEL", "openai/gpt-oss-120b"))
+    return get("GROQ_API_KEY").strip(), get(stage.upper() + "_MODEL", get("GROQ_MODEL", PRIMARY_GROQ_MODEL))
 
 
 def text_chunks(text):
@@ -111,6 +114,32 @@ def prompt_json(context, stage):
     return content
 
 
+def _retry_after(error):
+    if getattr(error, "status_code", None) == 429:
+        try:
+            delay = float(error.response.headers.get("retry-after", ""))
+        except ValueError:
+            return None
+        if 0 <= delay < float("inf"):
+            return delay
+    return None
+
+
+def _request_on_model(client, model, parameters):
+    from groq import APIError
+    from .observability import before_request, defer_requests
+
+    for attempt in range(2):
+        before_request(model)
+        try:
+            return client.chat.completions.create(model=model, **parameters)
+        except APIError as error:
+            delay = _retry_after(error)
+            if attempt or delay is None or delay > MAX_RATE_LIMIT_WAIT_SECONDS:
+                raise
+            defer_requests(model, delay)
+
+
 def request_json(stage, instructions, payload, schema, output_tokens=3000):
     if not network_enabled():
         raise ValueError("External model calls are disabled for this run.")
@@ -120,17 +149,30 @@ def request_json(stage, instructions, payload, schema, output_tokens=3000):
     content = prompt_json(payload, stage)
     # Import lazily: the local rule pipeline can run without the optional SDK.
     from groq import Groq, APIError
-    from .observability import before_request, record_usage
+    from .observability import record_usage
     from jsonschema import Draft202012Validator, ValidationError
-    before_request()
-    try:
-        with Groq(api_key=key, timeout=90, max_retries=1) as client:
-            response = client.chat.completions.create(model=model, temperature=0,
-                max_completion_tokens=output_tokens,
-                messages=[{"role": "system", "content": instructions}, {"role": "user", "content": content}],
-                response_format={"type": "json_schema", "json_schema": {"name": stage + "_facts", "strict": True, "schema": schema}})
-    except APIError as error:
-        raise ValueError(f"Groq {stage} request failed (HTTP {getattr(error, 'status_code', 'connection_error')}).") from None
+    models = (model, FALLBACK_GROQ_MODEL) if model == PRIMARY_GROQ_MODEL else (model,)
+    failures = []
+    parameters = {
+        "temperature": 0, "max_completion_tokens": output_tokens,
+        "messages": [{"role": "system", "content": instructions}, {"role": "user", "content": content}],
+        "response_format": {"type": "json_schema", "json_schema": {"name": stage + "_facts", "strict": True, "schema": schema}},
+    }
+    with Groq(api_key=key, timeout=90, max_retries=0) as client:
+        for selected_model in models:
+            try:
+                response = _request_on_model(client, selected_model, parameters)
+                break
+            except APIError as error:
+                status = getattr(error, "status_code", None)
+                failure = f"HTTP {status}" if status is not None else "connection error"
+                delay = _retry_after(error)
+                if delay is not None:
+                    failure += f", retry after {delay:g} s"
+                failures.append(f"{selected_model}: {failure}")
+                unavailable = status is None or status in {408, 429} or 500 <= status < 600
+                if selected_model != PRIMARY_GROQ_MODEL or not unavailable:
+                    raise ValueError(f"Groq {stage} request failed ({', '.join(failures)}).") from None
     record_usage(response, stage)
     try:
         choice = response.choices[0]

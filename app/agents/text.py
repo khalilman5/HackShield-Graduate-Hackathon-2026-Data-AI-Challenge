@@ -221,15 +221,16 @@ def extract(attachments: list[ResolvedAttachment], *, statement: str = "") -> Te
             continue
 
         result.texts[path.name] = text
-        _extract_quoted_facts(result, text, path.name, SourceType.PDF, evidence_prefix(path, "text") + "-facts")
-        result.evidences.extend(
-            build_evidences(
-                text,
-                source_type=SourceType.PDF,
-                source_name=path.name,
-                prefix=evidence_prefix(path, "pdf"),
-                result_issues=result.issues,
-            )
+        rows = build_evidences(
+            text,
+            source_type=SourceType.PDF,
+            source_name=path.name,
+            prefix=evidence_prefix(path, "pdf"),
+            result_issues=result.issues,
         )
+        parsed_fields = {key for row in rows for key in row.attributes}
+        if not {"amount_eur", "estimate_date", "zone"} <= parsed_fields:
+            _extract_quoted_facts(result, text, path.name, SourceType.PDF, evidence_prefix(path, "text") + "-facts")
+        result.evidences.extend(rows)
 
     return result

@@ -277,15 +277,16 @@ def audit(store: EvidenceStore) -> AuditResult:
                 evidence_ids=(),
             )
         )
-    if not has_damage_image:
+    estimate_identifies_damage = estimate_date is not None and isinstance(estimate_zone, str) and bool(estimate_zone.strip())
+    if has_estimate and not has_damage_image and not estimate_identifies_damage:
         findings.append(
             Finding(
-                code="missing_damage_photo",
+                code="missing_damage_evidence",
                 kind=GAP,
                 severity="low",
                 message=(
-                    "Aucune photo montrant un dommage: la preuve visuelle est "
-                    "insuffisante (C-03)."
+                    "Le devis doit préciser la date et la zone endommagée "
+                    "en l'absence d'une photo exploitable (C-03)."
                 ),
                 evidence_ids=(),
             )

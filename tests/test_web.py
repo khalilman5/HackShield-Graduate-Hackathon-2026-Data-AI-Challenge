@@ -3,10 +3,40 @@
 from __future__ import annotations
 
 from fastapi.testclient import TestClient
+import pytest
 
 from app.api import app
 
 client = TestClient(app)
+
+
+@pytest.mark.parametrize(
+    ("estimate", "expected"),
+    [
+        ("Zone: portiere avant gauche\nMontant total TTC: 1850 EUR\nDate du devis: 2026-11-18", "covered"),
+        ("Montant total TTC: 1850 EUR", "undetermined"),
+        (None, "undetermined"),
+    ],
+)
+def test_no_photo_claim_needs_a_dated_estimate_identifying_damage(estimate, expected):
+    files = {"documents": ("repair-estimate.txt", estimate, "text/plain")} if estimate else {}
+    response = client.post("/api/claims", data={
+        "incident_date": "2026-11-17",
+        "description": "A parking collision damaged my left front door.",
+        "incident_type": "collision",
+        "estimated_amount_eur": "1850",
+    }, files=files)
+
+    assert response.status_code == 201
+    body = response.json()
+    assert body["photos"] == []
+    assert body["decision"]["decision"] == expected
+    if expected == "covered":
+        assert body["decision"]["eligible_amount_eur"] == 1550
+        assert "ev-pdf-estimate-amount" in body["decision"]["citations"]
+    else:
+        assert body["decision"]["route"] == "human_review"
+        assert "C-03" in body["decision"]["citations"]
 
 
 def test_app_shell_is_served_at_the_root():

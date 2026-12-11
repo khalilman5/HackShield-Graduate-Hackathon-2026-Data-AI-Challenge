@@ -278,11 +278,11 @@ def build_topics(
             )
         )
 
-    if not has_document or not has_image or has_evidence_gap:
+    if not has_document or has_evidence_gap:
         missing = []
         if not has_document:
             missing.append("aucun document de réparation")
-        if not has_image:
+        if has_evidence_gap and not has_image:
             missing.append("aucune photo de dommage")
         if has_evidence_gap and not missing:
             missing.append("une pièce n'a pas pu être lue")

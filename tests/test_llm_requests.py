@@ -141,10 +141,11 @@ def test_conflicting_canonical_quotes_are_rejected():
 
 def test_request_uses_one_bounded_schema_request_and_local_validation(monkeypatch):
     import groq
+    monkeypatch.setenv("GROQ_REQUEST_INTERVAL_SECONDS", "0")
     calls = []
     class Client:
         def __init__(self, **kwargs):
-            assert kwargs["max_retries"] == 1
+            assert kwargs["max_retries"] == 0
             self.chat = SimpleNamespace(completions=SimpleNamespace(create=self.create))
         def __enter__(self): return self
         def __exit__(self, *args): pass
@@ -160,6 +161,86 @@ def test_request_uses_one_bounded_schema_request_and_local_validation(monkeypatc
     with llm.offline(), pytest.raises(ValueError, match="disabled"):
         llm.request_json("text", "extract facts", {}, schema)
     assert len(calls) == 1
+
+
+@pytest.mark.parametrize(
+    ("primary_status", "fallback_status", "uses_fallback"),
+    [(200, 200, False), (429, 200, True), (503, 200, True), (400, 200, False), (429, 429, True)],
+)
+def test_groq_fallback_reuses_request_only_when_primary_is_unavailable(
+    monkeypatch, primary_status, fallback_status, uses_fallback
+):
+    import groq
+    import httpx
+
+    monkeypatch.setenv("GROQ_REQUEST_INTERVAL_SECONDS", "0")
+    calls = []
+
+    class Client:
+        def __init__(self, **kwargs):
+            self.chat = SimpleNamespace(completions=SimpleNamespace(create=self.create))
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            pass
+
+        def create(self, *, model, **request):
+            calls.append((model, request))
+            status = primary_status if model == llm.PRIMARY_GROQ_MODEL else fallback_status
+            if status != 200:
+                # A long quota reset must not delay fallback.
+                response = httpx.Response(status, request=httpx.Request("POST", "https://example.test"),
+                                          headers={"retry-after": "600"} if status == 429 else {})
+                raise groq.APIStatusError("Provider request failed", response=response, body=None)
+            choice = SimpleNamespace(finish_reason="stop", message=SimpleNamespace(content="{}"))
+            return SimpleNamespace(usage=None, choices=[choice])
+
+    monkeypatch.setattr(groq, "Groq", Client)
+    monkeypatch.setattr(llm, "settings", lambda stage: ("test-key", llm.PRIMARY_GROQ_MODEL))
+    if primary_status == 200 or (uses_fallback and fallback_status == 200):
+        assert llm.request_json("cr", "Assess coverage", {"claim_id": "test"}, {"type": "object"}) == {}
+    else:
+        with pytest.raises(ValueError, match="Groq cr request failed"):
+            llm.request_json("cr", "Assess coverage", {"claim_id": "test"}, {"type": "object"})
+    expected_models = [llm.PRIMARY_GROQ_MODEL]
+    if uses_fallback:
+        expected_models.append(llm.FALLBACK_GROQ_MODEL)
+        assert calls[0][1] == calls[1][1]
+    assert [model for model, _ in calls] == expected_models
+
+
+def test_groq_paces_requests_and_honors_short_retry_after(monkeypatch):
+    import groq
+    import httpx
+    from app import observability
+
+    clock = [100.0]
+    starts = []
+    monkeypatch.setenv("GROQ_REQUEST_INTERVAL_SECONDS", "16")
+    monkeypatch.setattr(observability, "_next_request_at", {})
+    monkeypatch.setattr(observability, "perf_counter", lambda: clock[0])
+
+    def sleep(seconds):
+        clock[0] += seconds
+
+    monkeypatch.setattr(observability, "sleep", sleep)
+
+    def create(*, model):
+        starts.append((model, clock[0]))
+        if len(starts) == 1:
+            response = httpx.Response(429, request=httpx.Request("POST", "https://example.test"),
+                                      headers={"retry-after": "20"})
+            raise groq.APIStatusError("Rate limited", response=response, body=None)
+        return "ok"
+
+    client = SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=create)))
+    assert llm._request_on_model(client, llm.PRIMARY_GROQ_MODEL, {}) == "ok"
+    assert llm._request_on_model(client, llm.FALLBACK_GROQ_MODEL, {}) == "ok"
+    assert llm._request_on_model(client, llm.PRIMARY_GROQ_MODEL, {}) == "ok"
+    assert starts == [(llm.PRIMARY_GROQ_MODEL, 100), (llm.PRIMARY_GROQ_MODEL, 120),
+                      (llm.FALLBACK_GROQ_MODEL, 120), (llm.PRIMARY_GROQ_MODEL, 136)]
 
 
 def test_demo_cache_is_offline_and_invalidates_when_files_change(tmp_path, monkeypatch):
