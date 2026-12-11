@@ -264,10 +264,10 @@ async def create_claim(
     if not coverage_list:
         raise HTTPException(
             status_code=422,
-            detail="Choose at least one policy coverage.",
+            detail="Choisissez au moins une garantie.",
         )
     if estimated_amount_eur < 0:
-        raise HTTPException(status_code=422, detail="The declared amount cannot be negative.")
+        raise HTTPException(status_code=422, detail="Le montant déclaré ne peut pas être négatif.")
 
     reference = (claim_id or f"CLM-APP-{uuid.uuid4().hex[:6].upper()}").strip()
     workdir = Path(tempfile.mkdtemp(prefix="vericlaim-"))
@@ -280,24 +280,24 @@ async def create_claim(
                 if suffix not in ALLOWED_UPLOADS:
                     raise HTTPException(
                         status_code=422,
-                        detail=f"{upload.filename} is not a supported file type.",
+                        detail=f"{upload.filename} n'est pas un type de fichier accepté.",
                     )
                 body = await upload.read()
                 total += len(body)
                 if len(body) > MAX_UPLOAD_BYTES:
                     raise HTTPException(
                         status_code=413,
-                        detail=f"{upload.filename} is larger than 20 MB.",
+                        detail=f"{upload.filename} dépasse 20 Mo.",
                     )
                 if total > MAX_TOTAL_BYTES:
                     raise HTTPException(
                         status_code=413,
-                        detail="The upload is larger than the 60 MB total limit.",
+                        detail="L'envoi dépasse la limite totale de 60 Mo.",
                     )
                 if not body:
                     raise HTTPException(
                         status_code=422,
-                        detail=f"{upload.filename} is empty.",
+                        detail=f"{upload.filename} est vide.",
                     )
                 safe_name = _safe_name(upload.filename or "", len(attachments) + 1, suffix)
                 (workdir / safe_name).write_bytes(body)

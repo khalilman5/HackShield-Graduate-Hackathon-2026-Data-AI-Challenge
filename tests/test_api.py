@@ -87,7 +87,7 @@ def test_upload_rejects_an_unsupported_file():
         files={"documents": ("notes.exe", b"not a document", "application/octet-stream")},
     )
     assert response.status_code == 422
-    assert "not a supported file type" in response.json()["detail"]
+    assert "n'est pas un type de fichier accepté" in response.json()["detail"]
 
 
 def test_export_returns_one_downloadable_bundle():

@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="fr" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark light">
-  <title>VeriClaim — Evidence-led claim review</title>
+  <title>VeriClaim — Revue de sinistres par preuves</title>
   <link rel="stylesheet" href="/static/app.css">
   <script>
     (() => {
@@ -54,32 +54,32 @@
   <div class="app-shell">
     <aside class="sidebar">
       <div class="sidebar-head">
-        <a class="brand" href="#new" data-view="intake" aria-label="VeriClaim home">
+        <a class="brand" href="#new" data-view="intake" aria-label="Accueil VeriClaim">
           <span class="brand-mark"><svg><use href="#i-mark"></use></svg></span>
           <span class="brand-word">VeriClaim</span>
         </a>
-        <span class="brand-tag">desk</span>
+        <span class="brand-tag">bureau</span>
       </div>
 
-      <nav class="side-nav" aria-label="Workspace">
+      <nav class="side-nav" aria-label="Espace de travail">
         <button class="side-link" data-view="intake" type="button">
           <span class="side-icon"><svg><use href="#i-plus"></use></svg></span>
-          <span>New claim</span>
+          <span>Nouveau sinistre</span>
           <span class="side-key">N</span>
         </button>
         <button class="side-link" data-view="cases" type="button">
           <span class="side-icon"><svg><use href="#i-cases"></use></svg></span>
-          <span>Case files</span>
+          <span>Dossiers</span>
           <span class="side-count" id="sideCaseCount">4</span>
         </button>
         <button class="side-link" data-view="results" type="button">
           <span class="side-icon"><svg><use href="#i-scale"></use></svg></span>
-          <span>Decisions</span>
+          <span>Décisions</span>
         </button>
       </nav>
 
       <div class="side-block">
-        <div class="side-label">Published cases <span>organisers</span></div>
+        <div class="side-label">Cas publiés <span>organisateurs</span></div>
         <div class="side-cases" id="sideCases">
           <div class="side-skeleton"></div>
           <div class="side-skeleton"></div>
@@ -89,17 +89,17 @@
       </div>
 
       <div class="side-block side-section">
-        <div class="side-label">Trust layer</div>
-        <div class="trust-row"><span class="trust-dot" id="dotVision"></span><span>Vision model</span><em id="capVision">checking</em></div>
-        <div class="trust-row"><span class="trust-dot" id="dotOcr"></span><span>OCR</span><em id="capOcr">checking</em></div>
-        <div class="trust-row"><span class="trust-dot" id="dotLlm"></span><span>Groq reader</span><em id="capLlm">checking</em></div>
-        <div class="trust-row"><span class="trust-dot" id="dotRag"></span><span>Clause index</span><em id="capRag">checking</em></div>
+        <div class="side-label">Couche de confiance</div>
+        <div class="trust-row"><span class="trust-dot" id="dotVision"></span><span>Modèle vision</span><em id="capVision">vérification</em></div>
+        <div class="trust-row"><span class="trust-dot" id="dotOcr"></span><span>OCR</span><em id="capOcr">vérification</em></div>
+        <div class="trust-row"><span class="trust-dot" id="dotLlm"></span><span>Lecteur Groq</span><em id="capLlm">vérification</em></div>
+        <div class="trust-row"><span class="trust-dot" id="dotRag"></span><span>Index des clauses</span><em id="capRag">vérification</em></div>
       </div>
 
       <div class="sidebar-foot">
         <div class="workspace-pill">
           <span class="avatar">V</span>
-          <span><strong>Local workspace</strong><small>Private claim data</small></span>
+          <span><strong>Espace local</strong><small>Données de sinistre privées</small></span>
           <svg class="tiny"><use href="#i-dots"></use></svg>
         </div>
       </div>
@@ -109,29 +109,29 @@
       <header class="topbar">
         <div class="top-status">
           <span class="online-dot"></span>
-          <span>Claim desk</span>
+          <span>Bureau sinistres</span>
           <span class="slash">/</span>
-          <span id="topContext">New intake</span>
+          <span id="topContext">Nouvelle déclaration</span>
         </div>
 
-        <div class="dynamic-island" id="island" role="tablist" aria-label="Workspace views">
+        <div class="dynamic-island" id="island" role="tablist" aria-label="Vues de l'espace">
           <span class="island-thumb" aria-hidden="true"></span>
           <button type="button" role="tab" data-view="results" aria-selected="false">
-            <svg><use href="#i-scale"></use></svg><span>Decision</span>
+            <svg><use href="#i-scale"></use></svg><span>Décision</span>
           </button>
           <button type="button" role="tab" data-view="intake" aria-selected="true" class="active">
-            <svg><use href="#i-plus"></use></svg><span>Intake</span>
+            <svg><use href="#i-plus"></use></svg><span>Dépôt</span>
           </button>
           <button type="button" role="tab" data-view="cases" aria-selected="false">
-            <svg><use href="#i-cases"></use></svg><span>Cases</span>
+            <svg><use href="#i-cases"></use></svg><span>Cas</span>
           </button>
         </div>
 
         <div class="top-actions">
-          <button class="model-chip" id="modelChip" type="button" title="Live capability status">
-            <span class="pulse"></span><span id="modelChipText">Checking AI</span>
+          <button class="model-chip" id="modelChip" type="button" title="État des lecteurs en direct">
+            <span class="pulse"></span><span id="modelChipText">Vérification IA</span>
           </button>
-          <button class="round-button" id="themeToggle" type="button" aria-label="Switch colour theme">
+          <button class="round-button" id="themeToggle" type="button" aria-label="Changer de thème">
             <svg class="theme-moon"><use href="#i-moon"></use></svg>
             <svg class="theme-sun"><use href="#i-sun"></use></svg>
           </button>
@@ -141,34 +141,34 @@
       <main class="stage" id="stage">
         <section class="view intake-view is-active" id="view-intake" aria-labelledby="intakeTitle">
           <div class="intake-hero">
-            <p class="eyebrow"><span class="eyebrow-line"></span> Evidence-led claims review</p>
+            <p class="eyebrow"><span class="eyebrow-line"></span> Revue de sinistres par preuves</p>
             <h1 class="wordmark" id="intakeTitle">VERI<span>CLAIM</span></h1>
-            <p class="hero-line">Drop the file. We trace every fact back to its source.</p>
+            <p class="hero-line">Déposez le dossier. Chaque fait est rattaché à sa source.</p>
           </div>
 
           <form class="composer" id="claimForm" novalidate>
             <div class="composer-head">
-              <label class="upload-orb" for="fileInput" title="Add claim files">
+              <label class="upload-orb" for="fileInput" title="Ajouter des pièces au sinistre">
                 <input id="fileInput" type="file" multiple accept=".pdf,.txt,.md,.svg,.png,.jpg,.jpeg,.webp,.wav,.mp3,.m4a,.ogg">
                 <svg><use href="#i-plus"></use></svg>
-                <span class="sr-only">Add claim files</span>
+                <span class="sr-only">Ajouter des pièces au sinistre</span>
               </label>
               <div class="composer-heading">
-                <strong>Start a new claim review</strong>
-                <span>Photo, repair estimate, report or audio statement</span>
+                <strong>Démarrer une revue de sinistre</strong>
+                <span>Photo, devis, rapport ou déclaration audio</span>
               </div>
-              <span class="mode-chip"><span class="mode-dot"></span> AI extraction</span>
+              <span class="mode-chip"><span class="mode-dot"></span> Extraction IA</span>
             </div>
 
-            <div class="drop-zone" id="dropZone" tabindex="0" role="button" aria-label="Drop claim files here or browse">
+            <div class="drop-zone" id="dropZone" tabindex="0" role="button" aria-label="Déposez les pièces ici ou parcourez">
               <div class="drop-icon"><svg><use href="#i-upload"></use></svg></div>
               <div class="drop-copy">
-                <strong>Drop claim files here</strong>
-                <span>or <u>browse from this computer</u> · up to 20 MB each</span>
+                <strong>Déposez les pièces ici</strong>
+                <span>ou <u>parcourez cet ordinateur</u> · 20 Mo max par fichier</span>
               </div>
               <div class="drop-types">
                 <span><svg><use href="#i-image"></use></svg> photo</span>
-                <span><svg><use href="#i-doc"></use></svg> PDF / text</span>
+                <span><svg><use href="#i-doc"></use></svg> PDF / texte</span>
                 <span><svg><use href="#i-audio"></use></svg> audio</span>
               </div>
             </div>
@@ -176,59 +176,59 @@
             <div class="file-list" id="fileList" aria-live="polite"></div>
 
             <label class="description-wrap" for="description">
-              <span class="sr-only">Incident description</span>
-              <textarea id="description" name="description" rows="3" placeholder="Describe what happened, or let the documents speak for themselves." required></textarea>
+              <span class="sr-only">Description du sinistre</span>
+              <textarea id="description" name="description" rows="3" placeholder="Décrivez le sinistre, ou laissez les documents parler d'eux-mêmes." required></textarea>
             </label>
 
             <div class="quick-add">
-              <span class="quick-label">Quick add</span>
+              <span class="quick-label">Ajout rapide</span>
               <button type="button" class="quick-chip" data-accept="image/*,.svg"><svg><use href="#i-image"></use></svg>Photo</button>
-              <button type="button" class="quick-chip" data-accept=".pdf,.txt,.md"><svg><use href="#i-doc"></use></svg>Estimate
+              <button type="button" class="quick-chip" data-accept=".pdf,.txt,.md"><svg><use href="#i-doc"></use></svg>Devis
               </button>
-              <button type="button" class="quick-chip" data-accept="audio/*"><svg><use href="#i-audio"></use></svg>Statement</button>
+              <button type="button" class="quick-chip" data-accept="audio/*"><svg><use href="#i-audio"></use></svg>Déclaration</button>
             </div>
 
             <div class="claim-fields">
-              <label><span>Incident date</span><input required type="date" id="incidentDate" name="incident_date"></label>
-              <label><span>Amount claimed</span><span class="input-eur"><input required min="0" step="0.01" type="number" id="amount" name="estimated_amount_eur" placeholder="1850"><em>EUR</em></span></label>
-              <label><span>Incident type</span>
+              <label><span>Date du sinistre</span><input required type="date" id="incidentDate" name="incident_date"></label>
+              <label><span>Montant réclamé</span><span class="input-eur"><input required min="0" step="0.01" type="number" id="amount" name="estimated_amount_eur" placeholder="1850"><em>EUR</em></span></label>
+              <label><span>Type de sinistre</span>
                 <select id="incidentType" name="incident_type">
                   <option value="collision">Collision</option>
-                  <option value="mechanical_failure">Mechanical failure</option>
-                  <option value="theft">Theft</option>
-                  <option value="other">Other</option>
+                  <option value="mechanical_failure">Panne mécanique</option>
+                  <option value="theft">Vol</option>
+                  <option value="other">Autre</option>
                 </select>
               </label>
-              <label class="policy-select"><span>Coverage</span>
+              <label class="policy-select"><span>Garantie</span>
                 <select id="coverage" name="coverage">
-                  <option value="collision_damage">Collision damage</option>
-                  <option value="collision_damage,theft,glass">Collision + theft + glass</option>
-                  <option value="third_party_liability">Third-party liability</option>
+                  <option value="collision_damage">Dommages collision</option>
+                  <option value="collision_damage,theft,glass">Collision + vol + vitrage</option>
+                  <option value="third_party_liability">Responsabilité civile</option>
                 </select>
               </label>
             </div>
 
             <details class="policy-box">
               <summary>
-                <span><svg><use href="#i-shield"></use></svg> Policy details</span>
-                <em>Deductible and validity window</em>
+                <span><svg><use href="#i-shield"></use></svg> Détails de la police</span>
+                <em>Franchise et période de validité</em>
                 <svg class="policy-chevron"><use href="#i-chevron"></use></svg>
               </summary>
               <div class="claim-fields policy-fields">
-                <label><span>Policy reference</span><input type="text" id="policyId" name="policy_id" value="POL-SYN-AUTO-001"></label>
-                <label><span>Deductible</span><span class="input-eur"><input min="0" step="0.01" type="number" id="deductible" name="deductible_eur" value="300"><em>EUR</em></span></label>
-                <label><span>Valid from</span><input type="date" id="validFrom" name="effective_from" value="2026-01-01"></label>
-                <label><span>Valid to</span><input type="date" id="validTo" name="effective_to" value="2026-12-31"></label>
-                <label class="wide"><span>Location <em>optional</em></span><input type="text" id="location" name="location" placeholder="City, car park, road…"></label>
+                <label><span>Référence de police</span><input type="text" id="policyId" name="policy_id" value="POL-SYN-AUTO-001"></label>
+                <label><span>Franchise</span><span class="input-eur"><input min="0" step="0.01" type="number" id="deductible" name="deductible_eur" value="300"><em>EUR</em></span></label>
+                <label><span>Valide du</span><input type="date" id="validFrom" name="effective_from" value="2026-01-01"></label>
+                <label><span>Valide au</span><input type="date" id="validTo" name="effective_to" value="2026-12-31"></label>
+                <label class="wide"><span>Lieu <em>facultatif</em></span><input type="text" id="location" name="location" placeholder="Ville, parking, route…"></label>
               </div>
             </details>
 
             <div class="form-error" id="formError" role="alert"></div>
 
             <div class="composer-foot">
-              <span class="privacy-line"><svg><use href="#i-shield"></use></svg> Local processing. Nothing is sent unless a model is configured.</span>
+              <span class="privacy-line"><svg><use href="#i-shield"></use></svg> Traitement local. Rien n'est envoyé sauf si un modèle est configuré.</span>
               <button class="run-button" id="runButton" type="submit">
-                <span>Run claim review</span>
+                <span>Lancer la revue</span>
                 <svg><use href="#i-arrow-up"></use></svg>
               </button>
             </div>
@@ -236,8 +236,8 @@
 
           <div class="under-composer">
             <div class="format-note">
-              <span class="format-pill"><svg><use href="#i-spark"></use></svg> What happens next</span>
-              <p>Files are read by the image and document models, validated into an EvidenceStore, then sent to a blind rules arbiter. Every answer is cited.</p>
+              <span class="format-pill"><svg><use href="#i-spark"></use></svg> Étapes suivantes</span>
+              <p>Les fichiers sont lus par les modèles image et document, validés dans un EvidenceStore, puis transmis à un arbitre aveugle. Chaque réponse est citée.</p>
             </div>
             <div class="sample-cases" id="sampleCases"></div>
           </div>
@@ -246,20 +246,20 @@
         <section class="view cases-view" id="view-cases" aria-labelledby="casesTitle" hidden>
           <header class="page-header">
             <div>
-              <p class="eyebrow"><span class="eyebrow-line"></span> Four published examples</p>
-              <h1 id="casesTitle">The case files</h1>
-              <p>Expected outcomes from the organisers, beside the result our pipeline produces.</p>
+              <p class="eyebrow"><span class="eyebrow-line"></span> Quatre exemples publiés</p>
+              <h1 id="casesTitle">Les dossiers</h1>
+              <p>Résultats attendus par les organisateurs, à côté de ceux produits par notre chaîne.</p>
             </div>
             <div class="page-stat">
               <span class="stat-number" id="caseMatchStat">—</span>
-              <span class="stat-label">decisions matched<br>to expected results</span>
+              <span class="stat-label">décisions conformes<br>aux résultats attendus</span>
             </div>
           </header>
           <div class="case-table" id="caseTable">
             <div class="case-loading"><span></span><span></span><span></span></div>
           </div>
           <details class="holdout-box" id="holdoutBox">
-            <summary><span>Validation set</span><em>10 held-out cases, written after the rules</em><svg><use href="#i-chevron"></use></svg></summary>
+            <summary><span>Jeu de validation</span><em>10 cas de contrôle, écrits après les règles</em><svg><use href="#i-chevron"></use></svg></summary>
             <div class="holdout-list" id="holdoutList"></div>
           </details>
         </section>
@@ -267,9 +267,9 @@
         <section class="view results-view" id="view-results" aria-labelledby="resultsTitle" hidden>
           <div class="results-empty" id="resultsEmpty">
             <div class="empty-glyph"><svg><use href="#i-scale"></use></svg></div>
-            <h1 id="resultsTitle">No decision open</h1>
-            <p>Choose one of the four published cases, or run a new claim from the intake desk.</p>
-            <button type="button" class="empty-action" data-view="cases">Browse case files <svg><use href="#i-arrow"></use></svg></button>
+            <h1 id="resultsTitle">Aucune décision ouverte</h1>
+            <p>Choisissez l'un des quatre cas publiés, ou lancez un nouveau sinistre depuis le dépôt.</p>
+            <button type="button" class="empty-action" data-view="cases">Parcourir les dossiers <svg><use href="#i-arrow"></use></svg></button>
           </div>
           <div id="resultRoot" hidden></div>
         </section>
@@ -281,14 +281,14 @@
     <div class="processing-card">
       <div class="processing-head">
         <span class="spinner"></span>
-        <div><strong>Reading the claim</strong><span id="processingSub">Validating files and running the model pipeline</span></div>
+        <div><strong>Lecture du sinistre</strong><span id="processingSub">Validation des pièces et exécution de la chaîne de modèles</span></div>
       </div>
       <div class="process-steps">
-        <div class="process-step is-running" id="processRead"><span>1</span><div><strong>Read</strong><em>Form, documents and photos</em></div></div>
-        <div class="process-step" id="processStore"><span>2</span><div><strong>Structure</strong><em>Validate the EvidenceStore</em></div></div>
-        <div class="process-step" id="processDecide"><span>3</span><div><strong>Decide</strong><em>Blind arbiter and citations</em></div></div>
+        <div class="process-step is-running" id="processRead"><span>1</span><div><strong>Lire</strong><em>Formulaire, documents et photos</em></div></div>
+        <div class="process-step" id="processStore"><span>2</span><div><strong>Structurer</strong><em>Valider l'EvidenceStore</em></div></div>
+        <div class="process-step" id="processDecide"><span>3</span><div><strong>Décider</strong><em>Arbitre aveugle et citations</em></div></div>
       </div>
-      <p class="process-note">A vision model can take longer on its first run while it loads.</p>
+      <p class="process-note">Le modèle vision peut être plus lent au premier lancement, le temps de se charger.</p>
     </div>
   </div>
 
