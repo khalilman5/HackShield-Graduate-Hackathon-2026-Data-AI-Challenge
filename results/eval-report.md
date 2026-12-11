@@ -13,8 +13,8 @@ All cases are synthetic and run offline.
 | Required citations present | 100% |
 | Citation validity rate | 100% |
 | Human review rate | 50% |
-| Mean latency | 2.75 ms |
-| p95 latency | 3.06 ms |
+| Mean latency | 1.69 ms |
+| p95 latency | 1.98 ms |
 
 | Case | Decision | Route | Fraud | Eligible | Confidence |
 | --- | --- | --- | --- | ---: | ---: |
@@ -35,8 +35,8 @@ All cases are synthetic and run offline.
 | Required citations present | 100% |
 | Citation validity rate | 100% |
 | Human review rate | 30% |
-| Mean latency | 3.03 ms |
-| p95 latency | 3.24 ms |
+| Mean latency | 1.4 ms |
+| p95 latency | 1.51 ms |
 
 | Case | Decision | Route | Fraud | Eligible | Confidence |
 | --- | --- | --- | --- | ---: | ---: |

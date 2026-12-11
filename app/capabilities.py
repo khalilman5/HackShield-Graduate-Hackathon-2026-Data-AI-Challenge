@@ -30,7 +30,9 @@ def _module(name: str) -> bool:
 
 
 def _groq_key() -> str:
-    return os.getenv("GROQ_API_KEY", "").strip()
+    # Use the same local configuration as the standalone extraction agents.
+    from dotenv import dotenv_values
+    return (os.getenv("GROQ_API_KEY") or dotenv_values(REPO_ROOT / ".env").get("GROQ_API_KEY") or "").strip()
 
 
 @dataclass(frozen=True)
@@ -46,6 +48,10 @@ def probe() -> dict[str, Capability]:
     has_key = bool(key) and key != "YOUR_API_KEY_HERE"
 
     return {
+        "text_llm": Capability(
+            name="text_llm", available=has_key and _module("groq"),
+            detail="Groq quoted text extraction" if has_key and _module("groq") else "Text rule reader available; configure GROQ_API_KEY for Groq extraction",
+        ),
         "vision": Capability(
             name="vision",
             available=_module("torch") and _module("ultralytics") and IMAGE_WEIGHTS.is_file(),

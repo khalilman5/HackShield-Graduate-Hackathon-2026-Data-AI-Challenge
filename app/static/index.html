@@ -88,32 +88,10 @@
         </div>
       </div>
 
-      <div class="side-block side-section">
-        <div class="side-label">Trust layer</div>
-        <div class="trust-row"><span class="trust-dot" id="dotVision"></span><span>Vision model</span><em id="capVision">checking</em></div>
-        <div class="trust-row"><span class="trust-dot" id="dotOcr"></span><span>OCR</span><em id="capOcr">checking</em></div>
-        <div class="trust-row"><span class="trust-dot" id="dotLlm"></span><span>Groq reader</span><em id="capLlm">checking</em></div>
-        <div class="trust-row"><span class="trust-dot" id="dotRag"></span><span>Clause index</span><em id="capRag">checking</em></div>
-      </div>
-
-      <div class="sidebar-foot">
-        <div class="workspace-pill">
-          <span class="avatar">V</span>
-          <span><strong>Local workspace</strong><small>Private claim data</small></span>
-          <svg class="tiny"><use href="#i-dots"></use></svg>
-        </div>
-      </div>
     </aside>
 
     <div class="workspace">
       <header class="topbar">
-        <div class="top-status">
-          <span class="online-dot"></span>
-          <span>Claim desk</span>
-          <span class="slash">/</span>
-          <span id="topContext">New intake</span>
-        </div>
-
         <div class="dynamic-island" id="island" role="tablist" aria-label="Workspace views">
           <span class="island-thumb" aria-hidden="true"></span>
           <button type="button" role="tab" data-view="results" aria-selected="false">
@@ -143,22 +121,18 @@
           <div class="intake-hero">
             <p class="eyebrow"><span class="eyebrow-line"></span> Evidence-led claims review</p>
             <h1 class="wordmark" id="intakeTitle">VERI<span>CLAIM</span></h1>
+            <div class="agent-line" aria-label="Claim processing agents" aria-live="polite">
+              <span class="agent-badge" data-agent="core" data-name="Form" title="Checking Form agent"><svg aria-hidden="true"><use href="#i-doc"></use></svg>Form<i class="agent-light" aria-hidden="true"></i></span>
+              <span class="agent-badge" data-agent="text_llm" data-name="Text" title="Checking Text agent"><svg aria-hidden="true"><use href="#i-doc"></use></svg>Text<i class="agent-light" aria-hidden="true"></i></span>
+              <span class="agent-badge" data-agent="vision" data-name="Image" title="Checking Image agent"><svg aria-hidden="true"><use href="#i-image"></use></svg>Image<i class="agent-light" aria-hidden="true"></i></span>
+              <span class="agent-badge" data-agent="pdf_llm" data-name="PDF" title="Checking PDF agent"><svg aria-hidden="true"><use href="#i-doc"></use></svg>PDF<i class="agent-light" aria-hidden="true"></i></span>
+              <span class="agent-badge" data-agent="audio" data-name="Audio" title="Checking Audio agent"><svg aria-hidden="true"><use href="#i-audio"></use></svg>Audio<i class="agent-light" aria-hidden="true"></i></span>
+            </div>
             <p class="hero-line">Drop the file. We trace every fact back to its source.</p>
           </div>
 
           <form class="composer" id="claimForm" novalidate>
-            <div class="composer-head">
-              <label class="upload-orb" for="fileInput" title="Add claim files">
-                <input id="fileInput" type="file" multiple accept=".pdf,.txt,.md,.svg,.png,.jpg,.jpeg,.webp,.wav,.mp3,.m4a,.ogg">
-                <svg><use href="#i-plus"></use></svg>
-                <span class="sr-only">Add claim files</span>
-              </label>
-              <div class="composer-heading">
-                <strong>Start a new claim review</strong>
-                <span>Photo, repair estimate, report or audio statement</span>
-              </div>
-              <span class="mode-chip"><span class="mode-dot"></span> AI extraction</span>
-            </div>
+            <input id="fileInput" type="file" multiple hidden accept=".pdf,.txt,.md,.svg,.png,.jpg,.jpeg,.webp,.wav,.mp3,.m4a,.ogg">
 
             <div class="drop-zone" id="dropZone" tabindex="0" role="button" aria-label="Drop claim files here or browse">
               <div class="drop-icon"><svg><use href="#i-upload"></use></svg></div>
@@ -192,12 +166,15 @@
               <label><span>Incident date</span><input required type="date" id="incidentDate" name="incident_date"></label>
               <label><span>Amount claimed</span><span class="input-eur"><input required min="0" step="0.01" type="number" id="amount" name="estimated_amount_eur" placeholder="1850"><em>EUR</em></span></label>
               <label><span>Incident type</span>
-                <select id="incidentType" name="incident_type">
+                <select id="incidentType" name="incident_type" aria-controls="incidentOtherField" aria-expanded="false">
                   <option value="collision">Collision</option>
                   <option value="mechanical_failure">Mechanical failure</option>
                   <option value="theft">Theft</option>
                   <option value="other">Other</option>
                 </select>
+                <span class="incident-other" id="incidentOtherField" hidden>
+                  <input id="incidentTypeOther" name="incident_type_other" type="text" maxlength="120" placeholder="Specify incident type" aria-label="Specify other incident type" disabled>
+                </span>
               </label>
               <label class="policy-select"><span>Coverage</span>
                 <select id="coverage" name="coverage">

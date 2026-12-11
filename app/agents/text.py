@@ -11,6 +11,8 @@ produces the amount, the estimate date and the repaired zone.
 from __future__ import annotations
 
 import re
+import importlib.util
+from functools import lru_cache
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -31,11 +33,21 @@ _REFERENCE_RE = re.compile(r"reference\s*:\s*(\S+)", re.IGNORECASE)
 TEXT_EXTENSIONS = {".txt", ".md"}
 
 
+@lru_cache(maxsize=1)
+def groq_agent():
+    path = Path(__file__).resolve().parents[2] / "agent" / "Text agent" / "text_agent.py"
+    spec = importlib.util.spec_from_file_location("claim_text_agent", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 @dataclass
 class TextResult:
     evidences: list[Evidence] = field(default_factory=list)
     issues: list[str] = field(default_factory=list)
     texts: dict[str, str] = field(default_factory=dict)
+    used: str = "rules"
 
 
 def read_text(path: Path) -> str | None:
@@ -183,6 +195,21 @@ def extract(attachments: list[ResolvedAttachment]) -> TextResult:
             continue
 
         result.texts[path.name] = text
+        agent = groq_agent()
+        if agent.configured():
+            try:
+                extracted = agent.extract_text(text)
+                result.used = "groq+rules"
+                result.evidences.append(Evidence(
+                    evidence_id=evidence_prefix(path, "text") + "-facts",
+                    source_type=SourceType.PDF,
+                    source_ref=path.name,
+                    claim="; ".join(fact["value"] for fact in extracted["facts"]) or "No explicit claim facts extracted.",
+                    confidence=0.0,
+                    attributes={"text_agent_output": extracted, "extraction_method": "groq_quoted_facts",
+                                "confidence_basis": "Not calibrated; quotes checked against source text."}))
+            except Exception as error:
+                result.issues.append(f"text_llm_failed: {path.name} ({error}); used rule reader")
         result.evidences.extend(
             build_evidences(
                 text,

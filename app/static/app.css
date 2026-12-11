@@ -298,6 +298,12 @@ svg {
   border-bottom: 1px solid var(--line);
   backdrop-filter: blur(24px);
 }
+.top-actions { margin-left: auto; }
+.agent-line { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 720px; margin: 22px auto 0; }
+.agent-badge { display: inline-flex; align-items: center; gap: 7px; padding: 7px 11px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: var(--muted); font-size: 11px; font-weight: 500; }
+.agent-badge svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.6; }
+.agent-light { width: 5px; height: 5px; border-radius: 50%; background: #41ad83; box-shadow: 0 0 6px #41ad8333; }
+@media (max-width: 600px) { .agent-line { gap: 6px; margin-top: 16px; } .agent-badge { padding: 6px 8px; font-size: 10px; } }
 .top-status {
   display: flex;
   align-items: center;
@@ -608,6 +614,10 @@ h1, h2, h3, p { margin-top: 0; }
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
 }
+.incident-other[hidden] { display: none; }
+.claim-fields .incident-other { display: block; margin-top: 8px; }
+.claim-fields .incident-other input { width: 100%; box-sizing: border-box; padding: 8px 9px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 7px; font-size: 12px; color: var(--ink); }
+.claim-fields .incident-other input:focus { outline: 2px solid var(--line-strong); outline-offset: 2px; }
 .claim-fields label {
   display: flex;
   flex-direction: column;

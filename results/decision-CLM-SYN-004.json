@@ -15,5 +15,6 @@
   ],
   "confidence": 0.8,
   "needs_human_review": false,
-  "explanation": "Sinistre declare comme panne mecanique sans collision. La clause C-02 exclut la panne mecanique de la garantie collision_damage, donc le dossier n'est pas couvert."
+  "explanation": "Sinistre declare comme panne mecanique sans collision. La clause C-02 exclut la panne mecanique de la garantie collision_damage, donc le dossier n'est pas couvert.",
+  "evidence_gaps": []
 }

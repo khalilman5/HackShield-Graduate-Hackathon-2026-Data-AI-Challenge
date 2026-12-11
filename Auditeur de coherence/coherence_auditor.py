@@ -220,8 +220,8 @@ def audit_coherence(store, inference=None):
             try:
                 return validate_audit(result, evidence_ids, clause_ids)
             except ValueError as error:
-            from app.observability import record_validation_error
-            record_validation_error(str(error))
+                from app.observability import record_validation_error
+                record_validation_error(str(error))
                 if attempt == 1:
                     raise
                 context["validation_feedback"] = {"error": str(error), "rejected_draft": result}

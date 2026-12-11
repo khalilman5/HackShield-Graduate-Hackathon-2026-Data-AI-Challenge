@@ -98,6 +98,14 @@ class ClaimPolicy(BaseModel):
     policy_id: str = Field(min_length=1)
     coverage: str | list[str] | None = None
     deductible_eur: float | None = Field(default=None, ge=0.0)
+    effective_from: date | None = None
+    effective_to: date | None = None
+
+    @model_validator(mode="after")
+    def ordered_dates(self):
+        if self.effective_from and self.effective_to and self.effective_from > self.effective_to:
+            raise ValueError("Policy effective_from must not be after effective_to.")
+        return self
 
 
 class Attachment(BaseModel):

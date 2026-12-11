@@ -43,7 +43,8 @@ def transcribe(path: Path) -> str | None:
     Returning None is the honest answer: the caller then reports a missing
     transcript instead of inventing one.
     """
-    key = os.getenv("GROQ_API_KEY", "").strip()
+    from ..capabilities import _groq_key
+    key = _groq_key()
     if not key or key == "YOUR_API_KEY_HERE":
         return None
     if not Path(path).is_file():

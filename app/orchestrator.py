@@ -26,7 +26,6 @@ from .agents import (
     audio,
     consistency,
     contract,
-    form,
     fraud,
     image,
     text,
@@ -34,7 +33,7 @@ from .agents import (
 from .agents.arbiter import Decision
 from .citations import CitationReport, validate_citations
 from .loader import load_claims, load_policies, resolve_policy
-from .models import Consistency, ConsistencyStatus, Evidence, EvidenceStore, FraudAssessment
+from .models import Claim, ResolvedPolicy, SourceType, Consistency, ConsistencyStatus, Evidence, EvidenceStore, FraudAssessment
 from .readers import image_reader, pdf_reader
 from .validation import ClaimInputError, ValidationResult, validate_claim
 
@@ -94,7 +93,7 @@ def run_claim(
         raise ClaimInputError(validation.errors)
 
     # --- Step 1: specialists. Each one only sees its own attachments. ---
-    form_evidences = form.extract(claim, policy)
+    form_evidences = form_to_evidence(claim, policy)
     text_result = text.extract(validation.attachments)
     pdf_only = [item for item in validation.attachments if item.path.suffix.lower() == ".pdf"]
     image_only = [item for item in validation.attachments if item.type == "image"]
@@ -194,7 +193,7 @@ def _readers(text_result, document_result, image_result, audio_result) -> dict[s
     """Which backend actually produced each modality's evidence, for display."""
     readers: dict[str, str] = {"form": "rules"}
     if text_result.evidences:
-        readers["text"] = "rules"
+        readers["text"] = text_result.used
     if document_result.evidences or document_result.page_status:
         readers["pdf"] = (
             "ocr+" + document_result.used
@@ -252,3 +251,109 @@ def _default_policies_path(claim_path: Path) -> Path | None:
     repo_root = Path(__file__).resolve().parents[1]
     fallback = repo_root / "data" / "synthetic-dataset" / "policies.json"
     return fallback if fallback.exists() else None
+
+
+def form_to_json(form_input, output=None):
+    """Validate and serialize a form locally, without a model call."""
+    claim = form_input if isinstance(form_input, Claim) else Claim.model_validate(form_input)
+    data = claim.model_dump(mode="json", exclude_none=True)
+    if output is not None:
+        import json
+        path = Path(output)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return data
+
+
+def form_to_evidence(claim: Claim, policy: ResolvedPolicy | None) -> list[Evidence]:
+    claim = Claim.model_validate(form_to_json(claim))
+    incident = claim.incident
+    evidences: list[Evidence] = [
+        Evidence(
+            evidence_id="ev-form-incident-date",
+            source_type=SourceType.FORM,
+            source_ref="claim.json#/incident/date",
+            claim=f"La date du sinistre declaree est le {incident.date.isoformat()}.",
+            confidence=1.0,
+            attributes={"incident_date": incident.date.isoformat()},
+        )
+    ]
+
+    if incident.type:
+        evidences.append(
+            Evidence(
+                evidence_id="ev-form-incident-type",
+                source_type=SourceType.FORM,
+                source_ref="claim.json#/incident/type",
+                claim=f"Le type de sinistre declare est : {incident.type}.",
+                confidence=1.0,
+                attributes={"incident_type": incident.type},
+            )
+        )
+
+    if incident.location:
+        evidences.append(
+            Evidence(
+                evidence_id="ev-form-incident-location",
+                source_type=SourceType.FORM,
+                source_ref="claim.json#/incident/location",
+                claim=f"Le lieu declare du sinistre est : {incident.location}.",
+                confidence=1.0,
+                attributes={"incident_location": incident.location},
+            )
+        )
+
+    evidences.append(
+        Evidence(
+            evidence_id="ev-form-incident-description",
+            source_type=SourceType.FORM,
+            source_ref="claim.json#/incident/description",
+            claim=f"La description declaree est : {incident.description}",
+            confidence=1.0,
+            attributes={"description": incident.description},
+        )
+    )
+
+    evidences.append(
+        Evidence(
+            evidence_id="ev-form-declared-amount",
+            source_type=SourceType.FORM,
+            source_ref="claim.json#/incident/estimated_amount_eur",
+            claim=(
+                "Le montant estime declare est de "
+                f"{incident.estimated_amount_eur:.0f} EUR."
+            ),
+            confidence=1.0,
+            attributes={"declared_amount_eur": incident.estimated_amount_eur},
+        )
+    )
+
+    if policy is not None:
+        coverage = ", ".join(policy.coverage) if policy.coverage else "non precisee"
+        evidences.append(
+            Evidence(
+                evidence_id="ev-form-policy",
+                source_type=SourceType.FORM,
+                source_ref="claim.json#/policy",
+                claim=(
+                    f"Le dossier reference la police {policy.policy_id} "
+                    f"(garanties : {coverage})."
+                ),
+                confidence=1.0,
+                attributes={
+                    "policy_id": policy.policy_id,
+                    "coverage": policy.coverage,
+                    "deductible_eur": policy.deductible_eur,
+                    "effective_from": (
+                        policy.effective_from.isoformat()
+                        if policy.effective_from
+                        else None
+                    ),
+                    "effective_to": (
+                        policy.effective_to.isoformat() if policy.effective_to else None
+                    ),
+                },
+            )
+        )
+
+    return evidences

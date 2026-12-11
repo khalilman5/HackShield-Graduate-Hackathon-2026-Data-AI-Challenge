@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 from fastapi.testclient import TestClient
+from pathlib import Path
 
 from app.api import app
 
 client = TestClient(app)
+REPO_ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_app_is_served_at_the_root():
@@ -99,3 +101,40 @@ def test_export_returns_one_downloadable_bundle():
 
 def test_unknown_claim_is_a_404():
     assert client.get("/api/claims/CLM-NOPE-999").status_code == 404
+
+
+def test_other_incident_requires_specific_text():
+    response = client.post("/api/claims", data={
+        "incident_date": "2026-11-17", "description": "Test", "incident_type": "other",
+        "incident_type_other": "   ", "estimated_amount_eur": "100"})
+    assert response.status_code == 422
+    assert "other incident type" in response.json()["detail"]
+
+
+def test_other_incident_text_reaches_pipeline():
+    response = client.post("/api/claims", data={
+        "incident_date": "2026-11-17", "description": "Damage from hail", "incident_type": "other",
+        "incident_type_other": "  hail damage  ", "estimated_amount_eur": "100"})
+    assert response.status_code == 201, response.text
+    assert response.json()["claim"]["incident"]["type"] == "hail damage"
+
+
+def test_upload_policy_dates_reach_evidence_and_outside_period_is_not_approved():
+    response = client.post("/api/claims", data={
+        "incident_date": "2026-11-17", "description": "Collision", "estimated_amount_eur": "1850",
+        "effective_from": "2025-01-01", "effective_to": "2025-12-31"},
+        files={"images": ("damage.svg", (REPO_ROOT / "data/sample-claim/damage-left-side.svg").read_bytes(), "image/svg+xml"),
+               "documents": ("repair-estimate.txt", (REPO_ROOT / "data/sample-claim/repair-estimate.txt").read_bytes(), "text/plain")})
+    assert response.status_code == 201, response.text
+    body = response.json()
+    policy = next(ev for ev in body["evidence_store"]["evidences"] if ev["evidence_id"] == "ev-form-policy")
+    assert policy["attributes"]["effective_from"] == "2025-01-01"
+    assert policy["attributes"]["effective_to"] == "2025-12-31"
+    assert body["decision"]["decision"] != "covered"
+
+
+def test_upload_rejects_invalid_or_reversed_policy_dates():
+    for start, end in [("not-a-date", "2026-12-31"), ("2027-01-01", "2026-12-31")]:
+        response = client.post("/api/claims", data={"incident_date": "2026-11-17",
+            "description": "Collision", "estimated_amount_eur": "100", "effective_from": start, "effective_to": end})
+        assert response.status_code == 422

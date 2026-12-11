@@ -247,6 +247,7 @@ async def create_claim(
     description: str = Form(...),
     location: str = Form(""),
     incident_type: str = Form("collision"),
+    incident_type_other: str = Form(""),
     estimated_amount_eur: float = Form(...),
     policy_id: str = Form("POL-UPLOAD"),
     coverage: str = Form("collision_damage"),
@@ -258,6 +259,11 @@ async def create_claim(
     audio: list[UploadFile] = File(default=[]),
 ) -> JSONResponse:
     """Run one uploaded claim through the same pipeline as the seeded cases."""
+    if incident_type == "other":
+        incident_type_other = incident_type_other.strip()
+        if not incident_type_other or len(incident_type_other) > 120:
+            raise HTTPException(status_code=422, detail="Specify the other incident type (1–120 characters).")
+        incident_type = incident_type_other
     coverage_list = [
         item.strip() for item in coverage.replace(";", ",").split(",") if item.strip()
     ]
@@ -326,6 +332,8 @@ async def create_claim(
                 "policy_id": policy_id or "POL-UPLOAD",
                 "coverage": coverage_list,
                 "deductible_eur": deductible_eur,
+                "effective_from": effective_from,
+                "effective_to": effective_to,
             },
             "attachments": [
                 {"type": item["type"], "path": item["path"]} for item in attachments

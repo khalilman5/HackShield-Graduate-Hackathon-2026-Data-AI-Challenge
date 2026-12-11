@@ -14,6 +14,15 @@ SAMPLE_CLAIM = REPO_ROOT / "data" / "sample-claim" / "claim.json"
 SYNTHETIC_CLAIMS = REPO_ROOT / "data" / "synthetic-dataset" / "claims.json"
 
 
+@pytest.fixture(autouse=True)
+def offline_readers(monkeypatch):
+    """Local regressions never send fixtures to a provider or depend on local keys."""
+    from app import capabilities
+    from app.agents.text import groq_agent
+    monkeypatch.setattr(capabilities, "_groq_key", lambda: "")
+    monkeypatch.setattr(groq_agent(), "configured", lambda: False)
+
+
 @pytest.fixture(scope="session")
 def repo_root() -> Path:
     return REPO_ROOT

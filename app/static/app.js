@@ -141,11 +141,6 @@
     const island = $("#island");
     island.style.setProperty("--island-index", String(VIEW_INDEX[view]));
 
-    $("#topContext").textContent = {
-      intake: "New intake",
-      cases: "Case files",
-      results: state.dossier ? "Decision dossier" : "Decision",
-    }[view];
 
     if (view === "cases" && !state.cases) loadCases();
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -153,26 +148,18 @@
 
   /* ---------------------------------------------------------------- health */
 
-  const CAPABILITY_ROWS = [
-    ["vision", "dotVision", "capVision", "ready"],
-    ["ocr", "dotOcr", "capOcr", "ready"],
-    ["pdf_llm", "dotLlm", "capLlm", "ready"],
-    ["rag", "dotRag", "capRag", "ready"],
-  ];
-
   function renderCapabilities(capabilities) {
     if (!capabilities) return;
     let live = 0;
-    CAPABILITY_ROWS.forEach(([key, dotId, labelId]) => {
+    $$(".agent-badge").forEach((badge) => {
+      const key = badge.dataset.agent;
       const item = capabilities[key];
-      const available = Boolean(item && item.available);
-      if (available) live += 1;
-      const dot = document.getElementById(dotId);
-      const label = document.getElementById(labelId);
-      if (dot) dot.classList.toggle("ready", available);
-      if (label) label.textContent = available ? "ready" : "off";
-      if (dot && item && item.detail) dot.title = item.detail;
+      const available = key === "core" || Boolean(item && item.available);
+      badge.dataset.status = available ? "on" : "standby";
+      badge.title = `${badge.dataset.name} agent: ${available ? "available" : "AI reader unavailable; fallback or review may apply"}${item && item.detail ? " ? " + item.detail : ""}`;
+      badge.setAttribute("aria-label", badge.title);
     });
+    live = Object.values(capabilities).filter((item) => item.available).length;
 
     const chip = $("#modelChip");
     const text = $("#modelChipText");
@@ -572,7 +559,6 @@
     `;
 
     if (state.cases && state.cases.published) renderSideCases(state.cases.published);
-    $("#topContext").textContent = "Decision dossier";
   }
 
   function showResultSkeleton() {
@@ -695,6 +681,16 @@
     if (done) nodes.forEach((node) => node.classList.add("is-done"));
   }
 
+  function syncIncidentOther(focus = false) {
+    const show = $("#incidentType").value === "other";
+    $("#incidentOtherField").hidden = !show;
+    $("#incidentType").setAttribute("aria-expanded", String(show));
+    const input = $("#incidentTypeOther");
+    input.disabled = !show;
+    input.required = show;
+    if (show && focus) input.focus();
+  }
+
   async function submitClaim(event) {
     event.preventDefault();
     if (state.busy) return;
@@ -706,11 +702,18 @@
     if (!description) { formError("Describe what happened before running the review."); $("#description").focus(); return; }
     if (!incidentDate) { formError("Choose the incident date."); $("#incidentDate").focus(); return; }
     if (amount === "" || Number(amount) < 0) { formError("Enter the amount claimed."); $("#amount").focus(); return; }
+    const otherType = $("#incidentTypeOther").value.trim();
+    if ($("#incidentType").value === "other" && !otherType) {
+      formError("Please specify the other incident type.");
+      $("#incidentTypeOther").focus();
+      return;
+    }
 
     const form = new FormData();
     form.append("incident_date", incidentDate);
     form.append("description", description);
     form.append("incident_type", $("#incidentType").value);
+    if ($("#incidentType").value === "other") form.append("incident_type_other", otherType);
     form.append("estimated_amount_eur", amount);
     form.append("policy_id", $("#policyId").value || "POL-UPLOAD");
     form.append("coverage", $("#coverage").value);
@@ -884,6 +887,9 @@
   function boot() {
     applyTheme(currentTheme());
     bindEvents();
+    $("#incidentType").addEventListener("change", () => syncIncidentOther(true));
+    $("#claimForm").addEventListener("reset", () => setTimeout(() => syncIncidentOther(), 0));
+    syncIncidentOther();
     renderFileList();
     if (!$("#incidentDate").value) {
       $("#incidentDate").value = new Date().toISOString().slice(0, 10);

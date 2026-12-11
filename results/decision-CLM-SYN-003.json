@@ -11,13 +11,15 @@
   "fraud_risk": "high",
   "eligible_amount_eur": null,
   "citations": [
-    "ev-form-incident-date",
+    "ev-form-declared-amount",
     "ev-pdf-estimate-amount",
     "ev-pdf-estimate-date",
+    "ev-form-incident-date",
     "C-01",
     "C-04"
   ],
   "confidence": 0.9,
   "needs_human_review": true,
-  "explanation": "Contradictions materielles entre le montant declare, le devis et la date du sinistre. La clause C-04 impose une revue fraude. Aucune accusation n'est portee: ce sont des signaux a verifier par un humain."
+  "explanation": "Contradictions materielles entre le montant declare, le devis et la date du sinistre. La clause C-04 impose une revue fraude. Aucune accusation n'est portee: ce sont des signaux a verifier par un humain.",
+  "evidence_gaps": []
 }

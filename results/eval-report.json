@@ -10,9 +10,9 @@
       "required_citations_present": 1.0,
       "citation_validity_rate": 1.0,
       "human_review_rate": 0.5,
-      "mean_latency_ms": 2.75,
-      "p95_latency_ms": 3.06,
-      "max_latency_ms": 3.42,
+      "mean_latency_ms": 1.69,
+      "p95_latency_ms": 1.98,
+      "max_latency_ms": 2.0,
       "samples": 4
     },
     "rows": [
@@ -40,7 +40,7 @@
         "fraud_score": 0.0,
         "confidence": 0.95,
         "error_states": [],
-        "latency_ms": 3.42
+        "latency_ms": 2.0
       },
       {
         "claim_id": "CLM-SYN-002",
@@ -66,7 +66,7 @@
         "error_states": [
           "needs_human_review"
         ],
-        "latency_ms": 2.32
+        "latency_ms": 1.98
       },
       {
         "claim_id": "CLM-SYN-003",
@@ -84,9 +84,10 @@
         "amount_ok": null,
         "citations_ok": true,
         "citations": [
-          "ev-form-incident-date",
+          "ev-form-declared-amount",
           "ev-pdf-estimate-amount",
           "ev-pdf-estimate-date",
+          "ev-form-incident-date",
           "C-01",
           "C-04"
         ],
@@ -95,7 +96,7 @@
         "error_states": [
           "needs_human_review"
         ],
-        "latency_ms": 3.06
+        "latency_ms": 1.38
       },
       {
         "claim_id": "CLM-SYN-004",
@@ -119,7 +120,7 @@
         "fraud_score": 0.0,
         "confidence": 0.8,
         "error_states": [],
-        "latency_ms": 2.19
+        "latency_ms": 1.41
       }
     ]
   },
@@ -134,9 +135,9 @@
       "required_citations_present": 1.0,
       "citation_validity_rate": 1.0,
       "human_review_rate": 0.3,
-      "mean_latency_ms": 3.03,
-      "p95_latency_ms": 3.24,
-      "max_latency_ms": 4.09,
+      "mean_latency_ms": 1.4,
+      "p95_latency_ms": 1.51,
+      "max_latency_ms": 1.58,
       "samples": 10
     },
     "rows": [
@@ -164,7 +165,7 @@
         "fraud_score": 0.0,
         "confidence": 0.95,
         "error_states": [],
-        "latency_ms": 2.82
+        "latency_ms": 1.58
       },
       {
         "claim_id": "CLM-HOL-002",
@@ -190,7 +191,7 @@
         "fraud_score": 0.0,
         "confidence": 0.95,
         "error_states": [],
-        "latency_ms": 2.75
+        "latency_ms": 1.51
       },
       {
         "claim_id": "CLM-HOL-003",
@@ -214,7 +215,7 @@
         "fraud_score": 0.0,
         "confidence": 0.9,
         "error_states": [],
-        "latency_ms": 4.09
+        "latency_ms": 1.39
       },
       {
         "claim_id": "CLM-HOL-004",
@@ -240,7 +241,7 @@
         "error_states": [
           "needs_human_review"
         ],
-        "latency_ms": 2.75
+        "latency_ms": 1.19
       },
       {
         "claim_id": "CLM-HOL-005",
@@ -266,7 +267,7 @@
         "fraud_score": 0.0,
         "confidence": 0.95,
         "error_states": [],
-        "latency_ms": 2.91
+        "latency_ms": 1.42
       },
       {
         "claim_id": "CLM-HOL-006",
@@ -284,9 +285,8 @@
         "amount_ok": true,
         "citations_ok": true,
         "citations": [
-          "ev-form-incident-date",
+          "ev-form-declared-amount",
           "ev-pdf-estimate-amount",
-          "ev-pdf-estimate-date",
           "C-01",
           "C-04"
         ],
@@ -295,7 +295,7 @@
         "error_states": [
           "needs_human_review"
         ],
-        "latency_ms": 3.06
+        "latency_ms": 1.38
       },
       {
         "claim_id": "CLM-HOL-007",
@@ -319,7 +319,7 @@
         "fraud_score": 0.0,
         "confidence": 0.95,
         "error_states": [],
-        "latency_ms": 2.7
+        "latency_ms": 1.33
       },
       {
         "claim_id": "CLM-HOL-008",
@@ -337,9 +337,10 @@
         "amount_ok": true,
         "citations_ok": true,
         "citations": [
-          "ev-form-incident-date",
-          "ev-pdf-estimate-amount",
           "ev-pdf-estimate-date",
+          "ev-form-incident-date",
+          "ev-pdf-estimate-zone",
+          "ev-image-right-fender-damage",
           "C-01",
           "C-04"
         ],
@@ -348,7 +349,7 @@
         "error_states": [
           "needs_human_review"
         ],
-        "latency_ms": 3.24
+        "latency_ms": 1.41
       },
       {
         "claim_id": "CLM-HOL-009",
@@ -374,7 +375,7 @@
         "fraud_score": 0.0,
         "confidence": 0.95,
         "error_states": [],
-        "latency_ms": 2.98
+        "latency_ms": 1.4
       },
       {
         "claim_id": "CLM-HOL-010",
@@ -399,7 +400,7 @@
         "fraud_score": 0.0,
         "confidence": 0.95,
         "error_states": [],
-        "latency_ms": 2.96
+        "latency_ms": 1.35
       }
     ]
   },
