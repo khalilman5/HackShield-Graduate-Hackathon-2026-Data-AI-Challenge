@@ -19,6 +19,21 @@ and conflicting values, offline example browsing, caching and photo overlays.
 RAG tests are under `agent/RAG/tests`. These checks do not measure live
 model accuracy.
 
+## Metrics page
+
+Open **Metrics** in the web workspace to view the benchmark methods, sample
+sizes, scores, and organizer case-by-case comparison. The page reads the
+published snapshot at `/api/metrics`. Rebuild it locally with
+`python -m scripts.evaluate_metrics`.
+
+The computer vision scores come from the ClaimLens training run on the VehiDe
+validation split. The saved report records the SHA-256 of the matching deployed
+checkpoint. The benchmark command reruns OCR on two synthetic raster-only
+pages, checks RAG recall against organizer-required clauses, checks selected
+CR conditions, and measures fraud-review referral precision, recall and F1.
+The OCR checks cover clean sample pages. The fraud labels describe expected
+investigations and do not establish fraud.
+
 ## Local NLI evaluation
 
 Run `python "Raisonneur contrat/contract_reasoner.py" --evaluate` after the
@@ -63,8 +78,10 @@ grows quadratically with the number of evidence rows.
 
 ### Complete offline reasoning
 
-After downloading the models, run `python -m scripts.evaluate_nli`. The
-evaluator disables external extraction calls and validates each resulting
+After downloading the models, run
+`python -m scripts.evaluate_nli --output results/synthetic/organizer-cases.json`.
+See the [synthetic results folder](../results/synthetic/README.md) for the
+published report. The evaluator disables external extraction calls and validates each resulting
 EvidenceStore. It compares against organizer labels after processing.
 
 The previous scores above were captured on the same four claims before

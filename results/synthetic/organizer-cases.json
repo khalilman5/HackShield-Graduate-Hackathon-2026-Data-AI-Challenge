@@ -1,0 +1,134 @@
+{
+  "thresholds": {
+    "conformity_acceptance": 0.85,
+    "mandatory_support": 0.5,
+    "risk_review": 0.7,
+    "critical_contradiction": 0.8,
+    "cr_sufficiency_acceptance": 1.0,
+    "fa_sufficiency_acceptance": 0.65
+  },
+  "cases": [
+    {
+      "claim_id": "CLM-SYN-001",
+      "expected": "covered",
+      "actual": "covered",
+      "conformity_score": 0.9595675104719703,
+      "risk_score": 0.0,
+      "cr_sufficiency": 1.0,
+      "fa_sufficiency": 1.0,
+      "sufficiency_counts": {
+        "evaluated_mandatory_conditions": 8,
+        "applicable_mandatory_conditions": 8,
+        "valid_independent_comparisons": 3,
+        "expected_relevant_comparisons": 3
+      },
+      "critical_pairs": 0,
+      "analysis_valid": true,
+      "reason_codes": [
+        "MANDATORY_CONDITIONS_SATISFIED",
+        "NO_APPLICABLE_EXCLUSION",
+        "LOW_CONTRADICTION_RISK"
+      ],
+      "compensation": {
+        "repair_amount": 1850.0,
+        "deductible": 300.0,
+        "final_amount": 1550.0,
+        "currency": "EUR"
+      },
+      "clause_ids": [
+        "C-01",
+        "C-02",
+        "C-03",
+        "C-05"
+      ],
+      "required_citations_match": true
+    },
+    {
+      "claim_id": "CLM-SYN-002",
+      "expected": "human_review",
+      "actual": "human_review",
+      "conformity_score": 0.9185013539157808,
+      "risk_score": 0.0,
+      "cr_sufficiency": 0.625,
+      "fa_sufficiency": 0.0,
+      "sufficiency_counts": {
+        "evaluated_mandatory_conditions": 5,
+        "applicable_mandatory_conditions": 8,
+        "valid_independent_comparisons": 0,
+        "expected_relevant_comparisons": 3
+      },
+      "critical_pairs": 0,
+      "analysis_valid": true,
+      "reason_codes": [
+        "MISSING_ESSENTIAL_EVIDENCE",
+        "UNRESOLVED_MANDATORY_CONDITION",
+        "INSUFFICIENT_CONTRACT_EVALUATION",
+        "INSUFFICIENT_INDEPENDENT_COMPARISONS"
+      ],
+      "compensation": null,
+      "clause_ids": [
+        "C-01",
+        "C-03",
+        "C-05"
+      ],
+      "required_citations_match": true
+    },
+    {
+      "claim_id": "CLM-SYN-003",
+      "expected": "fraud_review",
+      "actual": "fraud_review",
+      "conformity_score": 0.9677385193312408,
+      "risk_score": 0.6666666666666666,
+      "cr_sufficiency": 0.875,
+      "fa_sufficiency": 1.0,
+      "sufficiency_counts": {
+        "evaluated_mandatory_conditions": 7,
+        "applicable_mandatory_conditions": 8,
+        "valid_independent_comparisons": 3,
+        "expected_relevant_comparisons": 3
+      },
+      "critical_pairs": 2,
+      "analysis_valid": true,
+      "reason_codes": [
+        "CRITICAL_CONTRADICTION"
+      ],
+      "compensation": null,
+      "clause_ids": [
+        "C-01",
+        "C-03",
+        "C-04",
+        "C-05"
+      ],
+      "required_citations_match": true
+    },
+    {
+      "claim_id": "CLM-SYN-004",
+      "expected": "not_covered",
+      "actual": "fraud_review",
+      "conformity_score": 0.5,
+      "risk_score": 0.7475474902821588,
+      "cr_sufficiency": 1.0,
+      "fa_sufficiency": null,
+      "sufficiency_counts": {
+        "evaluated_mandatory_conditions": 2,
+        "applicable_mandatory_conditions": 2,
+        "valid_independent_comparisons": 0,
+        "expected_relevant_comparisons": 0
+      },
+      "critical_pairs": 3,
+      "analysis_valid": true,
+      "reason_codes": [
+        "CRITICAL_CONTRADICTION",
+        "RISK_ABOVE_THRESHOLD",
+        "EXCLUSION_PENDING_INVESTIGATION"
+      ],
+      "compensation": null,
+      "clause_ids": [
+        "C-02",
+        "C-03",
+        "C-04"
+      ],
+      "required_citations_match": true
+    }
+  ]
+}

@@ -10,6 +10,7 @@
 
   const state = {
     cases: null,
+    metrics: null,
     dossier: null,
     view: "intake",
     files: [],
@@ -120,7 +121,7 @@
 
   /* ------------------------------------------------------------- navigation */
 
-  const VIEW_INDEX = { results: 0, intake: 1, cases: 2 };
+  const VIEW_INDEX = { results: 0, intake: 1, cases: 2, metrics: 3 };
 
   function setView(view) {
     if (!VIEW_INDEX.hasOwnProperty(view)) view = "intake";
@@ -147,6 +148,7 @@
 
 
     if (view === "cases" && !state.cases) loadCases();
+    if (view === "metrics" && !state.metrics) loadMetrics();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -305,6 +307,70 @@
   }
 
   /* --------------------------------------------------------------- dossier */
+  function renderMetrics({ cv, ocr, rag, cr, fa, cases }) {
+    const percent = (value) => Number.isFinite(value) ? `${(value * 100).toFixed(1)}%` : "Unscored";
+    const score = (value) => Number.isFinite(value) ? value.toFixed(3) : "Unscored";
+    const card = (title, dataset, values, method) => `
+      <article class="metrics-card">
+        <h2>${escapeHtml(title)}</h2>
+        <p class="metrics-dataset">${escapeHtml(dataset)}</p>
+        <dl>${values.map(([label, value]) => `<div><dt>${escapeHtml(label)}</dt><dd>${escapeHtml(String(value))}</dd></div>`).join("")}</dl>
+        <p>${escapeHtml(method)}</p>
+      </article>`;
+    const matched = cases.filter((row) => row.expected === row.actual).length;
+    const cited = cases.filter((row) => row.required_citations_match).length;
+    $("#metricsContent").innerHTML = `
+      <div class="metrics-grid">
+        ${card("Computer vision", `${cv.model} · ${cv.dataset} · ${cv.images.toLocaleString("en-US")} images`, [
+          ["Precision", percent(cv.precision)], ["Recall", percent(cv.recall)],
+          ["mAP@0.50", percent(cv.map50)], ["mAP@0.50–0.95", percent(cv.map50_95)],
+        ], "Match predicted damage boxes and classes against annotations. Precision counts correct detections among predictions. Recall counts detected objects among annotations. mAP averages precision–recall performance over classes and the listed box-overlap thresholds. These are checkpoint validation metrics.")}
+        ${card("OCR", `${ocr.pages} synthetic English and French raster-only PDF pages`, [
+          ["Character error rate", percent(ocr.character_error_rate)], ["Word error rate", percent(ocr.word_error_rate)],
+          ["Exact amount and date fields", `${ocr.fields_correct}/${ocr.fields_total}`], ["Failed pages", `${ocr.ocr_failures}/${ocr.pages}`],
+        ], "Compare Tesseract output with the source text after collapsing whitespace. Character and word error rates divide edit distance by reference length. The exact-match check compares parsed amount and date with the known values. This is a small clean-scan test.")}
+        ${card("Contract retrieval", `Multilingual E5 · ${rag.cases} organizer claims`, [
+          ["Recall@3", percent(rag.recall_at_3)], ["Recall@12", percent(rag.recall_at_12)],
+        ], "Count organizer-required clauses found in the top k passages, divide by the number required, then average across claims. This measures retrieval of expected clauses. The production shortlist uses k = 12.")}
+        ${card("Contract Reasoner", "Local NLI and policy rules · selected organizer condition labels", [
+          ["Conditions matched", `${cr.matched}/${cr.checked}`],
+        ], "Check whether selected conditions are supported, insufficient, or a confirmed exclusion. Net conformity averages valid entailment-minus-contradiction scores floored at zero. Mandatory-condition sufficiency tracks how many applicable checks were evaluated. The condition sample is a regression check.")}
+        ${card("Fraud Aggregator", `Organizer fraud-review labels · ${cases.length} claims`, [
+          ["Precision", percent(fa.precision)], ["Recall", percent(fa.recall)], ["F1", percent(fa.f1)],
+          ["TP / FP / FN / TN", `${fa.tp} / ${fa.fp} / ${fa.fn} / ${fa.tn}`],
+        ], `Compare final fraud-review referrals with the expected routes. F1 is the harmonic mean of precision and recall. FA averages net contradiction scores across assessed evidence pairs. Net risk above ${score(fa.review_threshold)} or a raw pair at least ${score(fa.critical_threshold)} can trigger review. These labels evaluate review routing and do not establish fraud.`)}
+      </div>
+      <section class="metrics-table-section" aria-labelledby="metricsCasesTitle">
+        <h2 id="metricsCasesTitle">Organizer cases</h2>
+        <p>${matched}/${cases.length} expected outcomes matched · ${cited}/${cases.length} cases included all expected citations. Conformity and risk scores are uncalibrated.</p>
+        <div class="metrics-table-wrap" tabindex="0" role="region" aria-labelledby="metricsCasesTitle">
+          <table class="metrics-table">
+            <thead><tr><th scope="col">Case</th><th scope="col">Expected</th><th scope="col">Actual</th><th scope="col">Conformity</th><th scope="col">Net risk</th><th scope="col">Critical pairs</th></tr></thead>
+            <tbody>${cases.map((row) => `<tr><th scope="row">${escapeHtml(row.claim_id)}</th>
+              <td>${escapeHtml(DECISIONS[row.expected] || row.expected)}</td>
+              <td class="${row.expected === row.actual ? "" : "metrics-mismatch"}">${escapeHtml(DECISIONS[row.actual] || row.actual)}</td>
+              <td>${score(row.conformity)}</td><td>${score(row.risk)}</td><td>${escapeHtml(String(row.critical_pairs))}</td></tr>`).join("")}</tbody>
+          </table>
+        </div>
+        <a class="metrics-source" href="/api/metrics" download="model-metrics.json">Download benchmark results</a>
+      </section>`;
+  }
+
+  async function loadMetrics() {
+    const status = $("#metricsStatus");
+    status.textContent = "Loading benchmark results…";
+    try {
+      const response = await fetch("/api/metrics", { headers: { Accept: "application/json" } });
+      if (!response.ok) throw new Error("Benchmark results are unavailable.");
+      const metrics = await response.json();
+      renderMetrics(metrics);
+      state.metrics = metrics;
+      status.textContent = "";
+    } catch (error) {
+      status.textContent = "Benchmark results are unavailable. Reopen Metrics to retry.";
+    }
+  }
+
 
   function evidenceLookup(evidences) {
     const map = new Map();

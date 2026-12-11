@@ -27,6 +27,20 @@ deterministic reference baseline. Use the CLI `--nli` option to run the same
 reasoning stages as web uploads. The dossier contains the EvidenceStore,
 the decision, reader diagnostics and photo previews.
 
+## Model and runtime setup
+
+Install the shared dependencies and download both local models using the
+[installation instructions](../README.md#install-on-windows). The E5 model
+and policy index are stored under `agent/RAG`. On first retrieval, the
+index is built or refreshed against the organizer policy. The NLI model
+uses the local cache or `VERICLAIM_NLI_MODEL_DIR`.
+
+Web uploads use the temporary workspace managed by `app.api`. The
+`/api/metrics` endpoint serves the published benchmark JSON, and opening
+Metrics requires no inference. See the [workflow](../HOW_IT_WORKS.md) for
+the evidence and decision handoffs and [synthetic results](../results/synthetic/README.md)
+for the current end-to-end evaluation.
+
 ## Local Contract Reasoner
 
 Download the pinned [multilingual mDeBERTa NLI checkpoint](https://huggingface.co/MoritzLaurer/mDeBERTa-v3-base-mnli-xnli)

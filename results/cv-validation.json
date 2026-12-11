@@ -1,0 +1,10 @@
+{
+  "checkpoint_sha256": "e8c445fd86c813c6bc9f1391a45a8ad8f87f98d546637193ab725831cc72a6f3",
+  "model": "ClaimLens YOLO11m",
+  "dataset": "VehiDe validation split",
+  "images": 2324,
+  "precision": 0.6061782745886993,
+  "recall": 0.47873419668493516,
+  "map50": 0.49427784299742844,
+  "map50_95": 0.31338737904658764
+}

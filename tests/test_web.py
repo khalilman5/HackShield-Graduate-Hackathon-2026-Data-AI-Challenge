@@ -45,8 +45,25 @@ def test_app_shell_is_served_at_the_root():
     assert "VeriClaim" in page.text
     assert "EvidenceStore" in page.text
     assert 'data-theme="light"' in page.text
-    for view in ("intake", "cases", "results"):
+    for view in ("intake", "cases", "results", "metrics"):
         assert f'id="view-{view}"' in page.text
+    assert 'role="tab" data-view="metrics"' in page.text
+    assert "Organizer evaluation criteria" not in page.text
+
+
+def test_metrics_exposes_scoped_model_benchmarks():
+    response = client.get("/api/metrics")
+    assert response.status_code == 200
+    report = response.json()
+    assert report["cv"]["images"] > 0
+    assert report["ocr"]["fields_correct"] <= report["ocr"]["fields_total"]
+    assert 0 <= report["rag"]["recall_at_3"] <= report["rag"]["recall_at_12"] <= 1
+    assert report["cr"]["matched"] <= report["cr"]["checked"]
+    referrals = report["fa"]
+    assert sum(referrals[category] for category in ("tp", "fp", "fn", "tn")) == len(report["cases"])
+    assert {row["claim_id"] for row in report["cases"]} == {
+        "CLM-SYN-001", "CLM-SYN-002", "CLM-SYN-003", "CLM-SYN-004",
+    }
 
 
 def test_static_assets_are_served_from_the_same_app():

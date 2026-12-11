@@ -1,7 +1,22 @@
-.venv/
-**/__pycache__/
-*.py[cod]
+# Local credentials
 .env
-**/.env
-**/.ocr_runtime/
+.env.*
+!.env.example
+
+# Python and local model runtimes
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.ruff_cache/
+.mypy_cache/
+.ocr_runtime/
+
+# Temporary files and local claim exports
 tmp/
+/output/
+*.json.lock
+*.log

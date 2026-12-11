@@ -1,0 +1,124 @@
+{
+  "cv": {
+    "checkpoint_sha256": "e8c445fd86c813c6bc9f1391a45a8ad8f87f98d546637193ab725831cc72a6f3",
+    "model": "ClaimLens YOLO11m",
+    "dataset": "VehiDe validation split",
+    "images": 2324,
+    "precision": 0.6061782745886993,
+    "recall": 0.47873419668493516,
+    "map50": 0.49427784299742844,
+    "map50_95": 0.31338737904658764
+  },
+  "ocr": {
+    "pages": 2,
+    "ocr_failures": 0,
+    "character_error_rate": 0.010752688172043012,
+    "word_error_rate": 0.06896551724137931,
+    "fields_correct": 4,
+    "fields_total": 4
+  },
+  "rag": {
+    "cases": 4,
+    "recall_at_3": 0.875,
+    "recall_at_12": 1.0
+  },
+  "cr": {
+    "checked": 6,
+    "matched": 6,
+    "conditions": [
+      {
+        "claim_id": "CLM-SYN-001",
+        "condition_id": "C-01-policy-dates",
+        "expected": "supported",
+        "actual": "supported"
+      },
+      {
+        "claim_id": "CLM-SYN-001",
+        "condition_id": "C-03-damage-evidence",
+        "expected": "supported",
+        "actual": "supported"
+      },
+      {
+        "claim_id": "CLM-SYN-002",
+        "condition_id": "C-01-policy-dates",
+        "expected": "supported",
+        "actual": "supported"
+      },
+      {
+        "claim_id": "CLM-SYN-002",
+        "condition_id": "C-03-damage-evidence",
+        "expected": "insufficient",
+        "actual": "insufficient"
+      },
+      {
+        "claim_id": "CLM-SYN-003",
+        "condition_id": "C-01-policy-dates",
+        "expected": "supported",
+        "actual": "supported"
+      },
+      {
+        "claim_id": "CLM-SYN-004",
+        "condition_id": "C-02-no-mechanical-exclusion",
+        "expected": "violated",
+        "actual": "violated"
+      }
+    ]
+  },
+  "fa": {
+    "precision": 0.5,
+    "recall": 1.0,
+    "f1": 0.6666666666666666,
+    "tp": 1,
+    "fp": 1,
+    "fn": 0,
+    "tn": 2,
+    "review_threshold": 0.7,
+    "critical_threshold": 0.8
+  },
+  "cases": [
+    {
+      "claim_id": "CLM-SYN-001",
+      "expected": "covered",
+      "actual": "covered",
+      "conformity": 0.9595675104719703,
+      "risk": 0.0,
+      "cr_sufficiency": 1.0,
+      "fa_sufficiency": 1.0,
+      "critical_pairs": 0,
+      "required_citations_match": true
+    },
+    {
+      "claim_id": "CLM-SYN-002",
+      "expected": "human_review",
+      "actual": "human_review",
+      "conformity": 0.9185013539157808,
+      "risk": 0.0,
+      "cr_sufficiency": 0.625,
+      "fa_sufficiency": 0.0,
+      "critical_pairs": 0,
+      "required_citations_match": true
+    },
+    {
+      "claim_id": "CLM-SYN-003",
+      "expected": "fraud_review",
+      "actual": "fraud_review",
+      "conformity": 0.9677385193312408,
+      "risk": 0.6666666666666666,
+      "cr_sufficiency": 0.875,
+      "fa_sufficiency": 1.0,
+      "critical_pairs": 2,
+      "required_citations_match": true
+    },
+    {
+      "claim_id": "CLM-SYN-004",
+      "expected": "not_covered",
+      "actual": "fraud_review",
+      "conformity": 0.5,
+      "risk": 0.7475474902821588,
+      "cr_sufficiency": 1.0,
+      "fa_sufficiency": null,
+      "critical_pairs": 3,
+      "required_citations_match": true
+    }
+  ]
+}

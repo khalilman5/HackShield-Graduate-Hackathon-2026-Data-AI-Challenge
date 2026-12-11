@@ -1,5 +1,6 @@
 """Evaluate the complete local reasoning pipeline on the organizer fixtures."""
 
+import argparse
 import json
 from pathlib import Path
 
@@ -36,4 +37,12 @@ def evaluate():
 
 
 if __name__ == "__main__":
-    print(json.dumps(evaluate(), ensure_ascii=False, indent=2, allow_nan=False))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, help="Write the evaluation to a JSON file.")
+    args = parser.parse_args()
+    report = json.dumps(evaluate(), ensure_ascii=False, indent=2, allow_nan=False)
+    if args.output:
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        args.output.write_text(report + "\n", encoding="utf-8")
+    else:
+        print(report)

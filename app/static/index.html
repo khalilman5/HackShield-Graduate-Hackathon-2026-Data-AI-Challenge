@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark light">
   <title>VeriClaim â€” Evidence-led claim review</title>
-  <link rel="stylesheet" href="/static/app.css?v=photo-report-3">
+  <link rel="stylesheet" href="/static/app.css?v=metrics-2">
   <script>
     (() => {
       try {
@@ -25,6 +25,7 @@
     </symbol>
     <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
     <symbol id="i-cases" viewBox="0 0 24 24"><path d="M4 7.5h6l2 2h8v9.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19V7.5Z"/><path d="M4 9h16"/></symbol>
+    <symbol id="i-metrics" viewBox="0 0 24 24"><path d="M4 4v16h16M8 16v-4m4 4V8m4 8V5"/></symbol>
     <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 8.5 4.7L12 12.4 3.5 7.7 12 3Z"/><path d="m4 12 8 4.5 8-4.5M4 16.5 12 21l8-4.5"/></symbol>
     <symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 3v18M6 21h12M4 8h16"/><path d="m4 8-2 6a3.5 3.5 0 0 0 7 0L6 8M20 8l-3 6a3.5 3.5 0 0 0 7 0l-3-6"/></symbol>
     <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
@@ -76,6 +77,10 @@
           <span class="side-icon"><svg><use href="#i-scale"></use></svg></span>
           <span>Decisions</span>
         </button>
+        <button class="side-link" data-view="metrics" type="button" aria-label="Metrics">
+          <span class="side-icon"><svg><use href="#i-metrics"></use></svg></span>
+          <span>Metrics</span>
+        </button>
       </nav>
 
       <div class="side-block">
@@ -102,6 +107,9 @@
           </button>
           <button type="button" role="tab" data-view="cases" aria-selected="false">
             <svg><use href="#i-cases"></use></svg><span>Cases</span>
+          </button>
+          <button type="button" role="tab" data-view="metrics" aria-selected="false">
+            <svg><use href="#i-metrics"></use></svg><span>Metrics</span>
           </button>
         </div>
 
@@ -240,6 +248,17 @@
           </details>
         </section>
 
+        <section class="view metrics-view" id="view-metrics" aria-labelledby="metricsTitle" hidden>
+          <header class="page-header">
+            <div>
+              <h1 id="metricsTitle">Metrics</h1>
+              <p>How we measure detection, extraction, retrieval, and claim reasoning.</p>
+            </div>
+          </header>
+          <p class="metrics-status" id="metricsStatus" role="status"></p>
+          <div id="metricsContent"></div>
+        </section>
+
         <section class="view results-view" id="view-results" aria-labelledby="resultsTitle" hidden>
           <div class="results-empty" id="resultsEmpty">
             <div class="empty-glyph"><svg><use href="#i-scale"></use></svg></div>
@@ -270,6 +289,6 @@
 
   <div class="toast" id="toast" role="status" hidden></div>
 
-  <script src="/static/app.js?v=results-layout-1" defer></script>
+  <script src="/static/app.js?v=metrics-1" defer></script>
 </body>
 </html>

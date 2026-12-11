@@ -9,6 +9,7 @@ Routes
 ``GET /``                 the single-page app
 ``GET /api/health``       app status and live AI capability probe
 ``GET /api/cases``        the four published cases and the holdout count
+``GET /api/metrics``      published offline benchmark results
 ``GET /api/claims``       a summary row for every seeded claim
 ``GET /api/claims/{id}``  the full dossier: claim, EvidenceStore, decision
 ``POST /api/claims``      upload a claim and run the pipeline
@@ -29,7 +30,7 @@ from typing import Any
 from threading import RLock
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
-from fastapi.responses import HTMLResponse, JSONResponse, Response
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 from . import capabilities
@@ -232,6 +233,14 @@ def _cases_for_health() -> dict[str, Any]:
 @app.get("/api/health")
 def api_health() -> dict[str, Any]:
     return health()
+
+
+@app.get("/api/metrics")
+def metrics() -> FileResponse:
+    path = REPO_ROOT / "results" / "model-metrics.json"
+    if not path.is_file():
+        raise HTTPException(status_code=404, detail="The benchmark snapshot is unavailable.")
+    return FileResponse(path, media_type="application/json")
 
 
 @app.get("/api/cases")
