@@ -17,15 +17,15 @@ from ..models import Evidence, SourceType
 from ..validation import ResolvedAttachment
 from . import text as text_agent
 
-AUDIO_EXTENSIONS = {".wav", ".mp3", ".m4a", ".ogg"}
+AUDIO_EXTENSIONS = {".wav", ".mp3", ".m4a", ".ogg", ".webm"}
 WHISPER_MODEL = os.getenv("GROQ_WHISPER_MODEL", "whisper-large-v3-turbo")
 
 NO_BACKEND = (
-    "low_quality: aucun modele de transcription n'est inclus; "
+    "low_quality: aucun modèle de transcription n'est inclus ; "
     "un transcript est requis pour {name}"
 )
 LLM_FAILED = (
-    "low_quality: la transcription de {name} a echoue ({reason}); "
+    "low_quality: la transcription de {name} a échoué ({reason}) ; "
     "un transcript est requis"
 )
 
@@ -111,7 +111,7 @@ def extract(attachments: list[ResolvedAttachment]) -> AudioResult:
                 source_type=SourceType.AUDIO,
                 source_ref=f"{transcript_path.name if transcript_path else path.name}#transcript",
                 claim=(
-                    "Transcription de l'enregistrement du declare: "
+                    "Transcription de l'enregistrement du déclarant : "
                     f"{transcript.strip()[:280]}"
                 ),
                 confidence=0.80,

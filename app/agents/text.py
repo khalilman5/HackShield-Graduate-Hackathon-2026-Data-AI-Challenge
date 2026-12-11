@@ -124,7 +124,7 @@ def build_evidences(
                 source_type=source_type,
                 source_ref=f"{source_name}#Montant total TTC",
                 claim=(
-                    "Le devis de reparation indique un montant de "
+                    "Le devis de réparation indique un montant de "
                     f"{amount:.0f} EUR TTC."
                 ),
                 confidence=0.99,
@@ -135,7 +135,7 @@ def build_evidences(
             )
         )
     else:
-        result_issues.append(f"extraction_failed: no amount found in {source_name}")
+        result_issues.append(f"extraction_failed : aucun montant trouvé dans {source_name}")
 
     estimate_date = parse_date(text)
     if estimate_date is not None:
@@ -144,7 +144,7 @@ def build_evidences(
                 evidence_id=f"{prefix}-date",
                 source_type=source_type,
                 source_ref=f"{source_name}#Date du devis",
-                claim=f"Le devis de reparation est date du {estimate_date}.",
+                claim=f"Le devis de réparation est daté du {estimate_date}.",
                 confidence=0.98,
                 attributes={"estimate_date": estimate_date},
             )
@@ -157,7 +157,7 @@ def build_evidences(
                 evidence_id=f"{prefix}-zone",
                 source_type=source_type,
                 source_ref=f"{source_name}#Zone",
-                claim=f"Le devis de reparation couvre la zone : {zone}.",
+                claim=f"Le devis de réparation couvre la zone : {zone}.",
                 confidence=0.95,
                 attributes={"zone": zone},
             )
@@ -179,7 +179,7 @@ def extract(attachments: list[ResolvedAttachment]) -> TextResult:
 
         text = read_text(path)
         if text is None or not text.strip():
-            result.issues.append(f"extraction_failed: no readable text in {path.name}")
+            result.issues.append(f"extraction_failed : aucun texte lisible dans {path.name}")
             continue
 
         result.texts[path.name] = text

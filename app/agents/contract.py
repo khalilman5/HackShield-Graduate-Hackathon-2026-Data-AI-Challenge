@@ -51,7 +51,7 @@ def extract(
     try:
         clauses = load_clauses(path)
     except Exception as exc:  # noqa: BLE001 - surfaced as an issue, not a crash
-        result.issues.append(f"extraction_failed: contract clauses unavailable ({exc})")
+        result.issues.append(f"extraction_failed : clauses du contrat indisponibles ({exc})")
         return result
 
     result.clauses = clauses
@@ -69,7 +69,7 @@ def extract(
     result.retrievals = retrieve(clauses, result.topics)
     if not result.retrievals:
         result.issues.append(
-            "extraction_failed: no policy clause matched the claim facts"
+            "extraction_failed : aucune clause de la police ne correspond aux faits déclarés"
         )
         return result
 

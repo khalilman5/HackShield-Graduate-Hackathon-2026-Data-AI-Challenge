@@ -28,7 +28,6 @@ from .agents import (
     contract,
     form,
     fraud,
-    image,
     text,
 )
 from .agents.arbiter import Decision
@@ -169,11 +168,11 @@ def run_claim(
             decision.needs_human_review = True
             decision.eligible_amount_eur = None
             decision.explanation = (
-                f"Citation invalide detectee: {injected.explain()}. La sortie est "
-                "rejetee et transmise a une revue humaine plutot que publiee."
+                f"Citation invalide détectée : {injected.explain()}. La sortie est "
+                "rejetée et transmise à une revue humaine plutôt que publiée."
             )
 
-    error_states = _error_states(draft, audit, decision, issues, validation, decision.citation_report)
+    error_states = _error_states(decision, issues, validation, decision.citation_report)
 
     readers = _readers(text_result, document_result, image_result, audio_result)
 
@@ -224,8 +223,6 @@ def _dedupe(evidences: list[Evidence]) -> list[Evidence]:
 
 
 def _error_states(
-    store: EvidenceStore,
-    audit: consistency.AuditResult,
     decision: Decision,
     issues: list[str],
     validation: ValidationResult,

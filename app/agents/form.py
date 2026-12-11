@@ -12,7 +12,7 @@ def extract(claim: Claim, policy: ResolvedPolicy | None) -> list[Evidence]:
             evidence_id="ev-form-incident-date",
             source_type=SourceType.FORM,
             source_ref="claim.json#/incident/date",
-            claim=f"La date du sinistre declaree est le {incident.date.isoformat()}.",
+            claim=f"La date du sinistre déclarée est le {incident.date.isoformat()}.",
             confidence=1.0,
             attributes={"incident_date": incident.date.isoformat()},
         )
@@ -24,7 +24,7 @@ def extract(claim: Claim, policy: ResolvedPolicy | None) -> list[Evidence]:
                 evidence_id="ev-form-incident-type",
                 source_type=SourceType.FORM,
                 source_ref="claim.json#/incident/type",
-                claim=f"Le type de sinistre declare est : {incident.type}.",
+                claim=f"Le type de sinistre déclaré est : {incident.type}.",
                 confidence=1.0,
                 attributes={"incident_type": incident.type},
             )
@@ -36,7 +36,7 @@ def extract(claim: Claim, policy: ResolvedPolicy | None) -> list[Evidence]:
                 evidence_id="ev-form-incident-location",
                 source_type=SourceType.FORM,
                 source_ref="claim.json#/incident/location",
-                claim=f"Le lieu declare du sinistre est : {incident.location}.",
+                claim=f"Le lieu déclaré du sinistre est : {incident.location}.",
                 confidence=1.0,
                 attributes={"incident_location": incident.location},
             )
@@ -47,7 +47,7 @@ def extract(claim: Claim, policy: ResolvedPolicy | None) -> list[Evidence]:
             evidence_id="ev-form-incident-description",
             source_type=SourceType.FORM,
             source_ref="claim.json#/incident/description",
-            claim=f"La description declaree est : {incident.description}",
+            claim=f"La description déclarée est : {incident.description}",
             confidence=1.0,
             attributes={"description": incident.description},
         )
@@ -59,7 +59,7 @@ def extract(claim: Claim, policy: ResolvedPolicy | None) -> list[Evidence]:
             source_type=SourceType.FORM,
             source_ref="claim.json#/incident/estimated_amount_eur",
             claim=(
-                "Le montant estime declare est de "
+                "Le montant estimé déclaré est de "
                 f"{incident.estimated_amount_eur:.0f} EUR."
             ),
             confidence=1.0,

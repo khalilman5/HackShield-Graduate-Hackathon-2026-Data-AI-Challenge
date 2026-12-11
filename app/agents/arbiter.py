@@ -23,7 +23,7 @@ from ..citations import CitationReport, validate_citations
 from ..contracts import Clause
 from ..models import ConsistencyStatus, EvidenceStore
 from .consistency import INCONSISTENT, AuditResult
-from .fraud import LEVEL_HIGH, LEVEL_UNKNOWN, FraudResult
+from .fraud import LEVEL_HIGH, FraudResult
 
 DECISION_COVERED = "covered"
 DECISION_NOT_COVERED = "not_covered"
@@ -183,8 +183,8 @@ def decide(
         route = ROUTE_AUTOMATIC
         cited = ["ev-form-incident-type", "C-02"]
         explanation = (
-            "Sinistre declare comme panne mecanique sans collision. La clause C-02 "
-            "exclut la panne mecanique de la garantie collision_damage, donc le "
+            "Sinistre déclaré comme panne mécanique sans collision. La clause C-02 "
+            "exclut la panne mécanique de la garantie collision_damage, donc le "
             "dossier n'est pas couvert."
         )
     elif outside_window:
@@ -192,9 +192,9 @@ def decide(
         route = ROUTE_AUTOMATIC
         cited = [_incident_evidence_id(store), "ev-form-policy", "C-01"]
         explanation = (
-            "La date du sinistre sort de la periode de validite de la police. "
+            "La date du sinistre sort de la période de validité de la police. "
             "La clause C-01 ne couvre un dommage collision que si le sinistre "
-            "survient pendant la periode de couverture. C'est une reponse "
+            "survient pendant la période de couverture. C'est une réponse "
             "administrative, pas un signal de fraude."
         )
     elif no_collision_cover:
@@ -220,9 +220,9 @@ def decide(
             "C-04",
         ]
         explanation = (
-            "Contradictions materielles entre le montant declare, le devis et la "
+            "Contradictions matérielles entre le montant déclaré, le devis et la "
             "date du sinistre. La clause C-04 impose une revue fraude. Aucune "
-            "accusation n'est portee: ce sont des signaux a verifier par un humain."
+            "accusation n'est portée : ce sont des signaux à vérifier par un humain."
         )
     elif audit.gaps:
         decision = DECISION_UNDETERMINED
@@ -230,7 +230,7 @@ def decide(
         cited = [_description_evidence_id(store), "C-03"]
         missing = "; ".join(item.message for item in audit.gaps)
         explanation = (
-            "Piece essentielle manquante ou inexploitable: "
+            "Pièce essentielle manquante ou inexploitable: "
             f"{missing} La clause C-03 demande une revue humaine. Une preuve "
             "manquante ne prouve pas une fraude."
         )
@@ -246,14 +246,14 @@ def decide(
         ]
         explanation = (
             "Collision couverte par la garantie collision_damage et survenue dans "
-            f"la periode de couverture. Le montant eligible est le devis de "
+            f"la période de couverture. Le montant éligible est le devis de "
             f"{estimate:.0f} EUR moins la franchise de {deductible:.0f} EUR, "
             f"soit {eligible:.0f} EUR."
         )
     else:
         explanation = (
-            "Le montant reparable n'est pas etabli par une piece exploitable. "
-            "Revue humaine necessaire."
+            "Le montant réparable n'est pas établi par une pièce exploitable. "
+            "Revue humaine nécessaire."
         )
 
     # Coverage a human must confirm is never an automatic answer.
@@ -277,8 +277,8 @@ def decide(
         needs_human_review = True
         eligible = None
         explanation = (
-            f"Citation invalide detectee: {report.explain()}. La sortie est "
-            "rejetee et transmise a une revue humaine plutot que publiee."
+            f"Citation invalide détectée : {report.explain()}. La sortie est "
+            "rejetée et transmise à une revue humaine plutôt que publiée."
         )
 
     confidence = _confidence(store, audit, report)

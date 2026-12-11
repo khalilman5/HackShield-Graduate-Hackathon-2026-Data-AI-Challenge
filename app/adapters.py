@@ -272,7 +272,7 @@ def from_pdf_facts(
         )
     elif expect_estimate:
         result.issues.append(
-            f"extraction_failed: no estimate amount found in {source_name}"
+            f"extraction_failed : aucun montant de devis trouvé dans {source_name}"
         )
 
     estimate_date_text, estimate_date_quote, estimate_date_page = take(
@@ -335,7 +335,7 @@ def from_pdf_facts(
         )
     elif expect_accident:
         result.issues.append(
-            f"extraction_failed: no accident date found in {source_name}"
+            f"extraction_failed : aucune date de sinistre trouvée dans {source_name}"
         )
 
     accident_time, time_quote, time_page = take("accident_time")
@@ -381,7 +381,7 @@ def from_pdf_facts(
                 "ev-pdf-location",
                 SourceType.PDF,
                 _ref(source_name, "location", location_page),
-                f"Lieu declare : {location}.",
+                f"Lieu déclaré : {location}.",
                 confidence,
                 {
                     "location": location,
@@ -423,7 +423,7 @@ def from_image_detections(
                 f"ev-image-photo-{index + 1}-clear",
                 SourceType.IMAGE,
                 source_name,
-                "Aucun dommage detecte sur la photo au seuil de confiance retenu.",
+                "Aucun dommage détecté sur la photo au seuil de confiance retenu.",
                 0.55,
                 {
                     "finding": "clear",
@@ -444,7 +444,7 @@ def from_image_detections(
                 f"ev-image-photo-{index + 1}{suffix}-damage",
                 SourceType.IMAGE,
                 f"{source_name}#box",
-                f"Le modele de vision detecte : {damage_type} (confiance {confidence:.2f}).",
+                f"Le modèle de vision détecte : {damage_type} (confiance {confidence:.2f}).",
                 confidence,
                 {
                     "finding": "damage",
